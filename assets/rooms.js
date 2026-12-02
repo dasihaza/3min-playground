@@ -52,7 +52,8 @@ const ROOMS = {
     programs: [
       { emoji: '📒', title: '알림장 자동완성기', desc: '항목을 체크하면 가정통신문·행사·준비물 등 알림장이 완성돼요', tag: '1분', href: 'content/notice-helper.html' },
       { emoji: '🧾', title: '품의 자동완성기', desc: '장바구니 내용을 붙여넣으면 품목내역 표를 만들고 엑셀로 내려받아요', tag: '1분', href: 'content/purchase-helper.html' },
-      { emoji: '⌨️', title: '선생님 단축키 노트', desc: '윈도우·한글·브라우저 단축키와 숨은 기능을 상황별로 찾고 인쇄해요', tag: '업무 꿀팁', href: 'content/shortcuts.html', isNew: true }
+      { emoji: '⌨️', title: '선생님 단축키 노트', desc: '윈도우·한글·브라우저 단축키와 숨은 기능을 상황별로 찾고 인쇄해요', tag: '업무 꿀팁', href: 'content/shortcuts.html', isNew: true },
+      { emoji: '🔒', title: '자료실 (출입금지)', desc: '비밀번호를 알아야 들어갈 수 있는 선생님 자료 보관함', tag: '비밀번호', href: 'content/archive.html', isNew: true }
     ]
   },
   meeting: {
