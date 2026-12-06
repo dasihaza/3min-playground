@@ -156,6 +156,56 @@
     .start-orb{filter:blur(16px);}
   }
 
+  /* ===== v2 시작 화면: 몬조운 친구들이 공원에서 노는 그림 ===== */
+  .start-screen.park{
+    background:#bfe6ff;
+  }
+  .start-screen.park .start-orb{display:none;}
+  .start-screen.park::before{
+    background-image:var(--park-wide);
+    background-size:cover;
+    background-position:center bottom;
+    animation:parkDrift 18s ease-in-out infinite alternate;
+    opacity:1;
+  }
+  .start-screen.park::after{
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 38% at 50% 42%, #ffffff66, transparent 70%),
+      linear-gradient(180deg, #ffffff33, transparent 30%, transparent 75%, #2a1a4955);
+  }
+  @media (max-aspect-ratio: 4/5){
+    .start-screen.park::before{ background-image:var(--park-tall); background-position:center; }
+  }
+  @keyframes parkDrift{ from{transform:scale(1);} to{transform:scale(1.06);} }
+  .start-screen.park .start-tagline{
+    z-index:3; color:#5a2d82; letter-spacing:.06em; font-size:14px;
+    background:#ffffffd9; padding:8px 18px; border-radius:999px;
+    box-shadow:0 4px 16px #5a2d8233;
+  }
+  .start-screen.park .start-center, .start-screen.park .start-bottom{ z-index:3; }
+  .start-screen.park .start-title{
+    color:#fff; background:none; -webkit-background-clip:initial; background-clip:initial;
+    -webkit-text-stroke:3px #c2187a; paint-order:stroke fill;
+    text-shadow:0 5px 0 #7b2cbf, 0 10px 24px #5a2d8266;
+    filter:none;
+    animation:titleBob 2.8s ease-in-out infinite;
+  }
+  @media (min-width:700px){ .start-screen.park .start-title{ font-size:104px; } }
+  @keyframes titleBob{ 50%{ transform:translateY(-6px) rotate(-1deg); } }
+  .start-screen.park .start-subtitle{
+    color:#fff; font-weight:800; text-shadow:0 2px 6px #7b2cbf99;
+  }
+  .start-screen.park .start-rule{
+    color:#5a2d82; background:#ffffffd9; padding:8px 16px; border-radius:14px;
+    box-shadow:0 4px 16px #5a2d8233;
+  }
+  .start-screen.park .start-btn{ box-shadow:0 8px 24px #c2187a66, 0 0 0 4px #ffffffcc; }
+  @media (prefers-reduced-motion: reduce){
+    .start-screen.park::before, .start-screen.park .start-title{ animation:none; }
+  }
+
 
   /* header */
   .hero{
@@ -814,7 +864,7 @@
 
 <a href="../index.html" style="position:fixed; top:14px; left:14px; z-index:9999; display:flex; align-items:center; gap:6px; font-family:'Inter',sans-serif; font-size:12px; font-weight:700; color:#f3ecff; background:rgba(20,11,38,0.55); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.18); padding:7px 12px; border-radius:999px; text-decoration:none;">← 3분 놀이터</a>
 
-<div class="start-screen" id="startScreen">
+<div class="start-screen park" id="startScreen" style="--park-wide:url('https://d8j0ntlcm91z4.cloudfront.net/user_3KgiFhRaUqykwJwMQgHPG02WtxT/hf_20261206_112242_bff78561-18c5-4634-acb6-4adfd3e20b0a.png'); --park-tall:url('https://d8j0ntlcm91z4.cloudfront.net/user_3KgiFhRaUqykwJwMQgHPG02WtxT/hf_20261206_112243_7891ad81-afdf-4a7d-ba58-84877c750503.png');">
   <div class="start-orb so1"></div>
   <div class="start-orb so2"></div>
   <div class="start-orb so3"></div>
