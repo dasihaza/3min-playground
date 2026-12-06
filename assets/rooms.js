@@ -25,7 +25,7 @@ const ROOMS = {
       { emoji: '🎬', title: '꼬마 폴리 아티스트', desc: '생활 물건으로 효과음을 만들어 소리 없는 장면에 녹음해요', tag: '웹게임', href: 'content/foley-artist.html' },
       { emoji: '🌬️', title: '바람길', desc: '고기압과 저기압의 바람을 타고 기상 풍선을 관측소까지 보내요', tag: '웹게임', href: 'content/baramgil.html' },
       { emoji: '🚩', title: '세계 국기 짝 맞추기', desc: '국기 카드 50장에서 같은 국기를 찾아 짝을 맞춰요', tag: '기억력 게임', href: 'content/flag-memory.html' },
-      { emoji: '👾', title: '몬조운', desc: '몬스터를 조합해 오늘의 운세를 보고 더 강하게 키워요', tag: '웹게임 3분+', href: 'content/core-mixmaster.html' },
+      { emoji: '👾', title: '몬조운', desc: '10분 동안 귀여운 펫 몬스터를 모으고 믹스해 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 3분+', href: 'content/core-mixmaster.html' },
       { emoji: '🧠', title: '초등 상식 퀴즈 (만물박사)', desc: '만물박사 선발대회 대비 예상문제, 매일 새 문제가 나와요', tag: '매일 50문제', href: 'content/manmul-quiz.html' }
     ]
   },
