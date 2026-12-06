@@ -110,7 +110,7 @@
     <a class="card prog-link" href="${p.href}" data-title="${esc(p.title)}" style="--c:${COLORS[i % COLORS.length]}">
       <span class="bolt b1"></span><span class="bolt b2"></span><span class="bolt b3"></span><span class="bolt b4"></span>
       <span class="card-emoji">${p.emoji}</span>
-      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}</h3>
+      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}${p.isUpdate ? '<span class="update-badge">UPDATE</span>' : ''}</h3>
       <p>${esc(p.desc)}</p>
       ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}
       <span class="card-cta">놀러 가기 ▶</span>

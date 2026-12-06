@@ -6,6 +6,7 @@
      자동으로 나타납니다.
    ▶ href 값은 실제 파일 경로로 바꿔 주세요. (지금은 예시)
    ▶ isNew: true 를 붙이면 'NEW' 배지가 붙어요.
+   ▶ isUpdate: true 를 붙이면 반짝이는 'UPDATE' 배지가 붙어요.
    ========================================================= */
 const ROOMS = {
   playground: {
@@ -13,6 +14,7 @@ const ROOMS = {
     page: 'playground.html', accent: '#ff7a59',
     desc: '웹게임, 타자 게임, 상식 퀴즈까지! 3분이면 끝나는 놀이',
     programs: [
+      { emoji: '👾', title: '몬조운', desc: '5분 동안 귀여운 펫 몬스터를 모으고 믹스해 몬스터 도감을 채우고 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 5분', href: 'content/core-mixmaster.html', isUpdate: true },
       { emoji: '🌱', title: '친환경 농부', desc: '친환경 농사로 기른 작물을 팔아 태양광 패널·1등급 가전으로 집을 초록으로 꾸며요', tag: '경영 게임', href: 'content/eco-rich.html', isNew: true },
       { emoji: '🩺', title: '튼튼 소아과 병원놀이', desc: '소아과 의사가 되어 청진기와 질문으로 어린이 환자의 감염병을 진단해요', tag: '웹게임', href: 'content/clinic.html', isNew: true },
       { emoji: '🦀', title: '갯벌을 지키자!', desc: '갯벌 생물 이름을 타자로 쳐서 갯벌을 넓히고 개발 악당을 물리쳐요', tag: '타자 게임', href: 'content/getbeol-guard.html' },
@@ -25,7 +27,6 @@ const ROOMS = {
       { emoji: '🎬', title: '꼬마 폴리 아티스트', desc: '생활 물건으로 효과음을 만들어 소리 없는 장면에 녹음해요', tag: '웹게임', href: 'content/foley-artist.html' },
       { emoji: '🌬️', title: '바람길', desc: '고기압과 저기압의 바람을 타고 기상 풍선을 관측소까지 보내요', tag: '웹게임', href: 'content/baramgil.html' },
       { emoji: '🚩', title: '세계 국기 짝 맞추기', desc: '국기 카드 50장에서 같은 국기를 찾아 짝을 맞춰요', tag: '기억력 게임', href: 'content/flag-memory.html' },
-      { emoji: '👾', title: '몬조운', desc: '10분 동안 귀여운 펫 몬스터를 모으고 믹스해 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 3분+', href: 'content/core-mixmaster.html' },
       { emoji: '🧠', title: '초등 상식 퀴즈 (만물박사)', desc: '만물박사 선발대회 대비 예상문제, 매일 새 문제가 나와요', tag: '매일 50문제', href: 'content/manmul-quiz.html' }
     ]
   },

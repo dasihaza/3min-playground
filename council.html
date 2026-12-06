@@ -128,7 +128,7 @@
     <a class="polaroid prog-link" href="${p.href}" data-title="${esc(p.title)}" style="--r:${r};--c1:${c1};--c2:${c2}">
       <span class="pin"></span>
       <div class="photo">${p.emoji}</div>
-      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}</h3>
+      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}${p.isUpdate ? '<span class="update-badge">UPDATE</span>' : ''}</h3>
       <p>${esc(p.desc)}</p>
       <span class="go">테스트 시작 →</span> ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}
     </a>`;

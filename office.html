@@ -121,7 +121,7 @@
       <div class="folder-body">
         <div class="paper">
           <span class="emoji">${p.emoji}</span>
-          <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}</h3>
+          <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}${p.isUpdate ? '<span class="update-badge">UPDATE</span>' : ''}</h3>
           <p>${esc(p.desc)}</p>
           <span class="go">바로 처리 →</span> ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}
         </div>

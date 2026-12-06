@@ -426,7 +426,7 @@
     peek.querySelector('.peek-count').textContent = `${r.programs.length}개`;
     const max = 7, shown = r.programs.slice(0, max);
     peek.querySelector('.peek-list').innerHTML =
-      shown.map((p, i) => `<li style="animation-delay:${i * 0.035}s">${p.emoji} ${esc(p.title)}</li>`).join('') +
+      shown.map((p, i) => `<li style="animation-delay:${i * 0.035}s">${p.emoji} ${esc(p.title)}${p.isUpdate ? '<span class="update-badge">UPDATE</span>' : ''}</li>`).join('') +
       (r.programs.length > max ? `<li class="more">+${r.programs.length - max}개 더</li>` : '');
     const go = peek.querySelector('.peek-go');
     go.href = r.page;
