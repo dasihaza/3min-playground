@@ -688,6 +688,66 @@
     gap:10px;
   }
   /* shop */
+  .shop-stock{font-size:11.5px;color:var(--text-dim);margin:-2px 0 6px;}
+
+  /* ===== 몬스터 도감 ===== */
+  .dex-open-btn{
+    font-family:'Jua','Do Hyeon',sans-serif; font-size:17px; color:#7b2cbf; cursor:pointer;
+    background:#fffffff2; border:3px solid #d9c2ff; border-radius:999px; padding:8px 18px 7px;
+    box-shadow:0 4px 0 #b99cf0, 0 8px 18px #7b2cbf33; display:inline-flex; align-items:center; gap:6px;
+  }
+  .dex-open-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #b99cf0; }
+  .dex-count-badge{ font-family:'Baloo 2',sans-serif; font-size:12px; background:#7b2cbf; color:#fff; border-radius:999px; padding:1px 8px; }
+  #dexOpenGame .dex-count-badge{ background:var(--accent); }
+  .dex-overlay{
+    position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center;
+    padding:16px; background:#1a0f2ecc; backdrop-filter:blur(3px);
+  }
+  .dex-overlay.show{ display:flex; }
+  .dex-card{
+    width:min(760px, 100%); max-height:calc(100vh - 32px); overflow:auto;
+    background:linear-gradient(180deg,#fff8fd,#f3ecff); color:#4a2a6e; border-radius:24px;
+    border:4px solid #fff; box-shadow:0 20px 60px #0008; padding:18px 18px 14px;
+  }
+  .dex-head{ display:flex; align-items:center; justify-content:space-between; }
+  .dex-head h2{ margin:0; font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; font-size:26px; color:#7b2cbf; }
+  .dex-close{ width:38px; height:38px; border-radius:50%; border:none; background:#ede2ff; color:#7b2cbf; font-size:18px; cursor:pointer; }
+  .dex-progress{ position:relative; height:22px; margin:12px 0; border-radius:999px; background:#e7dbfb; overflow:hidden; }
+  .dex-progress-bar{ position:absolute; inset:0 auto 0 0; width:0; background:linear-gradient(90deg,#ff9ad5,#b48cff,#3ea8ff); border-radius:999px; transition:width .5s; }
+  .dex-progress span{ position:relative; display:block; text-align:center; font-family:'Jua',sans-serif; font-size:13px; line-height:22px; color:#4a2a6e; }
+  .dex-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+  .dex-tab{
+    font-family:'Jua',sans-serif; font-size:14px; padding:6px 12px 5px; border-radius:999px; cursor:pointer;
+    border:2px solid var(--tc, #d9c2ff); background:#fff; color:#4a2a6e;
+  }
+  .dex-tab small{ font-family:'Baloo 2',sans-serif; font-size:11px; opacity:.75; margin-left:3px; }
+  .dex-tab.on{ background:var(--tc, #b48cff); color:#fff; box-shadow:0 3px 0 #0002; text-shadow:0 1px 2px #0006; }
+  .dex-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px,1fr)); gap:10px; }
+  @media (max-width:480px){ .dex-grid{ grid-template-columns:repeat(3, 1fr); gap:7px; } .dex-art{ height:64px; font-size:34px; } .dex-art img{ max-height:64px; } .dex-name{ font-size:12.5px; } .dex-card{ padding:14px 12px 12px; } }
+  .dex-item{
+    position:relative; background:#fff; border-radius:16px; padding:8px 6px 8px; text-align:center;
+    border:3px solid var(--gc); box-shadow:0 3px 0 var(--gc);
+  }
+  .dex-item.locked{ background:#f4f0fa; border-color:#e2d9f0; box-shadow:0 3px 0 #e2d9f0; }
+  .dex-art{ height:86px; display:flex; align-items:center; justify-content:center; font-size:44px; }
+  .dex-art img{ max-width:100%; max-height:86px; object-fit:contain; }
+  .dex-item.locked .dex-art img{ filter:brightness(0); opacity:.16; }
+  .dex-item.locked .dex-art .emo{ filter:grayscale(1) brightness(.2); opacity:.2; }
+  .dex-grade{ position:absolute; top:6px; left:6px; font-family:'Jua',sans-serif; font-size:10.5px; color:#fff; background:var(--gc); border-radius:999px; padding:1px 7px; }
+  .dex-item.locked .dex-grade{ background:#cfc4df; }
+  .dex-el{ position:absolute; top:4px; right:7px; font-size:14px; }
+  .dex-name{ font-family:'Jua',sans-serif; font-size:14px; margin-top:4px; color:#4a2a6e; word-break:keep-all; }
+  .dex-item.locked .dex-name{ color:#b3a6c9; }
+  .dex-meta{ font-size:10.5px; color:#9a86b8; margin-top:1px; }
+  .dex-hint{ margin:12px 0 0; font-size:12px; color:#9a86b8; text-align:center; }
+  .dex-toast{
+    position:fixed; left:50%; bottom:24px; z-index:10001; transform:translate(-50%, 140%);
+    font-family:'Jua','Do Hyeon',sans-serif; font-size:16px; color:#7b2cbf; background:#fff;
+    border:3px solid #d9c2ff; border-radius:999px; padding:9px 18px 8px; box-shadow:0 8px 24px #0006;
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1); pointer-events:none; white-space:nowrap;
+  }
+  .dex-toast.show{ transform:translate(-50%, 0); }
+
   .shop-grid{
     display:grid;
     grid-template-columns:repeat(auto-fill, minmax(150px,1fr));
@@ -934,8 +994,9 @@
   </div>
 
   <div class="start-bottom">
-    <div class="start-rule">⏱ 10분 동안 가장 높은 등급의 몬스터를 만들어 보세요</div>
+    <div class="start-rule">⏱ 5분 동안 가장 높은 등급의 몬스터를 만들어 보세요</div>
     <button class="btn start-btn" id="startBtn"><span class="sb-paw">🐾</span><span class="sb-txt">START</span><span class="sb-paw">🐾</span></button>
+    <button type="button" class="dex-open-btn" id="dexOpenStart">📖 몬스터 도감 <b class="dex-count-badge">0/65</b></button>
   </div>
 </div>
 
@@ -950,9 +1011,12 @@
       <div class="stat-chip">🚩 스테이지 <b id="stageDisplay">1</b></div>
       <div class="stat-chip">🧪 보유 코어 <b id="coreCountDisplay">0</b></div>
       <div class="stat-chip score-chip">⭐ 점수 <b id="scoreDisplay">0</b></div>
-      <div class="stat-chip timer-chip" id="timerChip">⏱ 남은 시간 <b id="timerDisplay">10:00</b></div>
+      <div class="stat-chip timer-chip" id="timerChip">⏱ 남은 시간 <b id="timerDisplay">5:00</b></div>
     </div>
-    <button class="btn ghost small" id="resetGameBtn" style="margin-top:12px; color:var(--bad); border-color:#ff6b6b55;">🔄 처음부터 다시하기</button>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+      <button class="btn ghost small" id="dexOpenGame" style="width:auto;">📖 몬스터 도감 <b class="dex-count-badge">0/65</b></button>
+      <button class="btn ghost small" id="resetGameBtn" style="width:auto; color:var(--bad); border-color:#ff6b6b55;">🔄 처음부터 다시하기</button>
+    </div>
   </div>
 
   <div class="tabs">
@@ -1057,7 +1121,7 @@
 <div class="overlay" id="resetConfirmOverlay">
   <div class="overlay-card">
     <h2 style="font-family:'Baloo 2',cursive; margin-top:0;">처음부터 다시 시작할까요?</h2>
-    <p class="muted" style="margin:0;">골드, 코어, 스테이지, 믹스 횟수가 모두 초기화되고 10분 타이머가 처음부터 다시 시작돼요. 이 작업은 되돌릴 수 없어요.</p>
+    <p class="muted" style="margin:0;">골드, 코어, 스테이지, 믹스 횟수가 모두 초기화되고 5분 타이머가 처음부터 다시 시작돼요. 이 작업은 되돌릴 수 없어요.</p>
     <div style="display:flex; gap:10px; margin-top:18px;">
       <button class="btn ghost" id="resetCancelBtn" style="flex:1;">취소</button>
       <button class="btn" id="resetConfirmBtn" style="flex:1; background:linear-gradient(135deg,var(--bad),#ff8a8a); box-shadow:0 6px 18px #ff6b6b40;">초기화하기</button>
@@ -1065,9 +1129,24 @@
   </div>
 </div>
 
+<div class="dex-overlay" id="dexOverlay" role="dialog" aria-modal="true" aria-labelledby="dexTitle">
+  <div class="dex-card">
+    <div class="dex-head">
+      <h2 id="dexTitle">📖 몬스터 도감</h2>
+      <button type="button" class="dex-close" id="dexClose" aria-label="도감 닫기">✕</button>
+    </div>
+    <div class="dex-progress"><div class="dex-progress-bar" id="dexBar"></div><span id="dexProgressText">0 / 65</span></div>
+    <div class="dex-tabs" id="dexTabs"></div>
+    <div class="dex-grid" id="dexGrid"></div>
+    <p class="dex-hint">몬스터를 잡거나 믹스에 성공하면 도감에 차곡차곡 모여요. 이 기기에 저장돼요.</p>
+  </div>
+</div>
+
+<div class="dex-toast" id="dexToast"></div>
+
 <div class="overlay" id="fortuneOverlay">
   <div class="overlay-card wide">
-    <div class="hero-eyebrow" style="text-align:center;">10분 탐험 종료</div>
+    <div class="hero-eyebrow" style="text-align:center;">5분 탐험 종료</div>
     <h2 style="font-family:'Baloo 2',cursive; margin-top:4px; text-align:center;">🌙 오늘의 운세</h2>
     <div id="fortuneBody"></div>
     <div style="display:flex; gap:8px; margin-top:16px;">
@@ -1235,10 +1314,10 @@
   let battleBusy = false;
   let mixSelection = [];
 
-  // v2 규칙: 탐험은 횟수 제한 대신 10분 시간제한, 믹스는 3회
-  const GAME_TIME_MS = 10 * 60 * 1000;
+  // v2 규칙: 탐험은 횟수 제한 대신 5분 시간제한, 믹스는 3회
+  const GAME_TIME_MS = 5 * 60 * 1000;
   const MIX_LIMIT = 3;
-  let gameEndAt = null;   // START를 누른 순간부터 10분
+  let gameEndAt = null;   // START를 누른 순간부터 5분
   let timeUp = false;
   let mixBusy = false;
   // ---------- 점수: 몬스터를 얻을 때마다 등급별로 크게 차등 ----------
@@ -1339,7 +1418,7 @@
     const eb = document.getElementById('exploreLimitBadge');
     const mb = document.getElementById('mixLimitBadge');
     if (eb){
-      eb.textContent = `⏱ 제한 시간 10분`;
+      eb.textContent = `⏱ 제한 시간 5분`;
       eb.style.color = timeUp ? 'var(--bad)' : 'var(--text-dim)';
     }
     if (mb){
@@ -1349,7 +1428,17 @@
   }
 
   // ---------- shop ----------
+  const TIME_TICKET_MAX = 3; // 1분 연장권은 한 판에 최대 3개
+  let timeBought = 0;
   const SHOP_ITEMS = [
+    {
+      id: 'timeTicket',
+      name: '1분 연장권',
+      icon: '⏳',
+      desc: '남은 시간 +1분 (한 판에 최대 3개)',
+      price: 25,
+      apply: () => { if (gameEndAt) gameEndAt += 60 * 1000; timeBought += 1; renderTimer(); },
+    },
     {
       id: 'boostTicket',
       name: '강화 확률 증가권',
@@ -1373,6 +1462,7 @@
     if (!item) return;
     if (gold < item.price || timeUp) return;
     if (item.id === 'boostTicket' && boostActive) return; // 누적 방지: 믹스 전 1장만
+    if (item.id === 'timeTicket' && (timeBought >= TIME_TICKET_MAX || !gameEndAt)) return;
     gold -= item.price;
     item.apply();
     saveDailyUsage();
@@ -1388,15 +1478,18 @@
     const grid = document.getElementById('shopGrid');
     if (!grid) return;
     grid.innerHTML = SHOP_ITEMS.map(item => {
+      const soldOut = item.id === 'timeTicket' && timeBought >= TIME_TICKET_MAX;
       const locked = item.id === 'boostTicket' && boostActive;
-      const affordable = gold >= item.price && !timeUp && !locked;
+      const affordable = gold >= item.price && !timeUp && !locked && !soldOut;
+      const stock = item.id === 'timeTicket' ? `<div class="shop-stock">남은 수량 ${TIME_TICKET_MAX - timeBought}/${TIME_TICKET_MAX}</div>` : '';
       return `
         <div class="shop-item">
           <div class="shop-icon">${item.icon}</div>
           <div class="shop-name">${item.name}</div>
           <div class="shop-desc">${item.desc}</div>
           <div class="shop-price">💰 ${item.price}</div>
-          <button class="btn small" ${affordable ? '' : 'disabled'} onclick="window.__buyShopItem('${item.id}')">${timeUp ? '시간 종료' : (locked ? '적용 중 (다음 믹스에 사용)' : (affordable ? '구매하기' : '골드 부족'))}</button>
+          ${stock}
+          <button class="btn small" ${affordable ? '' : 'disabled'} onclick="window.__buyShopItem('${item.id}')">${timeUp ? '시간 종료' : (soldOut ? '모두 구매했어요' : (locked ? '적용 중 (다음 믹스에 사용)' : (affordable ? '구매하기' : '골드 부족')))}</button>
         </div>
       `;
     }).join('');
@@ -1564,6 +1657,7 @@
     battleBusy = false;
     mixBusy = false;
     boostActive = false;
+    timeBought = 0;
     score = 0;
     Rank.submitted = false;
     renderScore();
@@ -1604,7 +1698,7 @@
     if (banner){
       banner.innerHTML = dayOver ? `
         <div class="day-over-banner">
-          ⏰ 10분 탐험이 끝났어요!
+          ⏰ 5분 탐험이 끝났어요!
           <div style="display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
             <button class="btn ghost small" id="viewFortuneBtn">오늘의 운세 다시보기</button>
             <button class="btn small" id="playAgainBtn">다시 도전하기</button>
@@ -2125,6 +2219,7 @@
   }
 
   function recordAcquisition(core){
+    if (DEX_READY) dexAdd(core);
     if (!dailyUsage.acquiredToday) dailyUsage.acquiredToday = [];
     dailyUsage.acquiredToday.push({
       name: core.name, elementKey: core.elementKey, emoji: core.emoji, speciesId: core.speciesId,
@@ -2132,7 +2227,7 @@
     });
   }
 
-  // 10분 동안 획득한 몬스터 중 등급이 가장 높은 몬스터 (같으면 tier → 능력치 합 순)
+  // 5분 동안 획득한 몬스터 중 등급이 가장 높은 몬스터 (같으면 tier → 능력치 합 순)
   function strongestOfToday(){
     const list = (dailyUsage.acquiredToday || []).slice();
     if (list.length === 0){
@@ -2175,7 +2270,7 @@
         ${gradeRingHtml(monster.tier, monster.elementKey, artOf(monster), 'big', 'ring-big')}
         <div class="fighter-name" style="margin-top:10px;">${monster.name}</div>
         <div class="grade-label" style="color:${fortune.rank.color};">${fortune.rank.name} · ${fortune.el.emoji} ${fortune.el.name}속성</div>
-        <div class="muted" style="margin-top:6px;">10분 동안 얻은 몬스터 중 가장 높은 등급이에요.</div>
+        <div class="muted" style="margin-top:6px;">5분 동안 얻은 몬스터 중 가장 높은 등급이에요.</div>
       </div>
       <div class="fortune-row"><div class="fortune-label">💕 연애운</div><p>${fortune.love}</p></div>
       <div class="fortune-row"><div class="fortune-label">💰 금전운</div><p>${fortune.money}</p></div>
@@ -2348,6 +2443,7 @@
     const gameApp = document.getElementById('gameApp');
     startScreen.classList.add('hide');
     startGameTimer();
+    dexAdd(cores[0]); // 처음 받은 스타터도 도감에
     gameApp.classList.add('app-visible');
     setTimeout(() => { startScreen.style.display = 'none'; }, 550);
   });
@@ -2400,7 +2496,7 @@
     if (!msg.dataset.sticky){
       let note = '', cls = '', can = false;
       if (Rank.status === 'off') note = '지금은 순위표에 연결할 수 없어요.';
-      else if (!timeUp) note = '10분이 끝나면 이번 판 점수를 등록할 수 있어요.';
+      else if (!timeUp) note = '5분이 끝나면 이번 판 점수를 등록할 수 있어요.';
       else if (Rank.submitted) { note = '이번 판 점수를 등록했어요. 다시 도전해서 기록을 올려 보세요!'; cls = 'ok'; }
       else if (score <= 0) note = '이번 판에는 얻은 점수가 없어요.';
       else { note = `이번 판 ${score.toLocaleString()}점, 지금 등록할 수 있어요!`; can = Rank.status === 'ready'; }
@@ -2491,6 +2587,84 @@
   }
   document.getElementById('fortuneRankBtn').addEventListener('click', openRankTab);
 
+  // ---------- 몬스터 도감 (이 기기에 저장) ----------
+  const DEX_KEY = 'monjoun-dex';
+  const DEX_LIST = (() => {
+    const list = [];
+    WILD_TEMPLATES.forEach(t => list.push({ key:`${t.key}-${t.species}`, elementKey:t.key, speciesId:t.species, grade:1, name:t.name, emoji:t.emoji }));
+    [2,3,4,5].forEach(g => CREATURE_POOL_BY_GRADE[g].forEach(c => {
+      Object.keys(ELEMENTS).forEach(el => list.push({ key:`${el}-${c.id}`, elementKey:el, speciesId:c.id, grade:g, name: ELEMENT_ADJ[el][0] + c.name, emoji:c.emoji }));
+    }));
+    return list;
+  })();
+  let dex = {};
+  try { dex = JSON.parse(localStorage.getItem(DEX_KEY) || '{}') || {}; } catch(e){ dex = {}; }
+  let dexFilter = 0; // 0 = 전체, 1~5 = 등급
+  let dexToastTimer = null;
+  var DEX_READY = true; // 이 줄 이전(초기 스타터 생성 때)에는 undefined → 아래에서 따로 등록
+
+  function dexCount(){ return DEX_LIST.filter(m => dex[m.key]).length; }
+  function dexAdd(core){
+    if (!core || !core.speciesId) return;
+    const key = `${core.elementKey}-${core.speciesId}`;
+    if (!DEX_LIST.some(m => m.key === key)) return;
+    const isNew = !dex[key];
+    const today = todayStr();
+    dex[key] = { n: ((dex[key] && dex[key].n) || 0) + 1, first: (dex[key] && dex[key].first) || today };
+    try { localStorage.setItem(DEX_KEY, JSON.stringify(dex)); } catch(e){}
+    renderDexBadges();
+    if (isNew){
+      const m = DEX_LIST.find(x => x.key === key);
+      showDexToast(`📖 도감 등록! ${RANKS[m.grade-1].name} ${m.name} (${dexCount()}/${DEX_LIST.length})`);
+    }
+  }
+  function showDexToast(text){
+    const t = document.getElementById('dexToast');
+    if (!t) return;
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(dexToastTimer);
+    dexToastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function renderDexBadges(){
+    const txt = `${dexCount()}/${DEX_LIST.length}`;
+    document.querySelectorAll('.dex-count-badge').forEach(b => b.textContent = txt);
+  }
+  function renderDex(){
+    const total = DEX_LIST.length, got = dexCount();
+    document.getElementById('dexBar').style.width = (got / total * 100) + '%';
+    document.getElementById('dexProgressText').textContent = `모은 몬스터 ${got} / ${total}`;
+    const tabs = [{ g:0, name:'전체', color:'#b48cff' }].concat(RANKS.map((r, i) => ({ g:i+1, name:r.name, color:r.color })));
+    document.getElementById('dexTabs').innerHTML = tabs.map(t => {
+      const inG = DEX_LIST.filter(m => !t.g || m.grade === t.g);
+      const have = inG.filter(m => dex[m.key]).length;
+      return `<button type="button" class="dex-tab ${dexFilter === t.g ? 'on' : ''}" style="--tc:${t.color}" data-g="${t.g}">${t.name}<small>${have}/${inG.length}</small></button>`;
+    }).join('');
+    document.querySelectorAll('#dexTabs .dex-tab').forEach(b => b.onclick = () => { dexFilter = Number(b.dataset.g); renderDex(); });
+    const items = DEX_LIST.filter(m => !dexFilter || m.grade === dexFilter);
+    document.getElementById('dexGrid').innerHTML = items.map(m => {
+      const rec = dex[m.key];
+      const gc = RANKS[m.grade-1].color;
+      const src = artSrc(m.key);
+      const art = src ? `<img src="${src}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${m.emoji}'}))">` : `<span class="emo">${m.emoji}</span>`;
+      return `<div class="dex-item ${rec ? '' : 'locked'}" style="--gc:${gc}">
+        <span class="dex-grade">${RANKS[m.grade-1].name}</span>
+        <span class="dex-el">${ELEMENTS[m.elementKey].emoji}</span>
+        <div class="dex-art">${art}</div>
+        <div class="dex-name">${rec ? m.name : '???'}</div>
+        <div class="dex-meta">${rec ? `${rec.n}번 획득` : '아직 못 만났어요'}</div>
+      </div>`;
+    }).join('');
+  }
+  function openDex(){ renderDex(); document.getElementById('dexOverlay').classList.add('show'); }
+  function closeDex(){ document.getElementById('dexOverlay').classList.remove('show'); }
+  document.getElementById('dexOpenStart').addEventListener('click', openDex);
+  document.getElementById('dexOpenGame').addEventListener('click', openDex);
+  document.getElementById('dexClose').addEventListener('click', closeDex);
+  document.getElementById('dexOverlay').addEventListener('click', e => { if (e.target.id === 'dexOverlay') closeDex(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDex(); });
+  renderDexBadges();
+
   // ---------- init ----------
   renderHeader();
   renderArena();
@@ -2502,7 +2676,7 @@
   renderScore();
   initRankDb();
   renderScoreTable();
-  // v2: 한 판(10분) 단위로 진행하므로 저장된 일일 사용량은 불러오지 않음
+  // v2: 한 판(5분) 단위로 진행하므로 저장된 일일 사용량은 불러오지 않음
 
 })();
 </script>
@@ -2523,13 +2697,13 @@
       <div class="pgd__mascot"><img src="../assets/guide/core-mixmaster.webp" alt="불 몬스터와 물 몬스터가 물약병 속에서 새 아기 몬스터를 만드는 그림" width="150" height="150" loading="lazy" decoding="async"></div>
       <div>
         <h2 class="pgd__title" id="pgd-title"><mark>몬조운</mark>, 이렇게 활용해요</h2>
-        <p class="pgd__lead">야생 몬스터를 잡아 코어를 모으고, <b>두 코어를 섞어 더 강한 몬스터</b>를 키우는 수집·전략 놀이예요. 10분이 끝나면 가장 높은 등급의 몬스터로 보는 <b>오늘의 운세</b>가 짠!</p>
+        <p class="pgd__lead">야생 몬스터를 잡아 코어를 모으고, <b>두 코어를 섞어 더 강한 몬스터</b>를 키우는 수집·전략 놀이예요. 5분이 끝나면 가장 높은 등급의 몬스터로 보는 <b>오늘의 운세</b>가 짠!</p>
       </div>
     </div>
     <ul class="pgd__chips" aria-label="한눈에 보기">
       <li>🎒 3~6학년 추천</li>
       <li>🧠 전략 · 규칙 찾기</li>
-      <li>⏱️ 한 판 10분</li>
+      <li>⏱️ 한 판 5분</li>
       <li>👤 혼자</li>
     </ul>
     <div class="pgd__grid">
@@ -2539,7 +2713,7 @@
         <li><b>⚔️ 탐험</b> 탭에서 야생 몬스터와 싸워 코어를 얻어요.</li>
         <li><b>🧬 믹스 랩</b>에서 코어 2개를 골라 하나로 합쳐요. 고른 두 코어는 사라지고 더 강한 새 코어가 생겨요.</li>
         <li><b>📦 보유 코어</b>에서 싸울 코어를 장착하고, <b>🛒 상점</b>에서 골드로 강화 확률 증가권·믹스권을 사요.</li>
-        <li>10분이 끝나면 <b>🌙 오늘의 운세</b>를 확인하고 <b>🏆 랭킹</b>에 점수를 올려요.</li>
+        <li>5분이 끝나면 <b>🌙 오늘의 운세</b>를 확인하고 <b>🏆 랭킹</b>에 점수를 올려요.</li>
         </ol>
       </div>
       <div class="pgd__card pgd__card--learn">
@@ -2548,7 +2722,7 @@
         <li>불 → 풀 → 대지 → 전기 → 물 → 불, <b>돌고 도는 상성 규칙</b>을 찾아내요.</li>
         <li>두 능력치를 합치고 비교하며 <b>수 감각과 셈하기</b>를 자연스럽게 연습해요.</li>
         <li>무엇을 합치고 무엇을 남길지 고르며 <b>자원 관리와 전략적 판단</b>을 해요.</li>
-        <li>한 판이 10분으로 정해져 있어 <b>‘정한 만큼 놀고 멈추는’ 자기 조절</b>을 배워요.</li>
+        <li>한 판이 5분으로 정해져 있어 <b>‘정한 만큼 놀고 멈추는’ 자기 조절</b>을 배워요.</li>
         </ul>
       </div>
     </div>
@@ -2557,7 +2731,7 @@
       <ul>
         <li>상성표를 보고 “왜 불이 풀을 이길까?” 이유를 붙여 말해 봐요.</li>
         <li>모둠별로 나만의 속성과 상성 규칙을 새로 만들어 발표해요.</li>
-        <li>쉬는 시간 ‘10분 한 판’ 약속으로 게임 시간 지키기를 연습해요.</li>
+        <li>쉬는 시간 ‘5분 한 판’ 약속으로 게임 시간 지키기를 연습해요.</li>
         <li>오늘의 운세 속 좋은 말을 골라 하루 다짐 한 줄을 써요.</li>
       </ul>
     </div>
