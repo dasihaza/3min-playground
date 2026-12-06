@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
 <script src="../assets/badwords.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Do+Hyeon&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg-1:#180f2b;
@@ -154,6 +154,109 @@
   @media (max-width:420px){
     .start-title{font-size:56px;}
     .start-orb{filter:blur(16px);}
+  }
+
+  /* ===== v2 시작 화면: 몬조운 친구들이 공원에서 노는 그림 ===== */
+  .start-screen.park{
+    background:#bfe6ff;
+  }
+  .start-screen.park .start-orb{display:none;}
+  .start-screen.park::before{
+    background-image:var(--park-wide);
+    background-size:cover;
+    background-position:center bottom;
+    animation:parkDrift 18s ease-in-out infinite alternate;
+    opacity:1;
+  }
+  .start-screen.park::after{
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 38% at 50% 42%, #ffffff66, transparent 70%),
+      linear-gradient(180deg, #ffffff33, transparent 30%, transparent 75%, #2a1a4955);
+  }
+  @media (max-aspect-ratio: 4/5){
+    .start-screen.park::before{ background-image:var(--park-tall); background-position:center; }
+  }
+  @keyframes parkDrift{ from{transform:scale(1);} to{transform:scale(1.06);} }
+  /* 제목·버튼을 하늘의 빈 곳에 모아서, 아래쪽 친구들이 다 보이게 */
+  .start-screen.park{ justify-content:flex-start; padding:20px 20px 28px; }
+  .start-screen.park .start-tagline{
+    z-index:3; color:#7b2cbf; letter-spacing:.04em; font-size:14px;
+    font-family:'Jua','Do Hyeon',sans-serif; font-weight:400;
+    background:#fffffff0; padding:8px 18px 7px; border-radius:999px;
+    border:3px solid #ffd0ec; box-shadow:0 4px 0 #f5a8d6, 0 8px 18px #7b2cbf33;
+    margin-top:44px;
+  }
+  .start-screen.park .start-center{ z-index:3; flex:0 0 auto; margin-top:clamp(18px, 6vh, 70px); }
+  .start-screen.park .start-bottom{ z-index:3; margin-top:clamp(14px, 3.5vh, 40px); }
+
+  .start-screen.park .start-title{
+    position:relative; display:inline-flex; gap:.02em;
+    font-family:'Jua','Do Hyeon',sans-serif; font-weight:400;
+    font-size:clamp(72px, 13vw, 132px); line-height:1; letter-spacing:0;
+    color:#fff; background:none; -webkit-background-clip:initial; background-clip:initial;
+    filter:none; animation:none;
+  }
+  .start-screen.park .tl{
+    display:inline-block; padding:0 .04em;
+    -webkit-text-stroke:.09em #fff; paint-order:stroke fill;
+    text-shadow:0 .07em 0 var(--tl-deep), 0 .12em .22em #5a2d8255;
+    animation:tlBounce 2.4s ease-in-out infinite;
+  }
+  .start-screen.park .tl1{ color:#ff7a59; --tl-deep:#d9473a; transform:rotate(-7deg); animation-delay:0s; }
+  .start-screen.park .tl2{ color:#3ea8ff; --tl-deep:#1f6fd1; transform:rotate(3deg);  animation-delay:.18s; }
+  .start-screen.park .tl3{ color:#4cc98a; --tl-deep:#24935a; transform:rotate(-3deg); animation-delay:.36s; }
+  @keyframes tlBounce{
+    0%,100%{ translate:0 0; scale:1; }
+    40%{ translate:0 -.12em; scale:1.04 .97; }
+    55%{ translate:0 0; scale:.97 1.04; }
+  }
+  .start-screen.park .tl-spark{
+    position:absolute; font-style:normal; color:#ffd54f; font-size:.28em;
+    text-shadow:0 0 10px #fff; animation:tlTwinkle 1.6s ease-in-out infinite;
+  }
+  .start-screen.park .ts1{ top:-.15em; left:-.35em; }
+  .start-screen.park .ts2{ top:.05em; right:-.4em; animation-delay:.5s; color:#ff9ad5; }
+  .start-screen.park .ts3{ bottom:-.05em; right:-.15em; animation-delay:1s; font-size:.2em; }
+  @keyframes tlTwinkle{ 50%{ opacity:.25; transform:scale(.6) rotate(40deg); } }
+
+  .start-screen.park .start-subtitle{ margin-top:14px; }
+  .start-screen.park .start-subtitle span{
+    display:inline-block; padding:6px 16px 5px; border-radius:999px;
+    background:linear-gradient(90deg,#ffb3d9,#c9a7ff); color:#fff;
+    font-family:'Baloo 2',sans-serif; font-size:12px; font-weight:800; letter-spacing:.22em;
+    border:2px solid #fff; box-shadow:0 3px 0 #b07ad6;
+  }
+
+  .start-screen.park .start-btn{
+    display:inline-flex; align-items:center; gap:10px; width:auto;
+    padding:14px 38px 12px; font-family:'Jua','Baloo 2',sans-serif; font-weight:400;
+    font-size:clamp(28px, 3.2vw, 36px); letter-spacing:.08em; color:#fff;
+    background:linear-gradient(180deg,#ffe066 0%,#ffb347 55%,#ff8a3d 100%);
+    border:4px solid #fff; border-radius:999px;
+    text-shadow:0 2px 0 #d9622b;
+    box-shadow:0 7px 0 #e0702f, 0 12px 24px #a3431f55, inset 0 -6px 0 #ff9a3c, inset 0 6px 0 #fff3b0;
+    animation:sbWiggle 2.6s ease-in-out infinite;
+    transition:transform .12s, box-shadow .12s;
+  }
+  .start-screen.park .start-btn:hover{ animation-play-state:paused; transform:translateY(-2px) scale(1.05); }
+  .start-screen.park .start-btn:active{ transform:translateY(5px); box-shadow:0 2px 0 #e0702f, 0 4px 10px #a3431f55, inset 0 -6px 0 #ff9a3c, inset 0 6px 0 #fff3b0; }
+  .start-screen.park .sb-paw{ font-size:.7em; filter:drop-shadow(0 2px 0 #d9622b); }
+  @keyframes sbWiggle{ 0%,80%,100%{ transform:rotate(0); } 85%{ transform:rotate(-4deg) scale(1.04); } 90%{ transform:rotate(4deg) scale(1.04); } 95%{ transform:rotate(-2deg); } }
+
+  .start-screen.park .start-rule{
+    font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; font-size:14px;
+    color:#7b2cbf; background:#fffffff0; padding:7px 14px 6px; border-radius:14px;
+    border:3px solid #c9f0d8; box-shadow:0 4px 0 #8fd6ad, 0 8px 18px #24935a33;
+  }
+  .start-screen.park::after{
+    background:
+      radial-gradient(ellipse 46% 34% at 50% 30%, #ffffff55, transparent 70%),
+      linear-gradient(180deg, transparent 70%, #ffffff00);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .start-screen.park::before, .start-screen.park .tl, .start-screen.park .tl-spark, .start-screen.park .start-btn{ animation:none; }
   }
 
 
@@ -814,7 +917,7 @@
 
 <a href="../index.html" style="position:fixed; top:14px; left:14px; z-index:9999; display:flex; align-items:center; gap:6px; font-family:'Inter',sans-serif; font-size:12px; font-weight:700; color:#f3ecff; background:rgba(20,11,38,0.55); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.18); padding:7px 12px; border-radius:999px; text-decoration:none;">← 3분 놀이터</a>
 
-<div class="start-screen" id="startScreen">
+<div class="start-screen park" id="startScreen" style="--park-wide:url('https://d8j0ntlcm91z4.cloudfront.net/user_3KgiFhRaUqykwJwMQgHPG02WtxT/hf_20261206_112242_bff78561-18c5-4634-acb6-4adfd3e20b0a.png'); --park-tall:url('https://d8j0ntlcm91z4.cloudfront.net/user_3KgiFhRaUqykwJwMQgHPG02WtxT/hf_20261206_112243_7891ad81-afdf-4a7d-ba58-84877c750503.png');">
   <div class="start-orb so1"></div>
   <div class="start-orb so2"></div>
   <div class="start-orb so3"></div>
@@ -825,14 +928,14 @@
 
   <div class="start-center">
     <div class="start-title-wrap">
-      <h1 class="start-title">몬조운</h1>
-      <div class="start-subtitle">MONSTER FUSION FORTUNE</div>
+      <h1 class="start-title" aria-label="몬조운"><span class="tl tl1">몬</span><span class="tl tl2">조</span><span class="tl tl3">운</span><i class="tl-spark ts1">✦</i><i class="tl-spark ts2">✧</i><i class="tl-spark ts3">✦</i></h1>
+      <div class="start-subtitle"><span>MONSTER FUSION FORTUNE</span></div>
     </div>
   </div>
 
   <div class="start-bottom">
     <div class="start-rule">⏱ 10분 동안 가장 높은 등급의 몬스터를 만들어 보세요</div>
-    <button class="btn start-btn" id="startBtn">START</button>
+    <button class="btn start-btn" id="startBtn"><span class="sb-paw">🐾</span><span class="sb-txt">START</span><span class="sb-paw">🐾</span></button>
   </div>
 </div>
 
