@@ -15,6 +15,7 @@ const ROOMS = {
     desc: '웹게임, 타자 게임, 상식 퀴즈까지! 3분이면 끝나는 놀이',
     programs: [
       { emoji: '👾', title: '몬조운', desc: '5분 동안 귀여운 펫 몬스터를 모으고 믹스해 몬스터 도감을 채우고 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 5분', href: 'content/core-mixmaster.html', isUpdate: true },
+      { emoji: '🏡', title: '마을 키우기', desc: '촌장이 되어 자원과 재생에너지로 마을을 키우고, 에너지 퀴즈를 풀어 최우수 마을을 만들어요', tag: '경영 게임', href: 'content/maeul-kiugi.html', isNew: true },
       { emoji: '🌱', title: '친환경 농부', desc: '친환경 농사로 기른 작물을 팔아 태양광 패널·1등급 가전으로 집을 초록으로 꾸며요', tag: '경영 게임', href: 'content/eco-rich.html', isNew: true },
       { emoji: '🩺', title: '튼튼 소아과 병원놀이', desc: '소아과 의사가 되어 청진기와 질문으로 어린이 환자의 감염병을 진단해요', tag: '웹게임', href: 'content/clinic.html', isNew: true },
       { emoji: '🦀', title: '갯벌을 지키자!', desc: '갯벌 생물 이름을 타자로 쳐서 갯벌을 넓히고 개발 악당을 물리쳐요', tag: '타자 게임', href: 'content/getbeol-guard.html' },

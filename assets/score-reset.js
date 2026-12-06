@@ -23,6 +23,7 @@
     ["farm_rankings/clinic_top", "top"],            // 튼튼 소아과 병원놀이
     ["farm_rankings/winter_home_top", "top"],       // 우리 집 겨울나기
     ["farm_rankings/eco_rich_top5_v2", "top5"],     // 친환경 농부
+    ["farm_rankings/maeul_kiugi_top", "top"],       // 마을 키우기
     ["farm_rankings/monjoun_top", "top"],           // 몬조운
     ["flag_rankings/diff_8", "top3"],               // 세계 국기 짝 맞추기
     ["flag_rankings/diff_15", "top3"],
