@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>마을 키우기 과학 활동지</title>
+<!-- 5학년 과학 '자원과 에너지' 활동지 원본.
+     PDF 만들기: node scripts/maeul-worksheet/build.js
+     → assets/maeul-kiugi/worksheet.pdf (학생용), scripts/maeul-worksheet/worksheet-answer.pdf (정답지)
+     body에 class="key"를 붙이면 정답지가 돼요. -->
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:0}
+:root{--ink:#2f3a2a;--mute:#6d735f;--line:#d9d2b4;--paper:#fffdf5;--leaf:#6aa84f;--leafd:#3d5a2c;--leafl:#eef6e2;--honey:#f3d27a;--honeyl:#fdf3d2;--blue:#4a86b8;--bluel:#e4eff8;--brown:#9a7650;--red:#d0402b}
+*{box-sizing:border-box}
+html,body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:13.2px/1.55 "Gowun Dodum",sans-serif;color:var(--ink);background:#ddd;word-break:keep-all}
+h1,h2,h3,.jua{font-family:Jua,sans-serif;font-weight:400}
+.page{width:210mm;height:297mm;margin:0 auto;background:var(--paper);padding:12mm 13mm 10mm;position:relative;overflow:hidden;page-break-after:always;display:flex;flex-direction:column}
+.page:last-child{page-break-after:auto}
+.page::after{content:attr(data-n);position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+img{display:block}
+/* 머리 */
+.head{display:flex;gap:12px;align-items:center;border-radius:18px;background:linear-gradient(90deg,#eef6e2,#fdf3d2);padding:10px 14px;position:relative}
+.head .hero{width:118px;height:70px;object-fit:cover;border-radius:12px;flex:none}
+.head h1{margin:0;font-size:30px;line-height:1.05;color:var(--leafd)}
+.head .sub{font-size:13px;color:var(--mute)}
+.tag{display:inline-block;background:var(--leaf);color:#fff;border-radius:10px;padding:1px 9px;font-size:12px;font-family:Jua,sans-serif;margin-right:4px}
+.keybadge{display:none;position:absolute;right:14px;top:10px;background:var(--red);color:#fff;font-family:Jua,sans-serif;font-size:18px;padding:3px 14px;border-radius:12px}
+body.key .keybadge{display:block}
+.name{display:flex;gap:10px;justify-content:flex-end;margin:8px 2px 0;font-size:13px}
+.name span{border-bottom:1.5px solid var(--line);min-width:52px;display:inline-block;text-align:right;padding-right:3px}
+.name span.w{min-width:120px}
+.goal{margin:8px 0 0;padding:7px 12px;border:2px dashed var(--honey);border-radius:14px;background:#fffaf0}
+.goal b{font-family:Jua,sans-serif;font-weight:400;color:var(--brown);margin-right:6px}
+.mini{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.mini h2{margin:0;font-size:17px;color:var(--leafd)}
+/* 활동 */
+.act{margin-top:10px}
+.act h2{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:19px;color:var(--leafd)}
+.act h2 .no{background:var(--leaf);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:16px;flex:none}
+.act h2 small{font-family:"Gowun Dodum",sans-serif;font-size:12.5px;color:var(--mute)}
+.box{border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;background:#fff}
+.tip{font-size:12px;color:var(--mute);margin:4px 0 0}
+.grow{flex:1}
+/* 정답 */
+.ans{color:var(--red);font-weight:700;visibility:hidden}
+body.key .ans{visibility:visible}
+.keyonly{display:none}
+body.key .keyonly{display:block}
+.blank{display:inline-block;border-bottom:1.5px solid #b8b096;min-width:110px;text-align:center;padding:0 4px;line-height:1.35}
+.lines{display:block;border-bottom:1.5px solid #cfc7a8;min-height:25px;padding:3px 2px 0;line-height:1.5}
+/* 1. 생활 속 자원 */
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:5px 8px;margin-bottom:8px}
+.chip{background:var(--honeyl);border-radius:10px;padding:4px 8px;font-size:12.6px}
+.chip b{font-family:Jua,sans-serif;font-weight:400;color:var(--brown);margin-right:3px}
+.sort{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sort>div{border:1.5px solid var(--line);border-radius:12px;background:#fff;text-align:center;padding:6px 4px 4px}
+.sort img{width:54px;height:54px;margin:0 auto;object-fit:contain}
+.sort h3{margin:0;font-size:15px}
+.sort .fill{height:30px;border-top:1.5px dashed var(--line);margin-top:4px;display:grid;place-items:center;font-size:15px}
+/* 2. 짝짓기 */
+.match{display:grid;grid-template-columns:1fr 70px 1fr;align-items:stretch}
+.match .col{display:grid;gap:5px}
+.match .it{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:11px;padding:3px 9px;background:#fff;min-height:42px;position:relative}
+.match .it img{width:36px;height:36px;object-fit:contain;flex:none}
+.match .l .it::after,.match .r .it::before{content:"";position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--leafd)}
+.match .l .it::after{right:-5px}
+.match .r .it::before{left:-5px}
+.match .r .it{padding-left:14px}
+.match svg{width:100%;height:100%}
+.match svg line{stroke:var(--red);stroke-width:2.2;visibility:hidden}
+body.key .match svg line{visibility:visible}
+/* 3. 퀴즈 */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.q{font-size:12.8px;line-height:1.45}
+.q .n{font-family:Jua,sans-serif;color:var(--blue);margin-right:2px}
+.ox{display:flex;align-items:center;gap:8px;padding:2px 0;border-bottom:1px dotted var(--line)}
+.ox .q{flex:1}
+.ox .c{width:42px;height:25px;border:1.5px solid var(--line);border-radius:8px;display:grid;place-items:center;font-family:Jua,sans-serif;font-size:19px;flex:none;background:#fff}
+.mc{padding:3px 0;border-bottom:1px dotted var(--line)}
+.mc ol{list-style:none;margin:3px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px}
+.mc li{border:1.5px solid transparent;border-radius:12px;padding:0 5px}
+body.key .mc li.ok{border-color:var(--red);color:var(--red);font-weight:700}
+.src{font-size:10.5px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-left:3px;white-space:nowrap}
+/* 표 */
+table{width:100%;border-collapse:collapse;font-size:12.8px;background:#fff}
+th,td{border:1.5px solid var(--line);padding:3px 7px;vertical-align:middle;text-align:center}
+th{background:var(--leafl);font-family:Jua,sans-serif;font-weight:400;font-size:14px;color:var(--leafd)}
+td.l{text-align:left}
+th img{width:30px;height:30px;margin:0 auto 1px;object-fit:contain}
+td .ans{font-size:12.5px}
+/* 기타 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.change{display:grid;grid-template-columns:1fr 26px 1.25fr;gap:6px 6px;align-items:center}
+.change .from{background:#f3eee0;border-radius:10px;padding:6px 9px;font-size:12.8px}
+.change .arr{font-family:Jua,sans-serif;font-size:20px;color:var(--leaf);text-align:center}
+.future{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.future .f{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:6px 8px;text-align:center}
+.future img{width:62px;height:62px;margin:0 auto;object-fit:contain}
+.future b{font-family:Jua,sans-serif;font-weight:400;font-size:14.5px;display:block}
+.future .blank{min-width:40px;font-size:15px}
+.defs{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:3px;font-size:12.6px}
+.defs li b{font-family:Jua,sans-serif;font-weight:400;color:var(--blue);margin-right:4px}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.grid9 label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:10px;padding:3px 7px;background:#fff;font-size:12.5px}
+.grid9 img{width:32px;height:32px;object-fit:contain}
+.sq{width:14px;height:14px;border:1.5px solid var(--mute);border-radius:3px;flex:none;display:grid;place-items:center;font-size:12px;line-height:1}
+.diary td,.diary th{text-align:left}
+.diary th{width:150px;font-size:13.5px}
+.rate td{font-size:12.6px}
+.stars{letter-spacing:3px;color:#c9b67a;font-size:15px;white-space:nowrap}
+.sum{background:var(--leafl);border-radius:14px;padding:8px 12px;font-size:12.8px}
+.sum b{font-family:Jua,sans-serif;font-weight:400;color:var(--leafd)}
+.note-key{font-size:11.5px;color:var(--red);margin-top:3px}
+</style>
+</head>
+<body>
+
+<!-- ───────── 1쪽 ───────── -->
+<section class="page" data-n="1 / 4">
+  <div class="head">
+    <img class="hero" src="../../assets/maeul-kiugi/bg.webp" alt="">
+    <div class="grow">
+      <div><span class="tag">5학년 과학</span><span class="tag" style="background:var(--blue)">자원과 에너지</span></div>
+      <h1>마을 키우기 활동지</h1>
+      <div class="sub">촌장이 되어 자원과 에너지로 마을을 키우며 배운 것을 정리해요</div>
+    </div>
+    <div class="keybadge">정답지</div>
+  </div>
+  <div class="name">5학년 <span></span>반 <span></span>번 이름 <span class="w"></span></div>
+  <div class="goal"><b>학습 목표</b>생활 속 자원과 재생에너지를 알고, 자원을 계속 이용하는 방법을 설명할 수 있어요.</div>
+
+  <div class="act">
+    <h2><span class="no">1</span>우리 생활 속 자원 찾기 <small>게임 속 주민 질문</small></h2>
+    <div class="box">
+      <p style="margin:0 0 6px">다음 생활 장면에서 이용하는 자원을 찾아 알맞은 칸에 번호를 쓰세요.</p>
+      <div class="chips">
+        <div class="chip"><b>①</b>철로 만든 젓가락</div>
+        <div class="chip"><b>②</b>간식으로 먹는 사과</div>
+        <div class="chip"><b>③</b>운동 후 마시는 물</div>
+        <div class="chip"><b>④</b>자동차 연료</div>
+        <div class="chip"><b>⑤</b>야영장의 장작</div>
+        <div class="chip"><b>⑥</b>플라스틱 컵</div>
+        <div class="chip"><b>⑦</b>농사짓기와 빨래</div>
+        <div class="chip"><b>⑧</b>연탄불(석탄)</div>
+      </div>
+      <div class="sort">
+        <div><img src="../../assets/maeul-kiugi/well.webp" alt=""><h3>물자원</h3><div class="fill"><span class="ans">③, ⑦</span></div></div>
+        <div><img src="../../assets/maeul-kiugi/mine.webp" alt=""><h3>광물자원</h3><div class="fill"><span class="ans">①, ⑧</span></div></div>
+        <div><img src="../../assets/maeul-kiugi/lumber.webp" alt=""><h3>산림자원</h3><div class="fill"><span class="ans">②, ⑤</span></div></div>
+        <div><img src="../../assets/maeul-kiugi/oilwell.webp" alt=""><h3>석유</h3><div class="fill"><span class="ans">④, ⑥</span></div></div>
+      </div>
+      <p class="tip">게임에서 지하수 관정·광산·벌목장·유정을 지으면 각각 물, 철과 석탄, 목재와 열매, 석유를 얻어요.</p>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">2</span>재생에너지와 자원 짝짓기 <small>게임 속 기업 질문</small></h2>
+    <div class="box">
+      <p style="margin:0 0 6px">재생에너지 발전소와 그 발전소가 이용하는 자원을 선으로 이으세요.</p>
+      <div class="match">
+        <div class="col l" data-to="3,0,5,1,2,4">
+          <div class="it"><img src="../../assets/maeul-kiugi/solar.webp" alt="">태양에너지(태양광)</div>
+          <div class="it"><img src="../../assets/maeul-kiugi/wind.webp" alt="">풍력</div>
+          <div class="it"><img src="../../assets/maeul-kiugi/hydro.webp" alt="">수력</div>
+          <div class="it"><img src="../../assets/maeul-kiugi/geo.webp" alt="">지열에너지</div>
+          <div class="it"><img src="../../assets/maeul-kiugi/ocean.webp" alt="">해양에너지</div>
+          <div class="it"><img src="../../assets/maeul-kiugi/bio.webp" alt="">바이오 에너지</div>
+        </div>
+        <svg id="mline" aria-hidden="true"></svg>
+        <div class="col r">
+          <div class="it">바람</div>
+          <div class="it">땅속의 열</div>
+          <div class="it">밀물과 썰물, 파도</div>
+          <div class="it">태양의 빛과 열</div>
+          <div class="it">콩, 옥수수 같은 농작물</div>
+          <div class="it">높은 곳에 있는 물</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">3</span>재생에너지란?</h2>
+    <div class="box">
+      <p style="margin:0">태양의 빛과 열, 바람처럼 자연에서 <span class="blank"><span class="ans">계속 보충되는</span></span> 자원을 이용해 얻는 에너지를 재생에너지라고 해요.
+      그래서 자원이 <span class="blank"><span class="ans">고갈될(없어질)</span></span> 걱정 없이 계속 얻을 수 있고, 석탄·석유를 태울 때보다 <span class="blank"><span class="ans">환경오염</span></span>을 줄일 수 있어요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 2쪽 ───────── -->
+<section class="page" data-n="2 / 4">
+  <div class="mini"><span class="tag">마을 키우기 활동지</span><h2>게임 속 퀴즈 다시 풀기</h2><div class="keybadge" style="position:static;margin-left:auto">정답지</div></div>
+
+  <div class="act" style="margin-top:4px">
+    <h2><span class="no">4</span>OX 퀴즈 <small>맞으면 O, 틀리면 X를 쓰세요.</small></h2>
+    <div class="box">
+      <div class="ox"><div class="q"><span class="n">1</span> 철로 만든 젓가락은 광물자원을 이용한 것이다.<span class="src">주민</span></div><div class="c"><span class="ans">O</span></div></div>
+      <div class="ox"><div class="q"><span class="n">2</span> 석탄과 철은 나무에서 얻는다.<span class="src">주민</span></div><div class="c"><span class="ans">X</span></div></div>
+      <div class="ox"><div class="q"><span class="n">3</span> 바람은 써도 써도 자연에서 계속 보충된다.<span class="src">주민</span></div><div class="c"><span class="ans">O</span></div></div>
+      <div class="ox"><div class="q"><span class="n">4</span> 석탄과 석유는 아무리 써도 없어지지 않는다.<span class="src">주민</span></div><div class="c"><span class="ans">X</span></div></div>
+      <div class="ox"><div class="q"><span class="n">5</span> 석탄이나 석유를 태워 에너지를 얻으면 환경오염 물질이 나온다.<span class="src">기업</span></div><div class="c"><span class="ans">O</span></div></div>
+      <div class="ox" style="border:0"><div class="q"><span class="n">6</span> 섬유로 만든 바지 중에는 석유로 만든 것이 있다.<span class="src">주민</span></div><div class="c"><span class="ans">O</span></div></div>
+      <div class="keyonly note-key">해설: 2. 석탄과 철은 땅속에서 얻는 광물자원이에요. 4. 석탄·석유·천연가스는 양이 정해져 있어 이용할 수 있는 기간이 있어요. 6. 나일론·폴리에스터 같은 합성섬유는 석유로 만들어요.</div>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">5</span>골라 보세요 <small>알맞은 답에 ○표 하세요.</small></h2>
+    <div class="box quiz">
+      <div class="mc"><div class="q"><span class="n">1</span> 높은 곳에 있는 물을 이용하는 에너지는?<span class="src">기업</span></div><ol><li>① 해양에너지</li><li class="ok">② 수력</li><li>③ 바이오 에너지</li><li>④ 지열에너지</li></ol></div>
+      <div class="mc"><div class="q"><span class="n">2</span> 다음 중 재생에너지가 <u>아닌</u> 것은?<span class="src">기업</span></div><ol><li>① 풍력</li><li>② 수력</li><li class="ok">③ 석유</li><li>④ 지열에너지</li></ol></div>
+      <div class="mc"><div class="q"><span class="n">3</span> 석유로 만들지 <u>않는</u> 것은?<span class="src">기업</span></div><ol><li>① 플라스틱 컵</li><li>② 섬유로 만든 바지</li><li>③ 자동차 연료</li><li class="ok">④ 사과</li></ol></div>
+      <div class="mc"><div class="q"><span class="n">4</span> 지금처럼 쓰면 석유는 약 몇 년 뒤 부족해질까요?<span class="src">정부</span></div><ol><li>① 약 5년</li><li class="ok">② 약 50년</li><li>③ 약 500년</li><li>④ 부족해지지 않는다</li></ol></div>
+      <div class="mc" style="grid-column:1/-1"><div class="q"><span class="n">5</span> 이용할 수 있는 기간이 정해져 있는 자원을 <b>모두</b> 고르세요.<span class="src">정부</span></div><ol><li class="ok">① 석탄</li><li class="ok">② 석유</li><li class="ok">③ 천연가스</li><li>④ 바람</li></ol></div>
+      <div class="mc" style="grid-column:1/-1;border:0"><div class="q"><span class="n">6</span> 재생에너지와 그 자원을 바르게 짝지은 것을 <b>모두</b> 고르세요.<span class="src">정부</span></div><ol><li class="ok">① 풍력 - 바람</li><li class="ok">② 지열에너지 - 땅속의 열</li><li>③ 수력 - 파도</li><li class="ok">④ 바이오 에너지 - 옥수수</li></ol></div>
+      <div class="keyonly note-key" style="grid-column:1/-1">해설: 6-③ 수력은 높은 곳에 있는 물을 이용해요. 파도는 해양에너지예요.</div>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">6</span>게임 속 발전소 비교하기 <small>건설 탭에서 찾아 써 보세요 (할인 전 기본값).</small></h2>
+    <table>
+      <tr><th style="width:23%"></th><th><img src="../../assets/maeul-kiugi/coal.webp" alt="">석탄 화력발전소</th><th><img src="../../assets/maeul-kiugi/solar.webp" alt="">태양광 발전소</th></tr>
+      <tr><td>짓는 돈</td><td><span class="ans">120코인 (+철 2)</span></td><td><span class="ans">300코인</span></td></tr>
+      <tr><td>만드는 전기</td><td><span class="ans">40</span></td><td><span class="ans">25 (맑은 해에 더 많이)</span></td></tr>
+      <tr><td>해마다 드는 돈</td><td><span class="ans">유지비 5 + 연료비 10</span></td><td><span class="ans">유지비 16 (연료비 없음)</span></td></tr>
+      <tr><td>환경오염</td><td><span class="ans">+2.0 (가장 많아요)</span></td><td><span class="ans">0 (나오지 않아요)</span></td></tr>
+      <tr><td>연료가 없어질 걱정</td><td><span class="ans">있다 (석탄은 양이 정해져 있음)</span></td><td><span class="ans">없다 (햇빛은 계속 보충됨)</span></td></tr>
+    </table>
+    <div class="box" style="margin-top:7px">
+      <div class="q">게임에서 재생에너지 발전소만 무작정 많이 지으면 마을이 파산할 수 있어요. 그 까닭은 무엇일까요?</div>
+      <span class="lines"><span class="ans">재생에너지 발전소는 짓는 돈과 해마다 드는 유지비가 많이 들기 때문이에요.</span></span>
+      <span class="lines"><span class="ans">→ 필요한 전기만큼만 짓고, 에너지 절약도 함께 해야 해요.</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 3쪽 ───────── -->
+<section class="page" data-n="3 / 4">
+  <div class="mini"><span class="tag">마을 키우기 활동지</span><h2>자원을 계속 이용하려면?</h2><div class="keybadge" style="position:static;margin-left:auto">정답지</div></div>
+
+  <div class="act" style="margin-top:4px">
+    <h2><span class="no">7</span>날씨가 바꾼 우리 마을 <small>게임 속 '올해의 사건'</small></h2>
+    <div class="box">
+      <div class="two">
+        <div>🌵 <b>가뭄</b>: 강물이 줄어 수력 발전 −40%<br>🍃 <b>바람이 약한 해</b>: 풍력 발전 −50%<br>☀️ <b>맑은 해</b>: 햇빛이 좋아 태양광 +25%</div>
+        <div><div class="q">이 사건들로 알 수 있는 재생에너지의 특징은?</div>
+          <span class="lines"><span class="ans">날씨나 자연 조건에 따라 만드는 에너지의 양이</span></span>
+          <span class="lines"><span class="ans">달라진다. → 여러 재생에너지를 함께 쓰면 좋다.</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">8</span>재생에너지로 바꿔 보기 <small>게임 속 정책을 떠올려 보세요.</small></h2>
+    <div class="box change">
+      <div class="from">기름으로 자동차가 움직인다.</div><div class="arr">→</div><span class="lines"><span class="ans">옥수수로 만든 기름(바이오 연료)으로 움직인다.</span></span>
+      <div class="from">가스레인지의 불을 켜서 요리한다.</div><div class="arr">→</div><span class="lines"><span class="ans">태양의 빛과 열을 모아 요리한다(태양열 조리기).</span></span>
+      <div class="from">석탄을 태워 전기를 만든다.</div><div class="arr">→</div><span class="lines"><span class="ans">태양광·풍력·수력 발전으로 전기를 만든다.</span></span>
+      <div class="from">밤에 길을 밝히는 가로등</div><div class="arr">→</div><span class="lines"><span class="ans">낮에 햇빛을 모으는 태양광 가로등을 쓴다.</span></span>
+    </div>
+    <div class="keyonly note-key">위 답은 예시예요. 계속 보충되는 자원(태양, 바람, 물, 땅속의 열, 농작물 등)을 이용했으면 정답으로 인정해요.</div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">9</span>과학기술로 자원 부족 해결하기 <small>게임 속 정부 요청과 연구</small></h2>
+    <div class="box">
+      <div class="q">① 과학기술로 자원 부족 문제를 해결하는 방법 두 가지를 쓰세요.</div>
+      <span class="lines"><span class="ans">· 땅속이나 바다를 탐사해 새로운 자원을 찾는다. (게임의 '자원 탐사')</span></span>
+      <span class="lines"><span class="ans">· 기술을 발달시켜 이전에는 쓰지 못하던 자원을 자연에서 얻는다.</span></span>
+      <div class="q" style="margin-top:8px">② 게임의 미래 무한에너지 시설과 알맞은 설명을 찾아 기호를 쓰세요.</div>
+      <div class="future" style="margin-top:4px">
+        <div class="f"><img src="../../assets/maeul-kiugi/fusion.webp" alt=""><b>인공태양(핵융합)</b><span class="blank"><span class="ans">㉡</span></span></div>
+        <div class="f"><img src="../../assets/maeul-kiugi/space.webp" alt=""><b>우주 태양광 기지</b><span class="blank"><span class="ans">㉢</span></span></div>
+        <div class="f"><img src="../../assets/maeul-kiugi/photo.webp" alt=""><b>인공광합성 수소 공장</b><span class="blank"><span class="ans">㉠</span></span></div>
+      </div>
+      <ul class="defs">
+        <li><b>㉠</b>식물처럼 햇빛을 이용해 물에서 수소 연료를 만들어요.</li>
+        <li><b>㉡</b>태양이 빛과 열을 내는 원리를 땅 위에서 따라 해 에너지를 얻어요.</li>
+        <li><b>㉢</b>구름과 밤이 없는 우주에서 햇빛을 모아 지구로 보내요.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">10</span>에너지 자립 마을 만들기</h2>
+    <div class="box">
+      <div class="q">에너지 자립 마을을 만드는 시설을 모두 골라 ☑ 하세요.</div>
+      <div class="grid9">
+        <label><span class="sq"><span class="ans">✔</span></span><img src="../../assets/maeul-kiugi/biogas.webp" alt="">바이오가스 생산 시설</label>
+        <label><span class="sq"><span class="ans">✔</span></span><img src="../../assets/maeul-kiugi/light.webp" alt="">태양광 가로등</label>
+        <label><span class="sq"><span class="ans">✔</span></span><img src="../../assets/maeul-kiugi/bwind.webp" alt="">건물 사이 풍력 발전</label>
+        <label><span class="sq"></span><img src="../../assets/maeul-kiugi/coal.webp" alt="">석탄 화력발전소</label>
+        <label><span class="sq"><span class="ans">✔</span></span><img src="../../assets/maeul-kiugi/hydro.webp" alt="">수력 발전 시설</label>
+        <label><span class="sq"></span><img src="../../assets/maeul-kiugi/oilp.webp" alt="">석유 화력발전소</label>
+      </div>
+      <div class="q" style="margin-top:8px">우리 학교에 에너지 자립 시설을 하나 둔다면 어디에, 무엇을 두고 싶나요? 까닭도 쓰세요.</div>
+      <span class="lines"><span class="ans">(예) 운동장 가에 태양광 가로등을 두고 싶어요.</span></span>
+      <span class="lines"><span class="ans">낮에 햇빛을 모아 밤에 불을 켜면 전기를 만드는 자원이 없어질 걱정이 없기 때문이에요.</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 4쪽 ───────── -->
+<section class="page" data-n="4 / 4">
+  <div class="mini"><span class="tag">마을 키우기 활동지</span><h2>촌장 일지 · 정리하기</h2><div class="keybadge" style="position:static;margin-left:auto">정답지</div></div>
+
+  <div class="act" style="margin-top:4px">
+    <h2><span class="no">11</span>나의 촌장 일지 <small>게임을 한 판 한 뒤에 써요.</small></h2>
+    <table class="diary">
+      <tr><th>난이도</th><td>□ 쉬움 &nbsp; □ 보통 &nbsp; □ 어려움</td></tr>
+      <tr><th>결과</th><td>□ 최우수 마을 &nbsp; □ 미래과학기술 &nbsp; □ 환경오염 &nbsp; □ 파산 &nbsp; □ 시간 초과 &nbsp;&nbsp; ( &nbsp;&nbsp;&nbsp;&nbsp; )년째 · ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )점</td></tr>
+      <tr><th>마을의 갈림길<br><small style="font-family:'Gowun Dodum';color:var(--mute)">인구 800명이 되었을 때</small></th><td>□ 화석연료를 계속 쓴다 &nbsp; □ 재생에너지로 바꾼다<br>그렇게 고른 까닭: <span class="lines" style="display:inline-block;width:72%"><span class="ans">(예) 오염이 계속 쌓여서 주민들이 떠날까 봐 재생에너지로 바꿨어요.</span></span></td></tr>
+      <tr><th>가장 기억에 남는 퀴즈</th><td><span class="lines" style="border:0"></span></td></tr>
+      <tr><th>다음 판의 전략</th><td><span class="lines"><span class="ans">(예) 처음엔 석탄 발전소로 돈을 모으고, 공원과 숲으로 오염을 줄이면서 연구에 투자하겠다.</span></span><span class="lines" style="border:0"></span></td></tr>
+    </table>
+    <div class="keyonly note-key">11번은 학생마다 답이 달라요. 선택의 까닭을 자원의 고갈·환경오염·비용과 연결해 썼는지 살펴 주세요.</div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">12</span>한 문장으로 정리하기</h2>
+    <div class="box">
+      <div class="q">석탄, 석유, 천연가스 같은 자원을 오래 이용하려면 어떻게 해야 할까요? 두 가지 방법을 넣어 써 보세요.</div>
+      <span class="lines"><span class="ans">이용하는 양을 줄이고(에너지 절약), 계속 보충되는 자원을 이용하는 재생에너지로 바꾸어야 해요.</span></span>
+      <span class="lines" style="border-bottom-style:dashed"></span>
+    </div>
+    <div class="sum" style="margin-top:8px"><b>오늘 배운 것</b> &nbsp;석탄·석유·천연가스는 양이 정해져 있어 언젠가 부족해져요. 태양의 빛과 열, 바람, 물, 땅속의 열, 농작물처럼 계속 보충되는 자원으로 얻는 <b>재생에너지</b>를 이용하고, 에너지를 아껴 쓰면 자원을 계속 이용할 수 있어요.</div>
+  </div>
+
+  <div class="act">
+    <h2><span class="no">13</span>스스로 평가하기 <small>알맞은 만큼 별을 색칠해요.</small></h2>
+    <table class="rate">
+      <tr><td class="l">생활 속 물·광물·산림·석유 자원을 구분할 수 있어요.</td><td class="stars">☆☆☆☆☆</td></tr>
+      <tr><td class="l">재생에너지의 종류와 이용하는 자원을 말할 수 있어요.</td><td class="stars">☆☆☆☆☆</td></tr>
+      <tr><td class="l">화석연료와 재생에너지의 좋은 점과 아쉬운 점을 비교할 수 있어요.</td><td class="stars">☆☆☆☆☆</td></tr>
+      <tr><td class="l">자원을 계속 이용하기 위해 내가 할 일을 실천할 수 있어요.</td><td class="stars">☆☆☆☆☆</td></tr>
+    </table>
+  </div>
+
+  <div class="act grow" style="display:flex;flex-direction:column">
+    <h2><span class="no">✎</span>나의 실천 다짐</h2>
+    <div class="box grow" style="display:flex;flex-direction:column;justify-content:space-around">
+      <span class="lines"><span class="ans">(예) 쓰지 않는 교실 전등과 컴퓨터는 꼭 끄겠다.</span></span>
+      <span class="lines"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+/* 정답지의 짝짓기 선: 왼쪽 i번째 → 오른쪽 data-to[i]번째 */
+function drawMatch() {
+  const svg = document.getElementById('mline'), L = svg.previousElementSibling, R = svg.nextElementSibling;
+  const box = svg.getBoundingClientRect(), to = L.dataset.to.split(',').map(Number);
+  const ly = [...L.children].map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 - box.top; });
+  const ry = [...R.children].map(e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 - box.top; });
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  svg.innerHTML = to.map((j, i) => `<line x1="4" y1="${ly[i]}" x2="${box.width - 4}" y2="${ry[j]}"/>`).join('');
+}
+document.fonts.ready.then(drawMatch);
+</script>
+</body>
+</html>

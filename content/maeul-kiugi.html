@@ -149,6 +149,38 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 .rank tr.me td{background:light-dark(#eef6e2,#2f4229)}
 .rank .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--soft);color:var(--mute);margin-left:4px;white-space:nowrap}
 .rank .tag.win{background:light-dark(#e3f1d6,#2f4229);color:var(--green)}
+.home{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bg)}
+.home[hidden]{display:none}
+.home::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,light-dark(#fbf8ec66,#141c15b3),light-dark(#f4f1e2f2,#141c15f2) 60%),url(../assets/maeul-kiugi/bg.webp) center top/cover no-repeat}
+body.at-home{overflow:hidden}
+.hwrap{max-width:1080px;margin:0 auto;padding:14px max(16px,3vw) 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:20px;align-items:start}
+.hwrap>.back{grid-column:1/-1;order:0;margin:0}
+.hcard{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:20px clamp(16px,3vw,28px);box-shadow:0 10px 30px var(--shadow);backdrop-filter:blur(8px)}
+.htitle{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.htitle .logo{width:72px;height:72px;flex:none;filter:drop-shadow(0 3px 4px var(--shadow))}
+.htitle h1{margin:0;font-size:clamp(40px,7vw,64px);line-height:1;color:light-dark(#3d5a2c,#cfe8b8)}
+.htitle p{margin:6px 0 0;color:var(--mute);font-size:17px;word-break:keep-all}
+.hcard h2{margin:20px 0 10px;font-size:22px;color:light-dark(#3d5a2c,#cfe8b8)}
+.wins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.win{background:var(--soft);border-radius:18px;padding:12px 14px;border-left:6px solid var(--acc)}
+.win.t{border-left-color:var(--blue)}
+.win b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.win span{font-size:15px;color:var(--mute);line-height:1.45;word-break:keep-all}
+.hdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hdiff button{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:10px 8px;min-height:64px;text-align:center}
+.hdiff button b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:21px}
+.hdiff button small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.hdiff button[aria-checked=true]{border-color:var(--acc);background:light-dark(#eef6e2,#2f4229);box-shadow:0 0 0 2px var(--acc) inset}
+.hstart{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hstart .go{flex:1 1 220px;border:0;border-radius:20px;background:var(--acc);color:var(--accink);font-family:Jua,sans-serif;font-size:30px;letter-spacing:.06em;padding:14px 20px;min-height:64px;box-shadow:0 5px 0 var(--accd)}
+.hstart .go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--accd)}
+.hstart .btn{font-size:17px;min-height:64px;padding:10px 20px}
+.hcard .sheet{display:inline-block;margin-top:14px;font-size:14px;color:var(--mute)}
+.hcard .sheet:hover{color:var(--ink)}
+.hrank h2{margin-top:0}
+.hrank .rank td{padding:7px 4px}
+@media (max-width:820px){.hwrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.wins{grid-template-columns:1fr}.hdiff button b{font-size:18px}.htitle .logo{width:56px;height:56px}}
 @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.board,.side{position:static}.side{max-height:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:520px){.stat .num{font-size:18px}.next{font-size:17px;padding:10px 14px}.ev{font-size:13px}.opts.ox .opt{font-size:28px}.qbtn{padding:8px}.brand .logo{width:38px;height:38px}}
 </style>
@@ -172,6 +204,24 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   </main>
 </div>
 <div class="bar"><div class="in"><div class="ev" id="ev"></div><button class="qbtn" id="qbtn" type="button"></button><button class="next" id="next" type="button">다음 해로</button></div></div>
+<section class="home" id="home" aria-label="마을 키우기 시작 화면" hidden>
+  <div class="hwrap">
+    <a class="back" href="../playground.html">← 놀이터로</a>
+    <div class="hcard">
+      <div class="htitle"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fdf3d2"/><path d="M24 40 C10 34 9 18 22 9 C26 18 37 22 33 33 C31 37 28 39 24 40Z" fill="#6aa84f"/><path d="M24 40 C24 30 23 22 22 12" stroke="#3d5a2c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23.5 30 L30 25 M23 22 L18 18" stroke="#3d5a2c" stroke-width="1.6" stroke-linecap="round"/></svg><div><h1>마을 키우기</h1><p>촌장이 되어 자원과 에너지로 우리 마을을 키워요</p></div></div>
+      <h2>이기는 방법 2가지</h2>
+      <div class="wins">
+        <div class="win"><b>🏆 최우수 마을</b><span>인구 2,000 · 흑자 · 행복 80↑ · 오염 20↓ · 전기 300↑를 5년 연속 지키기</span></div>
+        <div class="win t"><b>🚀 미래과학기술</b><span>연구로 서로 다른 무한에너지 시설 3개 완성하기</span></div>
+      </div>
+      <h2>난이도</h2>
+      <div class="hdiff" id="hdiff" role="radiogroup" aria-label="난이도"></div>
+      <div class="hstart" id="hstart"></div>
+      <a class="sheet" href="../assets/maeul-kiugi/worksheet.pdf" target="_blank" rel="noopener">📝 수업용 활동지 (PDF)</a>
+    </div>
+    <div class="hcard hrank"><h2>🏅 랭킹</h2><div id="hrank"></div></div>
+  </div>
+</section>
 <div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -386,7 +436,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     let h = `<h3>승리 1: 최우수 마을</h3><p>아래 조건을 모두 <b>5년 연속</b> 지키면 승리. 지금 연속 <b>${st.streak}년</b>.</p><ul class="chk">${ec.map(e => `<li class="${e[1] ? 'y' : ''}">${e[0]}</li>`).join('')}</ul>`;
     h += `<h3>승리 2: 미래과학기술</h3><p>서로 다른 친환경 무한에너지 시설 3개를 지으면 승리. 지금 <b>${E.FUTURE.filter(b => c[b]).length}/3</b>.</p><ul class="chk">${E.FUTURE.map(b => `<li class="${c[b] ? 'y' : ''}">${esc(B[b].n)} <span class="note">${c[b] ? '완공' : st.done[b] ? (E.futureReady(st, b) || '지을 수 있어요') : `연구 ${Math.floor(st.rpp[b] / E.R[b].rp * 100)}%`}</span></li>`).join('')}</ul>`;
     h += `<h3>패배 조건</h3><ul class="chk"><li>환경오염 ${st.rule.pollFail} 도달 <span class="note">(지금 ${Math.round(st.poll)})</span></li><li>3년 연속 적자로 파산 <span class="note">(지금 ${st.deficit}년)</span></li><li>${st.rule.maxYear}년 안에 승리하지 못함 <span class="note">(${Math.max(0, st.rule.maxYear - st.year + 1)}년 남음)</span></li></ul>`;
-    h += `<h3>게임</h3><div class="row"><button class="btn" data-act="new" type="button">새 게임</button><button class="btn" data-act="help" type="button">규칙 보기</button></div><p class="note">진행 상황은 이 브라우저에 자동 저장돼요.</p>`;
+    h += `<h3>게임</h3><div class="row"><button class="btn" data-act="new" type="button">처음 화면 (새 게임)</button><button class="btn" data-act="help" type="button">규칙 보기</button></div><p class="note">진행 상황은 이 브라우저에 자동 저장돼요.</p>`;
     return h;
   }
   $('panel').addEventListener('click', ev => {
@@ -399,7 +449,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     } else if (d.act === 'cancel') ui.sel = null;
     else if (d.act === 'demolish') { const r = E.demolish(st, ui.pick[0], ui.pick[1]); if (r.ok) toast(`철거했어요 (+${r.refund}코인)`); }
     else if (d.act === 'convert') { if (E.convert(st)) toast('재생에너지로 전환했어요'); }
-    else if (d.act === 'new') return openIntro(false);
+    else if (d.act === 'new') return showHome();
     else if (d.act === 'help') return openHelp();
     else if (d.trade) { const [k, n] = d.trade.split(':'); if (!E.trade(st, k, +n)) toast(+n > 0 ? '돈이 부족해요' : '팔 자원이 없어요'); }
     else if (d.explore) { const r = E.explore(st, d.explore); if (r) toast(r.ok ? `탐사 성공! ${E.FUEL[r.f].n} 매장량 +${r.add}` : '탐사했지만 새 자원을 찾지 못했어요'); }
@@ -445,7 +495,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     const b = ev.target.closest('button'); if (b && mHandler) mHandler(b.dataset.m, b, ev);
   });
   document.addEventListener('keydown', ev => {
-    if (ev.key !== 'Escape') return;
+    if (ev.key !== 'Escape' || !$('home').hidden) return;
     if (!$('modal').hidden) { if (!mLock) closeModal(); }
     else if (ui.sel || ui.pick) { ui.sel = null; ui.pick = null; render(); }
   });
@@ -501,7 +551,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     modal(`<h2 class="${o.kind === 'win' ? 'up' : 'dn'}">${T[0]}</h2><p>${T[1]}</p><div class="score"><span class="num">${fmt(sc)}</span><span>점 <span class="note">${E.DIFF[st.diff].n} 난이도</span></span></div><p><b>${o.year}년째</b> · 인구 ${fmt(st.pop)} · 행복 ${Math.round(st.happy)} · 오염 ${Math.round(st.poll)} · 돈 ${fmt(st.money)} · 푼 문제 ${Object.keys(st.solved).length}개</p>${chart(st.hist)}
       <h3>랭킹에 올리기</h3><div class="nick"><input id="nick" maxlength="10" placeholder="이름이나 별명 (10자까지)" value="${esc(getNick())}" aria-label="랭킹에 표시할 이름"${st.submitted ? ' disabled' : ''}><button class="btn pri" data-m="submit" type="button"${st.submitted ? ' disabled' : ''}>${st.submitted ? '등록했어요' : '등록'}</button></div><p class="note" id="subres">${st.submitted ? '이 게임 기록은 이미 랭킹에 올렸어요.' : '실명 대신 별명을 써도 좋아요. 랭킹은 3분 놀이터를 하는 모두에게 보여요.'}</p>
       <div class="row" style="margin-top:14px"><button class="btn pri" data-m="new" type="button">새 게임</button><button class="btn" data-m="rank" type="button">랭킹 보기</button><button class="btn" data-m="close" type="button">지도 보기</button></div>`, async m => {
-      if (m === 'new') openIntro(false);
+      if (m === 'new') showHome();
       if (m === 'close') closeModal();
       if (m === 'rank') { closeModal(); ui.tab = 'rank'; render(); }
       if (m === 'submit' && !st.submitted) {
@@ -561,7 +611,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     try { rank.list = await fbTop(); rank.status = 'ok'; } catch (e) { console.warn('rank', e); rank.status = 'off'; }
     rankRefresh();
   }
-  function rankRefresh() { if (st && ui.tab === 'rank') renderPanel(); }
+  function rankRefresh() { if (st && ui.tab === 'rank') renderPanel(); if (!$('home').hidden) renderHomeRank(); }
   async function submitScore(en) {
     en.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); rank.myId = en.id;
     const recs = loadRecs(); recs.push(en); recs.sort((a, b) => b.score - a.score); saveRecs(recs.slice(0, 10));
@@ -596,19 +646,34 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 
   const RULES = `<ul class="news"><li><b>퀴즈로 돈 벌기</b>지도에 뜨는 말풍선(주민·기업·정부)을 눌러 자원과 에너지 퀴즈를 풀면 보상금을 받아요.</li><li><b>처음엔 화석연료만</b>석탄·석유 발전소로 시작해요. 인구 800명(큰 마을)이 되면 화석연료를 계속 쓸지, 재생에너지로 바꿀지 골라요. 화석연료가 더 싸고 효율이 좋지만 오염이 쌓여요.</li><li><b>조심할 것</b>환경오염이 한계에 닿거나, 3년 연속 적자면 실패. 재생에너지만 무작정 지으면 유지비로 파산해요.</li><li><b>승리 두 가지</b>최우수 마을(인구 2,000, 흑자, 행복 80↑, 오염 20↓, 전기 300↑)을 5년 유지하거나, 미래과학기술로 무한에너지 시설 3개 완성.</li><li><b>연구비</b>해마다 20코인은 꼭 나가요. 더 투자하면 연구가 빨라져요.</li></ul>`;
   function openHelp() { modal(`<h2>규칙</h2>${RULES}<div class="row"><button class="btn pri" data-m="close" type="button">닫기</button></div>`, m => { if (m === 'close') closeModal(); }); }
-  function openIntro(canResume) {
-    modal(`<img class="hero" src="../assets/maeul-kiugi/bg.webp" alt=""><h2>마을 키우기</h2><p>작은 마을의 촌장이 되었어요. 물, 광물, 산림, 석유 자원을 이용하고 재생에너지를 활용해 우리 마을을 최우수 마을로 키워 보세요.</p>${RULES}<h3>난이도</h3><div class="diff">${Object.entries(E.DIFF).map(([k, d]) => `<button class="btn${k === 'normal' ? ' pri' : ''}" data-m="d:${k}" type="button">${d.n}<small>시작 ${fmt(d.money)}코인 · 오염 한계 ${d.pollFail} · ${d.maxYear}년</small></button>`).join('')}</div>${canResume ? '<div class="row"><button class="btn" data-m="resume" type="button">이어하기</button></div>' : ''}`, m => {
-      if (!m) return;
-      if (m === 'resume') { closeModal(); render(); return; }
-      if (m.startsWith('d:')) { st = E.newGame({ diff: m.slice(2) }); ui = { tab: 'build', sel: null, pick: null }; closeModal(); render(); toast('말풍선을 눌러 첫 질문을 풀어 보세요'); }
-    }, canResume === null);
+  /* ── 시작 화면 ── */
+  let homeDiff = 'normal';
+  const canResume = () => !!(st && !st.over && (st.started || st.year > 1));
+  function renderHome() {
+    $('hdiff').innerHTML = Object.entries(E.DIFF).map(([k, d]) => `<button type="button" role="radio" data-d="${k}" aria-checked="${k === homeDiff}"><b>${d.n}</b><small>시작 ${fmt(d.money)}코인<br>${d.maxYear}년 안에</small></button>`).join('');
+    $('hstart').innerHTML = `<button class="go" type="button" data-h="start">START</button>${canResume() ? `<button class="btn" type="button" data-h="resume">이어하기<br><small class="note">${st.year}년째 · ${E.DIFF[st.diff].n}</small></button>` : ''}`;
+    renderHomeRank();
   }
+  function renderHomeRank() {
+    const list = rank.list.length ? rank.list : loadRecs();
+    const msg = rank.status === 'loading' ? '<p class="note">랭킹을 불러오는 중…</p>' : rank.status === 'off' ? '<p class="note">함께하는 랭킹에 연결하지 못해 이 기기 기록을 보여 줘요.</p>' : '';
+    $('hrank').innerHTML = msg + (rank.status === 'loading' && !list.length ? '' : rankRows(list.slice(0, 10), rank.myId));
+  }
+  function showHome() { closeModal(); ui.sel = null; ui.pick = null; renderHome(); $('home').hidden = false; document.body.classList.add('at-home'); $('home').scrollTop = 0; }
+  function hideHome() { $('home').hidden = true; document.body.classList.remove('at-home'); }
+  $('home').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.d) { homeDiff = b.dataset.d; renderHome(); $('hdiff').querySelector(`[data-d="${homeDiff}"]`).focus(); return; }
+    if (b.dataset.h === 'resume') { hideHome(); render(); return; }
+    if (b.dataset.h === 'start') { st = E.newGame({ diff: homeDiff }); st.started = true; ui = { tab: 'build', sel: null, pick: null }; hideHome(); render(); toast('말풍선을 눌러 첫 질문을 풀어 보세요'); }
+  });
 
   function start(data) {
     if (data && data.st) { st = data.st; ui = Object.assign(ui, data.ui || {}); render(); return; }
     const sv = load();
-    if (sv && sv.v === 1 && !sv.over) { st = sv; render(); openIntro(true); }
-    else { st = E.newGame({ diff: 'normal' }); render(); openIntro(null); }
+    if (sv && sv.v === 1 && !sv.over) { st = sv; homeDiff = E.DIFF[sv.diff] ? sv.diff : 'normal'; }
+    else st = E.newGame({ diff: 'normal' });
+    render(); showHome();
   }
   start({});
   setTimeout(initRank, 0);
