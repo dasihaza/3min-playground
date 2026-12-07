@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선생님 단축키 노트 | 3분 놀이터</title>
+<meta name="description" content="선생님 업무를 빠르게! 윈도우·한글(HWP)·브라우저 핵심 단축키와 메일 머지, 클립보드 기록 같은 숨은 기능을 상황별로 모았어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf8f2; --surface:#ffffff; --surface-2:#f4efe6; --ink:#24211c; --ink-2:#5d574d; --ink-3:#8f877a;
+  --line:#e7dfd1; --accent:#ff7a45; --accent-soft:#ffe7dc; --win:#2f7cf6; --win-soft:#e3eeff;
+  --hwp:#1aa37a; --hwp-soft:#dcf5ec; --web:#9a5cf0; --web-soft:#efe6ff; --star:#f5b301;
+  --key-bg:#ffffff; --key-edge:#cfc6b6; --shadow:0 1px 2px rgba(60,45,20,.06),0 6px 20px rgba(60,45,20,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17161a; --surface:#211f25; --surface-2:#2a2830; --ink:#f1ede6; --ink-2:#c3bdb2; --ink-3:#8d877e;
+    --line:#37343d; --accent:#ff8a5c; --accent-soft:#3d2a22; --win:#6aa4ff; --win-soft:#1f2c44;
+    --hwp:#45c99d; --hwp-soft:#1b3a30; --web:#b78cff; --web-soft:#2f2445; --star:#ffc93d;
+    --key-bg:#2e2c33; --key-edge:#4a4651; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17161a; --surface:#211f25; --surface-2:#2a2830; --ink:#f1ede6; --ink-2:#c3bdb2; --ink-3:#8d877e;
+  --line:#37343d; --accent:#ff8a5c; --accent-soft:#3d2a22; --win:#6aa4ff; --win-soft:#1f2c44;
+  --hwp:#45c99d; --hwp-soft:#1b3a30; --web:#b78cff; --web-soft:#2f2445; --star:#ffc93d;
+  --key-bg:#2e2c33; --key-edge:#4a4651; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
+
+/* Hero */
+.hero{padding:48px 0 28px}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px}
+.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.2;margin:14px 0 10px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--ink-2);margin:0;max-width:640px;font-size:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-size:14px;color:var(--ink-2)}
+.stat b{color:var(--ink);font-size:18px;margin-right:4px}
+
+/* Top 5 */
+.top5{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:8px 0 8px}
+.top-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);position:relative}
+.top-card .rank{position:absolute;top:12px;right:14px;font-family:"Jua";color:var(--accent);font-size:22px;opacity:.8}
+.top-card h3{margin:10px 0 4px;font-size:18px}
+.top-card p{margin:0;color:var(--ink-2);font-size:13.5px}
+.section-title{display:flex;align-items:baseline;gap:10px;margin:40px 0 14px;flex-wrap:wrap}
+.section-title h2{margin:0;font-size:26px}
+.section-title span{color:var(--ink-3);font-size:14px}
+
+/* Toolbar */
+.toolbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);padding:12px 0;border-bottom:1px solid var(--line);margin-top:28px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .dot{width:8px;height:8px;border-radius:50%}
+.row2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 220px;min-width:0;position:relative}
+.search input{width:100%;font:inherit;font-size:15px;padding:10px 14px 10px 38px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px dashed var(--line);background:transparent;color:var(--ink-2);font:inherit;font-size:13px;padding:6px 11px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+
+/* Groups & cards */
+.group{margin-top:26px}
+.group-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.group-head h3{margin:0;font-size:20px}
+.group-head .count{font-size:12px;color:var(--ink-3)}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.pill.win{background:var(--win-soft);color:var(--win)}
+.pill.hwp{background:var(--hwp-soft);color:var(--hwp)}
+.pill.web{background:var(--web-soft);color:var(--web)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.win{border-top:3px solid var(--win)}
+.card.hwp{border-top:3px solid var(--hwp)}
+.card.web{border-top:3px solid var(--web)}
+.card .title{font-weight:700;font-size:16px;padding-right:34px}
+.card .desc{color:var(--ink-2);font-size:14px;margin:0}
+.card .tip{font-size:13px;background:var(--surface-2);border-radius:10px;padding:8px 10px;color:var(--ink-2)}
+.card .tip b{color:var(--accent)}
+.card .must{font-size:11px;font-weight:900;color:var(--accent);letter-spacing:.02em}
+.fav{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:9px;border:none;background:transparent;cursor:pointer;color:var(--ink-3);display:grid;place-items:center}
+.fav:hover{background:var(--surface-2)}
+.fav[aria-pressed="true"]{color:var(--star)}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:13px}
+kbd{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;font-size:13px;min-width:30px;text-align:center;padding:4px 9px;border-radius:8px;background:var(--key-bg);border:1px solid var(--key-edge);border-bottom-width:3px;color:var(--ink);white-space:nowrap}
+.plus,.then{color:var(--ink-3);font-weight:700}
+.then{font-size:12px;padding:0 2px}
+.empty{text-align:center;color:var(--ink-3);padding:48px 0}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.feature{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.feature h3{margin:6px 0 6px;font-size:19px}
+.feature p{margin:0 0 10px;color:var(--ink-2);font-size:14px}
+.feature ol{margin:0;padding-left:20px;font-size:14px;color:var(--ink-2)}
+.feature ol li{margin:3px 0}
+.feature .when{font-size:12.5px;margin-top:10px;color:var(--ink-3)}
+
+/* Daily */
+.daily{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-top:22px}
+.daily .label{font-family:"Jua";color:var(--accent);font-size:18px}
+.daily .body{flex:1 1 260px;min-width:0}
+.daily .body .t{font-weight:700;font-size:17px;margin:4px 0}
+.daily .body .d{color:var(--ink-2);font-size:14px}
+
+footer{color:var(--ink-3);font-size:13px;text-align:center;padding:48px 0 0}
+
+/* 사이트 공통 상단바 */
+.topbar{max-width:1080px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar a{text-decoration:none;color:var(--ink)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.topbar .back{font-size:12.5px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px}
+.pgd__mascot.emoji-mascot{display:grid;place-items:center;font-size:72px;line-height:1}
+@media (max-width:680px){.pgd__mascot.emoji-mascot{font-size:60px}}
+
+@media (max-width:520px){
+  .grid,.features{grid-template-columns:1fr}
+  .hero{padding-top:32px}
+}
+
+/* Print: clean cheat sheet */
+@media print{
+  .toolbar,.fav,.daily,.hero .stats,.btn,footer,.topbar,.features,#features-title{display:none!important}
+  body{background:#fff;color:#000}
+  .card{break-inside:avoid;border:1px solid #bbb;box-shadow:none}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .tip{display:none}
+}
+</style>
+<link rel="stylesheet" href="../assets/guide.css">
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">
+    <svg width="26" height="26" viewBox="0 0 34 34" fill="none">
+      <circle cx="17" cy="18" r="14" fill="#fff" stroke="#4A4149" stroke-width="2"/>
+      <path d="M17 9 L17 18 L23 21" stroke="#FF9DB6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="13" y="2" width="8" height="4" rx="1.5" fill="#4A4149"/>
+    </svg>
+    <span>3분 놀이터</span>
+  </a>
+  <a class="back" href="../office.html">← 교무실로</a>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">⏱ 3분 놀이터 · 업무 꿀팁</span>
+    <h1>마우스 대신 키보드로,<br>퇴근을 <em>10분 앞당기는</em> 단축키</h1>
+    <p>공문, 가정통신문, 평가표, 수업 화면까지. 선생님 업무에서 정말 자주 쓰는 윈도우·한글·브라우저 단축키와 숨은 기능만 골랐어요. ☆를 눌러 나만의 단축키를 모으고, 인쇄해서 모니터 옆에 붙여 두세요.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <div class="section-title"><h2>🏆 이것만은 꼭! TOP 5</h2><span>오늘 하나씩만 써 봐도 손이 기억해요</span></div>
+  <div class="top5" id="top5"></div>
+
+  <div class="daily" id="daily">
+    <div class="label">🎲 오늘의 단축키</div>
+    <div class="body">
+      <div class="keys" id="dailyKeys"></div>
+      <div class="t" id="dailyTitle"></div>
+      <div class="d" id="dailyDesc"></div>
+    </div>
+    <button class="btn" id="shuffle" type="button">다른 거 보기</button>
+  </div>
+</div>
+
+<div class="browse">
+<div class="toolbar">
+  <div class="wrap">
+    <div class="tabs" role="group" aria-label="프로그램">
+      <button class="tab" data-app="all" aria-pressed="true">전체</button>
+      <button class="tab" data-app="win" aria-pressed="false"><span class="dot" style="background:var(--win)"></span>윈도우</button>
+      <button class="tab" data-app="hwp" aria-pressed="false"><span class="dot" style="background:var(--hwp)"></span>한글(HWP)</button>
+      <button class="tab" data-app="web" aria-pressed="false"><span class="dot" style="background:var(--web)"></span>브라우저</button>
+      <button class="tab" data-app="fav" aria-pressed="false">★ 내 단축키</button>
+    </div>
+    <div class="row2">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="하고 싶은 일로 찾아보세요 (예: 캡처, 표, 저장, 화면)" autocomplete="off">
+      </label>
+      <button class="btn" type="button" onclick="window.print()">🖨 인쇄용 보기</button>
+    </div>
+    <div class="row2 chips" id="chips" role="group" aria-label="상황"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div id="list"></div>
+
+  <div class="section-title" id="features-title"><h2>✨ 알면 업무가 달라지는 숨은 기능</h2><span>단축키보다 한 단계 더</span></div>
+  <div class="features" id="features"></div>
+</main>
+</div>
+
+<footer class="wrap">
+  한글 단축키는 한컴오피스 한글 2018 이후 버전 기준이에요. 버전·설정에 따라 일부가 다를 수 있어요.<br>
+  Win = 키보드의 윈도우 로고 키 ⊞ · 화살표(→)로 이어진 키는 차례로 누르세요.
+</footer>
+
+<!-- 활용 안내 시작 -->
+<section class="pgd" id="pg-guide" aria-labelledby="pgd-title" style="--pgd-accent:#FF7A45;--pgd-soft:#FFE7DC;">
+  <div class="pgd__box">
+    <span class="pgd__ribbon">📖 활용 안내</span>
+    <span class="pgd__deco pgd__deco--a" aria-hidden="true">⌨️</span>
+    <span class="pgd__deco pgd__deco--b" aria-hidden="true">⏱️</span>
+    <span class="pgd__deco pgd__deco--c" aria-hidden="true">✨</span>
+    <div class="pgd__head">
+      <div class="pgd__mascot emoji-mascot" aria-hidden="true">⌨️</div>
+      <div>
+        <h2 class="pgd__title" id="pgd-title"><mark>선생님 단축키 노트</mark>, 이렇게 활용해요</h2>
+        <p class="pgd__lead">마우스로 메뉴를 찾아 헤매던 시간을 <b>키 두세 개</b>로 줄여요. 한꺼번에 외우지 말고 <b>하루에 하나씩</b> 손에 익히면 한 달 뒤엔 업무 속도가 확 달라져요.</p>
+      </div>
+    </div>
+    <ul class="pgd__chips" aria-label="한눈에 보기">
+      <li>👩‍🏫 선생님용</li>
+      <li>📋 업무 꾸러미</li>
+      <li>⏱️ 하루 1분</li>
+      <li>🔒 ★ 목록은 이 컴퓨터에만 저장</li>
+    </ul>
+    <div class="pgd__grid">
+      <div class="pgd__card pgd__card--how">
+        <h3><span class="pgd__ico" aria-hidden="true">🛠️</span>이렇게 써요</h3>
+        <ol>
+        <li>위쪽 <b>탭</b>에서 윈도우 · 한글 · 브라우저를 고르거나, <b>상황 버튼</b>(수업 중, 표 편집…)으로 골라 봐요.</li>
+        <li>검색창에 <b>하고 싶은 일</b>(캡처, 저장, 표…)을 적으면 맞는 단축키를 찾아 줘요.</li>
+        <li>자주 쓸 단축키는 카드의 <b>☆</b>를 눌러 <b>★ 내 단축키</b>에 모아요.</li>
+        <li><b>🖨 인쇄용 보기</b>로 한 장짜리 요약표를 뽑아 모니터 옆에 붙여 둬요.</li>
+        </ol>
+      </div>
+      <div class="pgd__card pgd__card--learn">
+        <h3><span class="pgd__ico" aria-hidden="true">🌱</span>이런 점이 좋아요</h3>
+        <ul>
+        <li>단축키마다 <b>학교에서 실제로 쓰는 순간</b>을 함께 적어 바로 써먹을 수 있어요.</li>
+        <li>한글 <b>표 편집·공문 줄 맞추기</b>처럼 선생님이 가장 많이 쓰는 기능을 모았어요.</li>
+        <li>Win+L, 시크릿 창처럼 <b>학생 개인정보를 지키는 습관</b>도 함께 익혀요.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pgd__card pgd__card--class">
+      <h3><span class="pgd__ico" aria-hidden="true">🏫</span>학교에서 이렇게 써 보세요</h3>
+      <ul>
+        <li>동학년 협의회 때 '이번 주 단축키' 하나씩 소개하기.</li>
+        <li>새로 오신 선생님, 기간제 선생님께 업무 안내와 함께 링크 공유하기.</li>
+        <li>정보 연수 자료로 인쇄해서 나눠 드리기.</li>
+        <li>고학년 정보 시간에 윈도우 단축키를 학생들과 함께 연습하기.</li>
+      </ul>
+    </div>
+    <p class="pgd__tip"><span><b>선생님 한마디</b> 딱 하나만 고르라면 <b>Win+L</b>이에요. 교실을 나설 때마다 누르는 습관이 학생 정보를 지키는 가장 쉬운 방법이에요.</span></p>
+  </div>
+</section>
+<!-- 활용 안내 끝 -->
+
+<script>
+const SITUATIONS = {
+  class:"🧑‍🏫 수업 중", doc:"📝 문서 작성", table:"📊 표 편집", screen:"🪟 화면·창 관리",
+  safe:"🔒 보안·개인정보", file:"📁 파일 정리", rescue:"🚑 위기 탈출"
+};
+// keys: "Ctrl+N, T" → 차례로 누르기, "+"로 조합. "Plus"는 + 키 자체.
+const DATA = [
+  // ───── 윈도우 ─────
+  {app:"win",keys:"Win+L",title:"자리 비울 때 화면 잠금",desc:"컴퓨터를 바로 잠가요. 학생 정보가 열린 화면을 지켜 줍니다.",tip:"<b>교실 팁</b> 교실을 잠깐 나갈 때 습관처럼 Win+L. 나이스 화면이 그대로 노출되는 일을 막아요.",sit:["safe"],must:true},
+  {app:"win",keys:"Win+D",title:"바탕화면 바로 보기 / 되돌리기",desc:"열린 창을 한 번에 숨기고, 다시 누르면 그대로 돌아와요.",tip:"<b>수업 팁</b> 전자칠판에 업무 메신저가 떠 있을 때 1초 만에 숨기기.",sit:["class","screen","safe"],must:true},
+  {app:"win",keys:"Win+Shift+S",title:"원하는 부분만 화면 캡처",desc:"영역을 드래그하면 바로 클립보드에 복사돼요. 한글·카톡에 Ctrl+V로 붙여넣기.",tip:"<b>업무 팁</b> 오류 화면을 정보부장님께 보낼 때, 학습지에 그림 넣을 때 최고.",sit:["doc","class"],must:true},
+  {app:"win",keys:"Win+V",title:"클립보드 기록 열기",desc:"최근에 복사한 것들 중에서 골라 붙여넣어요. (처음 한 번 '켜기' 필요)",tip:"<b>업무 팁</b> 학생 이름, 학교 주소, 자주 쓰는 문구를 📌고정해 두면 매번 다시 칠 필요가 없어요.",sit:["doc"],must:true},
+  {app:"win",keys:"Win+P",title:"전자칠판·TV 화면 모드 바꾸기",desc:"복제 / 확장 / 두 번째 화면만 중에서 골라요.",tip:"<b>수업 팁</b> '확장'으로 두면 학생 화면엔 PPT, 내 모니터엔 메모와 업무창을 따로 띄울 수 있어요.",sit:["class","screen"]},
+  {app:"win",keys:"Win+Shift+←/→",title:"창을 다른 모니터로 휙 옮기기",desc:"선택한 창을 옆 모니터(전자칠판)로 그대로 보내요.",tip:"<b>수업 팁</b> 마우스로 끌고 가는 대신 키 한 번이면 끝.",sit:["class","screen"]},
+  {app:"win",keys:"Win+←/→",title:"화면 반반 나누기",desc:"창을 왼쪽·오른쪽 절반에 딱 붙여요.",tip:"<b>업무 팁</b> 왼쪽엔 공문, 오른쪽엔 한글 문서. 보면서 옮겨 적기 편해요.",sit:["screen","doc"]},
+  {app:"win",keys:"Win+Z",title:"스냅 레이아웃 (Windows 11)",desc:"창을 3분할·4분할 등 원하는 배치로 정리해요.",tip:"<b>업무 팁</b> 에듀파인 + 한글 + 메신저 3분할로 품의 작성.",sit:["screen"]},
+  {app:"win",keys:"Win+Ctrl+D",title:"새 가상 데스크톱 만들기",desc:"바탕화면을 하나 더 만들어요. Win+Ctrl+←/→ 로 오가요.",tip:"<b>수업 팁</b> 1번은 수업용, 2번은 업무용. 수업 중엔 업무 창이 절대 안 보여요.",sit:["class","screen","safe"]},
+  {app:"win",keys:"Alt+Tab",title:"열린 창 사이 이동",desc:"Alt를 누른 채 Tab을 여러 번 눌러 원하는 창으로 가요.",sit:["screen"]},
+  {app:"win",keys:"Win+1~9",title:"작업 표시줄 프로그램 바로 열기",desc:"작업 표시줄 왼쪽부터 순서대로 1, 2, 3… 번호가 붙어요.",tip:"<b>설정 팁</b> 한글을 1번, 크롬을 2번에 고정해 두면 Win+1이 곧 '한글 열기'.",sit:["screen"]},
+  {app:"win",keys:"Win+E",title:"파일 탐색기 열기",desc:"내 PC·문서 폴더를 바로 열어요.",sit:["file"]},
+  {app:"win",keys:"F2",title:"파일 이름 바꾸기",desc:"파일을 선택하고 F2. 여러 개를 선택하면 한 번에 '이름(1), 이름(2)…'로 바뀌어요.",tip:"<b>정리 팁</b> 학생 사진 30장을 '3학년2반 (1)~(30)'으로 한 번에.",sit:["file"]},
+  {app:"win",keys:"Ctrl+Shift+N",title:"새 폴더 만들기",desc:"파일 탐색기에서 바로 새 폴더가 생겨요.",sit:["file"]},
+  {app:"win",keys:"Win+Plus",title:"돋보기로 화면 확대",desc:"화면 일부를 크게 보여 줘요. Win+Esc로 끝내요.",tip:"<b>수업 팁</b> 뒷자리 학생에게 작은 글씨를 보여 줄 때.",sit:["class"]},
+  {app:"win",keys:"Win+.",title:"이모지·특수문자 패널",desc:"😀 이모지, ☆ 기호, ㈜ 같은 특수문자를 골라 넣어요.",tip:"<b>업무 팁</b> 알림장·학급 홈페이지 글을 꾸밀 때.",sit:["doc"]},
+  {app:"win",keys:"Win+H",title:"음성으로 받아쓰기",desc:"말하면 글자로 입력돼요. 한국어도 잘 알아들어요.",tip:"<b>업무 팁</b> 상담 기록 초안, 긴 안내문 초안 작성에.",sit:["doc"]},
+  {app:"win",keys:"Win+Shift+R",title:"화면 녹화 (Windows 11 캡처 도구)",desc:"영역을 고르면 화면이 동영상으로 녹화돼요.",tip:"<b>수업 팁</b> 패들렛·온라인 과제 제출 방법을 1분 영상으로 만들어 학급방에.",sit:["class"]},
+  {app:"win",keys:"Ctrl+Shift+Esc",title:"작업 관리자 바로 열기",desc:"멈춘 프로그램을 골라 '작업 끝내기'로 강제 종료해요.",tip:"<b>위기 탈출</b> 수업 중 영상 플레이어가 멈췄을 때.",sit:["rescue"]},
+  {app:"win",keys:"Win+Ctrl+Shift+B",title:"화면이 먹통일 때 그래픽 재시작",desc:"'삑' 소리와 함께 화면이 잠깐 깜빡이며 다시 그려져요. 작업 중인 파일은 그대로예요.",tip:"<b>위기 탈출</b> 전자칠판 연결 후 화면이 까맣게 멈췄을 때 먼저 시도.",sit:["rescue","class"]},
+  {app:"win",keys:"Ctrl+Z",title:"방금 한 일 되돌리기",desc:"실수로 지운 글, 옮긴 파일까지 되돌려요. Ctrl+Y는 다시 실행.",sit:["rescue","doc","file"]},
+  {app:"win",keys:"Win+I",title:"윈도우 설정 열기",desc:"소리·디스플레이·블루투스 설정으로 바로 가요.",sit:["screen"]},
+  {app:"win",keys:"Win+K",title:"무선 디스플레이 연결",desc:"미라캐스트 지원 TV·전자칠판에 선 없이 화면을 띄워요.",sit:["class"]},
+
+  // ───── 한글 ─────
+  {app:"hwp",keys:"Alt+S",title:"저장하기",desc:"Ctrl+S도 되지만 한글에서는 Alt+S가 기본이에요. 자주, 습관처럼!",tip:"<b>필수 습관</b> 문단 하나 쓰고 Alt+S. 한글이 튕겨도 걱정 없어요.",sit:["doc","rescue"],must:true},
+  {app:"hwp",keys:"Alt+V",title:"다른 이름으로 저장",desc:"작년 문서를 열어 올해 것으로 고칠 때, 원본을 지키며 저장해요.",sit:["doc","file"]},
+  {app:"hwp",keys:"Alt+C",title:"모양 복사 (서식 붓)",desc:"① 원하는 서식의 글자에 커서 두고 Alt+C → 복사 ② 바꿀 곳을 블록 잡고 Alt+C → 적용.",tip:"<b>업무 팁</b> 남이 보낸 문서 붙여넣었더니 글꼴이 제각각일 때 한 방에 통일.",sit:["doc"],must:true},
+  {app:"hwp",keys:"Ctrl+N, T",title:"표 만들기",desc:"Ctrl+N을 누르고 손을 뗀 뒤 T. 줄·칸 수를 정하는 창이 떠요.",sit:["table"]},
+  {app:"hwp",keys:"F5",title:"셀 블록 잡기",desc:"표 안에서 F5 한 번: 현재 셀 / 두 번: 방향키로 범위 확장 / 세 번: 표 전체 선택.",tip:"<b>핵심</b> 아래 표 단축키들은 모두 'F5로 셀 블록 → 키' 순서예요.",sit:["table"],must:true},
+  {app:"hwp",keys:"F5, M",title:"셀 합치기",desc:"합칠 셀들을 블록 잡고 M.",sit:["table"]},
+  {app:"hwp",keys:"F5, S",title:"셀 나누기",desc:"셀 블록 후 S. 몇 줄·몇 칸으로 나눌지 정해요.",sit:["table"]},
+  {app:"hwp",keys:"F5, H",title:"셀 높이를 같게",desc:"들쭉날쭉한 행 높이를 똑같이 맞춰요.",tip:"<b>업무 팁</b> 출석부·명렬표를 깔끔하게.",sit:["table"]},
+  {app:"hwp",keys:"F5, W",title:"셀 너비를 같게",desc:"선택한 칸들의 너비를 똑같이 맞춰요.",sit:["table"]},
+  {app:"hwp",keys:"F5, A",title:"자동 채우기 (번호 1, 2, 3…)",desc:"첫 칸에 1, 2를 쓰고 아래까지 블록 잡은 뒤 A. 번호·요일이 자동으로 채워져요.",tip:"<b>업무 팁</b> 출석번호 1~30을 손으로 칠 필요가 없어요.",sit:["table"]},
+  {app:"hwp",keys:"F5, L",title:"셀 테두리·배경 바꾸기",desc:"블록 잡은 셀의 선 굵기, 색, 배경색을 정해요.",sit:["table"]},
+  {app:"hwp",keys:"Ctrl+←/→/↑/↓",title:"표 셀 크기 조절 (셀 블록 상태)",desc:"Ctrl: 표 전체 크기가 함께 변함 · Shift: 선택한 셀만 · Alt: 표 크기는 그대로 두고 셀만 조절.",sit:["table"]},
+  {app:"hwp",keys:"Ctrl+Enter",title:"표에 줄 추가 (표 안에서)",desc:"표 안에서 누르면 아래에 새 줄이 생겨요. 표 밖에서는 '쪽 나누기'가 돼요.",sit:["table","doc"]},
+  {app:"hwp",keys:"Ctrl+Backspace",title:"표에서 줄 지우기",desc:"커서가 있는 줄(행)을 삭제해요.",sit:["table"]},
+  {app:"hwp",keys:"Ctrl+Shift+S",title:"블록 합계 계산",desc:"숫자 셀을 블록 잡고 누르면 합계가 들어가요. 평균은 Ctrl+Shift+A.",tip:"<b>업무 팁</b> 예산 계획서, 성적 일람표 검산을 엑셀 없이.",sit:["table"]},
+  {app:"hwp",keys:"Alt+L",title:"글자 모양 창",desc:"글꼴, 크기, 장평, 자간, 색을 한 번에.",sit:["doc"]},
+  {app:"hwp",keys:"Alt+T",title:"문단 모양 창",desc:"줄 간격, 들여쓰기, 문단 위·아래 간격을 정해요.",sit:["doc"]},
+  {app:"hwp",keys:"Alt+Shift+E",title:"글자 크게 (1pt씩)",desc:"작게는 Alt+Shift+R.",sit:["doc"]},
+  {app:"hwp",keys:"Alt+Shift+N",title:"자간 좁게",desc:"한 글자가 다음 줄로 넘어갈 때 블록 잡고 누르면 한 줄로 쏙. 넓게는 Alt+Shift+W.",tip:"<b>공문 팁</b> 공문 한 줄 맞추기 필살기!",sit:["doc"],must:true},
+  {app:"hwp",keys:"Alt+Shift+A",title:"줄 간격 좁게",desc:"넓게는 Alt+Shift+Z. 1쪽에 딱 맞춰야 할 때.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+Shift+C",title:"가운데 정렬",desc:"왼쪽 Ctrl+Shift+L · 오른쪽 Ctrl+Shift+R · 양쪽 Ctrl+Shift+M.",sit:["doc"]},
+  {app:"hwp",keys:"Shift+Tab",title:"내어쓰기 (번호 뒤 줄 맞춤)",desc:"'1. ' 뒤에 커서를 두고 Shift+Tab. 다음 줄이 그 위치에 맞춰 정렬돼요.",tip:"<b>공문 팁</b> 스페이스바로 줄 맞추던 습관은 이제 그만.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+F10",title:"문자표 (특수문자)",desc:"※, ○, ◎, ㉠ 같은 기호를 넣어요. 자주 쓰는 건 '사용자 문자표'에 등록.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+F2",title:"찾아 바꾸기",desc:"'2025학년도'를 '2026학년도'로 문서 전체에서 한 번에. 찾기만 할 땐 Ctrl+F.",tip:"<b>업무 팁</b> 작년 계획서 재활용할 때 날짜·이름 일괄 변경.",sit:["doc"],must:true},
+  {app:"hwp",keys:"Ctrl+Alt+V",title:"골라 붙이기",desc:"웹·엑셀 내용을 서식 없이 '텍스트만' 붙일 수 있어요.",tip:"<b>업무 팁</b> 인터넷 글 복사했더니 표·색깔이 딸려 올 때.",sit:["doc"]},
+  {app:"hwp",keys:"Alt+G",title:"쪽 찾아가기",desc:"쪽 번호를 입력해 해당 쪽으로 바로 이동해요.",sit:["doc"]},
+  {app:"hwp",keys:"F7",title:"편집 용지 설정",desc:"용지 크기, 가로·세로, 여백을 정해요.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+N, P",title:"쪽 번호 매기기",desc:"위치와 모양을 골라 쪽 번호를 넣어요.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+N, I",title:"그림 넣기",desc:"파일에서 그림을 불러와요. 캡처한 그림은 그냥 Ctrl+V.",sit:["doc"]},
+  {app:"hwp",keys:"Ctrl+PgUp",title:"문서 맨 처음으로",desc:"맨 끝은 Ctrl+PgDn.",sit:["doc"]},
+  {app:"hwp",keys:"Alt+P",title:"인쇄",desc:"모아 찍기(2쪽을 1장에), 인쇄 범위 지정까지.",sit:["doc"]},
+
+  // ───── 브라우저 ─────
+  {app:"web",keys:"Ctrl+Shift+T",title:"실수로 닫은 탭 다시 열기",desc:"방금 닫은 탭이 그대로 돌아와요. 여러 번 누르면 계속 복구.",tip:"<b>위기 탈출</b> 나이스 창을 실수로 닫았을 때 가장 먼저!",sit:["rescue"],must:true},
+  {app:"web",keys:"Ctrl+Shift+N",title:"시크릿(InPrivate) 창",desc:"창을 닫으면 로그인·기록이 남지 않아요.",tip:"<b>보안 팁</b> 공용 PC·교실 PC에서 개인 계정에 로그인할 때.",sit:["safe"]},
+  {app:"web",keys:"Ctrl+Plus",title:"화면 크게 / 작게",desc:"Ctrl+- 작게, Ctrl+0 원래대로. Ctrl+마우스 휠도 돼요.",tip:"<b>수업 팁</b> 전자칠판에서 웹 자료 글씨 키우기.",sit:["class"]},
+  {app:"web",keys:"F11",title:"전체 화면",desc:"주소창·탭이 사라져 자료만 꽉 차게 보여요.",tip:"<b>수업 팁</b> 학생들이 다른 탭(내 메일함!)을 볼 일이 없어요.",sit:["class","safe"]},
+  {app:"web",keys:"Ctrl+F",title:"페이지에서 단어 찾기",desc:"긴 공지·규정 페이지에서 원하는 단어로 바로.",sit:["doc"]},
+  {app:"web",keys:"Ctrl+L",title:"주소창으로 바로 가기",desc:"주소를 새로 치거나 복사할 때.",sit:["screen"]},
+  {app:"web",keys:"Ctrl+W",title:"현재 탭 닫기",desc:"탭이 너무 많을 때 하나씩 빠르게.",sit:["screen"]},
+  {app:"web",keys:"Ctrl+Tab",title:"다음 탭으로 이동",desc:"Ctrl+1~8은 해당 순서의 탭으로 바로.",sit:["screen"]},
+  {app:"web",keys:"Ctrl+F5",title:"강력 새로고침",desc:"페이지가 이상하게 보이거나 옛날 화면이 남아 있을 때.",sit:["rescue"]},
+  {app:"web",keys:"Ctrl+P",title:"인쇄 / PDF로 저장",desc:"프린터를 'PDF로 저장'으로 바꾸면 웹 화면을 PDF 파일로.",sit:["doc","file"]},
+];
+
+const FEATURES = [
+  {app:"hwp",title:"메일 머지로 상장·통지서 30장 한 번에",desc:"엑셀 명렬표의 이름·번호를 한글 양식에 자동으로 넣어 학생별 문서를 만들어요.",
+   steps:["엑셀에 첫 줄 제목(이름, 번호, 반…) 달고 명단 정리","한글 양식에서 이름 들어갈 자리에 커서 → Ctrl+K, M (메일 머지 표시 달기) → 필드 이름 입력","Alt+M (메일 머지 만들기) → 자료 종류 '한셀/엑셀 파일' 선택 → 출력 '화면'으로 확인"],
+   when:"상장, 가정통신문 회신서, 개인별 성적 안내, 이름표"},
+  {app:"hwp",title:"상용구로 긴 문구를 두 글자로",desc:"자주 쓰는 문장을 짧은 말로 등록해 두고 불러와요.",
+   steps:["등록할 문장을 블록 잡고 Alt+I","준말(예: '주소')을 정하고 등록","문서에서 '주소' 입력 → Alt+I 누르면 전체 문장으로 바뀜"],
+   when:"학교 주소·전화번호, 공문 끝 '붙임', 결재 문구"},
+  {app:"win",title:"클립보드 기록 켜고 📌고정하기",desc:"Win+V는 처음에 꺼져 있어요. 한 번만 켜 두면 복사한 것 25개를 기억해요.",
+   steps:["Win+V → '켜기' 클릭 (또는 설정 > 시스템 > 클립보드)","자주 쓰는 문구를 복사한 뒤 Win+V에서 … > 📌 고정","고정한 항목은 컴퓨터를 꺼도 남아 있어요"],
+   when:"학교 이름·주소, 학급 홈페이지 주소, 자주 쓰는 회신 문구"},
+  {app:"win",title:"캡처 도구로 사진 속 글자 복사",desc:"Windows 11 캡처 도구는 캡처한 이미지 속 글자를 텍스트로 뽑아 줘요.",
+   steps:["Win+Shift+S로 공문 이미지·PDF 영역 캡처","오른쪽 아래 알림을 눌러 캡처 도구 열기","'텍스트 작업' 버튼 → 모든 텍스트 복사"],
+   when:"스캔된 공문 내용 옮기기, 이미지로 온 안내문 편집"},
+  {app:"win",title:"집중 모드·방해 금지로 알림 차단",desc:"수업 중 메신저·메일 알림 팝업이 전자칠판에 뜨지 않게 해요.",
+   steps:["작업 표시줄 오른쪽 시계 클릭","'방해 금지' 켜기 (또는 집중 세션 시작)","수업 끝나면 다시 끄기"],
+   when:"공개수업, 학부모 상담 화면 공유, 영상 시청 시간"},
+  {app:"win",title:"파일 탐색기 '즐겨찾기'에 업무 폴더 고정",desc:"매번 바탕화면 > 2026 > 업무 > … 들어가지 말고 왼쪽 목록에 고정하세요.",
+   steps:["자주 쓰는 폴더에서 마우스 오른쪽 클릭","'즐겨찾기에 고정' (Win10은 '빠른 실행에 고정')","한글 '불러오기(Alt+O)' 창 왼쪽에서도 바로 보여요"],
+   when:"학년 업무, 담당 업무 폴더, 수업 자료 폴더"},
+];
+
+const $ = s=>document.querySelector(s);
+const store = {
+  get(){try{return JSON.parse(localStorage.getItem("tshort-fav")||"[]")}catch(e){return []}},
+  set(v){try{localStorage.setItem("tshort-fav",JSON.stringify(v))}catch(e){}}
+};
+DATA.forEach((d,i)=>d.id=d.app+"-"+d.keys);
+let favs = new Set(store.get());
+let state = {app:"all",sit:null,q:""};
+const APP = {win:{name:"윈도우",cls:"win"},hwp:{name:"한글(HWP)",cls:"hwp"},web:{name:"브라우저 (크롬·엣지)",cls:"web"}};
+
+function keyHTML(str){
+  return str.split(/\s*,\s*/).map(seq=>
+    seq.split("+").map(k=>`<kbd>${k==="Plus"?"+":k==="Win"?"⊞ Win":k}</kbd>`).join('<span class="plus">+</span>')
+  ).join('<span class="then">→</span>');
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function card(d){
+  const on = favs.has(d.id);
+  return `<article class="card ${APP[d.app].cls}">
+    <button class="fav" type="button" data-id="${esc(d.id)}" aria-pressed="${on}" aria-label="내 단축키에 담기" title="내 단축키에 담기">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
+    </button>
+    ${d.must?'<div class="must">★ 강력 추천</div>':""}
+    <div class="keys">${keyHTML(d.keys)}</div>
+    <div class="title">${d.title}</div>
+    <p class="desc">${d.desc}</p>
+    ${d.tip?`<div class="tip">${d.tip}</div>`:""}
+  </article>`;
+}
+
+function render(){
+  const q = state.q.trim().toLowerCase();
+  const items = DATA.filter(d=>{
+    if(state.app==="fav" && !favs.has(d.id)) return false;
+    if(!["all","fav"].includes(state.app) && d.app!==state.app) return false;
+    if(state.sit && !d.sit.includes(state.sit)) return false;
+    if(q){
+      const hay = (d.keys+" "+d.title+" "+d.desc+" "+(d.tip||"")+" "+d.sit.map(s=>SITUATIONS[s]).join(" ")).toLowerCase();
+      if(!q.split(/\s+/).every(w=>hay.includes(w))) return false;
+    }
+    return true;
+  });
+  const list = $("#list");
+  if(!items.length){
+    list.innerHTML = `<div class="empty">${state.app==="fav"?"아직 담은 단축키가 없어요. 카드의 ☆를 눌러 보세요!":"찾는 단축키가 없어요. 다른 말로 검색해 보세요."}</div>`;
+    return;
+  }
+  list.innerHTML = ["win","hwp","web"].map(a=>{
+    const g = items.filter(d=>d.app===a);
+    if(!g.length) return "";
+    return `<section class="group"><div class="group-head"><span class="pill ${APP[a].cls}">${APP[a].name}</span><span class="count">${g.length}개</span></div>
+      <div class="grid">${g.map(card).join("")}</div></section>`;
+  }).join("");
+}
+
+function renderStatic(){
+  const c = a=>DATA.filter(d=>d.app===a).length;
+  $("#stats").innerHTML = `<div class="stat"><b>${c("win")}</b>윈도우</div><div class="stat"><b>${c("hwp")}</b>한글</div><div class="stat"><b>${c("web")}</b>브라우저</div><div class="stat"><b>${FEATURES.length}</b>숨은 기능</div>`;
+  const top = [
+    ["Win+L","화면 잠금","자리 비울 땐 무조건. 학생 개인정보 보호의 시작."],
+    ["Win+Shift+S","부분 캡처","보고, 학습지, 질문할 때 매일 쓰게 돼요."],
+    ["Alt+C","모양 복사","제각각인 글꼴을 1초 만에 통일."],
+    ["Alt+Shift+N","자간 좁게","한 글자 넘어간 공문 줄 맞추기."],
+    ["Ctrl+Shift+T","닫은 탭 복구","실수로 닫은 나이스·에듀파인 살리기."],
+  ];
+  $("#top5").innerHTML = top.map((t,i)=>`<div class="top-card"><span class="rank">${i+1}</span><div class="keys">${keyHTML(t[0])}</div><h3>${t[1]}</h3><p>${t[2]}</p></div>`).join("");
+  $("#chips").innerHTML = `<button class="chip" data-sit="" aria-pressed="true">모든 상황</button>`+
+    Object.entries(SITUATIONS).map(([k,v])=>`<button class="chip" data-sit="${k}" aria-pressed="false">${v}</button>`).join("");
+  $("#features").innerHTML = FEATURES.map(f=>`<div class="feature"><span class="pill ${APP[f.app].cls}">${APP[f.app].name.split(" ")[0]}</span>
+    <h3>${f.title}</h3><p>${f.desc}</p><ol>${f.steps.map(s=>`<li>${s.replace(/(Ctrl\+K, M|Alt\+M|Alt\+I|Win\+V|Win\+Shift\+S|Alt\+O)/g,m=>`<kbd>${m}</kbd>`)}</li>`).join("")}</ol>
+    <div class="when">💡 이럴 때: ${f.when}</div></div>`).join("");
+}
+
+function daily(rand){
+  const pool = DATA.filter(d=>d.tip);
+  const day = Math.floor(Date.now()/864e5);
+  const d = rand ? pool[Math.floor(Math.random()*pool.length)] : pool[day % pool.length];
+  $("#dailyKeys").innerHTML = keyHTML(d.keys);
+  $("#dailyTitle").textContent = d.title;
+  $("#dailyDesc").innerHTML = d.desc;
+}
+
+document.addEventListener("click",e=>{
+  const tab = e.target.closest(".tab");
+  if(tab){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-pressed",t===tab));state.app=tab.dataset.app;render();return}
+  const chip = e.target.closest(".chip");
+  if(chip){document.querySelectorAll(".chip").forEach(t=>t.setAttribute("aria-pressed",t===chip));state.sit=chip.dataset.sit||null;render();return}
+  const fav = e.target.closest(".fav");
+  if(fav){const id=fav.dataset.id;favs.has(id)?favs.delete(id):favs.add(id);store.set([...favs]);render();return}
+});
+$("#q").addEventListener("input",e=>{state.q=e.target.value;render()});
+$("#shuffle").addEventListener("click",()=>daily(true));
+
+renderStatic(); daily(false); render();
+</script>
+</body>
+</html>

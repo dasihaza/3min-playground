@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>자료실 (출입금지) | 3분 놀이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf8f2; --surface:#ffffff; --surface-2:#f4efe6; --ink:#24211c; --ink-2:#5d574d; --ink-3:#8f877a;
+  --line:#e7dfd1; --accent:#e0a33a; --accent-soft:#fbefd6; --danger:#d9534f; --danger-soft:#fde3e1;
+  --shadow:0 1px 2px rgba(60,45,20,.06),0 6px 20px rgba(60,45,20,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#17161a; --surface:#211f25; --surface-2:#2a2830; --ink:#f1ede6; --ink-2:#c3bdb2; --ink-3:#8d877e;
+    --line:#37343d; --accent:#f0b85a; --accent-soft:#3a2f1c; --danger:#ff7b72; --danger-soft:#3d2423;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17161a; --surface:#211f25; --surface-2:#2a2830; --ink:#f1ede6; --ink-2:#c3bdb2; --ink-3:#8d877e;
+  --line:#37343d; --accent:#f0b85a; --accent-soft:#3a2f1c; --danger:#ff7b72; --danger-soft:#3d2423;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",system-ui,sans-serif;line-height:1.6;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 60px}
+h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
+.hidden{display:none!important}
+
+.topbar{max-width:860px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar a{text-decoration:none;color:var(--ink)}
+.topbar .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.topbar .back{font-size:12.5px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:999px}
+
+.hero{padding:40px 0 20px}
+.badge{display:inline-flex;gap:6px;align-items:center;background:var(--danger-soft);color:var(--danger);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px}
+.hero h1{font-size:clamp(28px,6vw,40px);line-height:1.2;margin:14px 0 6px}
+.hero p{color:var(--ink-2);margin:0;font-size:15px}
+
+/* 비밀번호 */
+.gate{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:32px 22px;text-align:center;max-width:420px;margin:12px auto 0}
+.gate .lock{font-size:44px;line-height:1}
+.gate h2{margin:10px 0 4px;font-size:24px}
+.gate p{margin:0 0 18px;color:var(--ink-2);font-size:14px}
+.gate form{display:flex;gap:8px}
+.gate input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.gate input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-weight:700;font-size:15px;border:none;border-radius:12px;padding:11px 18px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface-2);color:var(--ink);font-size:13.5px;padding:8px 14px}
+.err{color:var(--danger);font-size:13.5px;font-weight:700;margin-top:12px;min-height:1.4em}
+.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* 게시판 */
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+.board-head h2{margin:0;font-size:22px}
+.posts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.post{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.post-title{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.post-title .no{font-family:"Jua";color:var(--accent);font-size:18px;min-width:24px}
+.post-title h3{margin:0;font-size:17px;flex:1}
+.post-title .date{color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+.post-title .arrow{color:var(--ink-3);transition:transform .2s}
+.post.open .arrow{transform:rotate(90deg)}
+.post-body{border-top:1px solid var(--line);padding:14px 18px 18px}
+.post-tools{display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px}
+/* 내용은 마음껏 드래그해서 복사할 수 있어요 */
+.post-text{white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.75;background:var(--surface-2);border-radius:12px;padding:16px;margin:0;
+  -webkit-user-select:text;user-select:text;cursor:text;font-family:inherit}
+.post-text a{color:var(--accent);font-weight:700;word-break:break-all}
+.post-text::selection{background:var(--accent-soft)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+
+@media (max-width:640px){
+  .hero{padding:28px 0 14px}
+  .gate{padding:26px 16px}
+  .post-title{padding:14px}
+  .post-title .date{display:none}
+  .post-body{padding:12px 14px 16px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="brand" href="../index.html">
+    <svg width="26" height="26" viewBox="0 0 34 34" fill="none">
+      <circle cx="17" cy="18" r="14" fill="#fff" stroke="#4A4149" stroke-width="2"/>
+      <path d="M17 9 L17 18 L23 21" stroke="#FF9DB6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="13" y="2" width="8" height="4" rx="1.5" fill="#4A4149"/>
+    </svg>
+    <span>3분 놀이터</span>
+  </a>
+  <a class="back" href="../office.html">← 교무실로</a>
+</div>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">⛔ 관계자 외 출입금지</span>
+    <h1>자료실</h1>
+    <p>교무실 안쪽, 열쇠가 있어야 들어갈 수 있는 자료실이에요.</p>
+  </header>
+
+  <section class="gate" id="gate">
+    <div class="lock">🔒</div>
+    <h2>비밀번호를 입력하세요</h2>
+    <p>비밀번호를 알아야 자료를 볼 수 있어요.</p>
+    <form id="gateForm" autocomplete="off">
+      <input type="password" id="pw" placeholder="비밀번호" aria-label="비밀번호" autofocus>
+      <button class="btn" type="submit">들어가기</button>
+    </form>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+  <section class="hidden" id="board">
+    <div class="board-head">
+      <h2>📁 자료 목록</h2>
+      <button class="btn ghost" id="lockBtn" type="button">🔒 잠그기</button>
+    </div>
+    <ul class="posts" id="posts"></ul>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* 게시물은 비밀번호로 암호화해 두었어요. (페이지 소스를 열어도 내용이 보이지 않아요)
+   새 게시물은 scripts/archive-encrypt.mjs 로 다시 암호화해서 SEALED 를 바꿔 주세요. */
+const SEALED = {"salt":"DL+mnQitq6Yy0WVBoasK+w==","iv":"TaLcBN7G+knsF243","data":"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"};
+const UNLOCK_KEY = "sambun-archive-pw";
+
+const $ = id => document.getElementById(id);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function unseal(pw){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(SEALED.salt), iterations: 200000, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(SEALED.iv) }, key, b64(SEALED.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove("show"), 1600);
+}
+
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toast("📋 복사했어요!");
+}
+
+function render(posts){
+  const ul = $("posts"); ul.innerHTML = "";
+  posts.forEach((p, i) => {
+    const li = document.createElement("li"); li.className = "post";
+    const head = document.createElement("button"); head.type = "button"; head.className = "post-title";
+    head.innerHTML = `<span class="no">${i + 1}</span><h3></h3><span class="date"></span><span class="arrow">▶</span>`;
+    head.querySelector("h3").textContent = p.title;
+    head.querySelector(".date").textContent = p.date || "";
+    const body = document.createElement("div"); body.className = "post-body hidden";
+    const tools = document.createElement("div"); tools.className = "post-tools";
+    const copy = document.createElement("button"); copy.type = "button"; copy.className = "btn ghost"; copy.textContent = "📋 전체 복사";
+    copy.onclick = () => copyText(p.body);
+    tools.appendChild(copy);
+    const text = document.createElement("pre"); text.className = "post-text";
+    // 주소는 눌러서 바로 열 수 있게 링크로 바꿔요
+    p.body.split(/(https?:\/\/[^\s]+)/).forEach((part, j) => {
+      if (j % 2) { const a = document.createElement("a"); a.href = part; a.target = "_blank"; a.rel = "noopener"; a.textContent = part; text.appendChild(a); }
+      else text.appendChild(document.createTextNode(part));
+    });
+    body.append(tools, text);
+    head.onclick = () => { body.classList.toggle("hidden"); li.classList.toggle("open"); };
+    li.append(head, body); ul.appendChild(li);
+    if (i === 0) head.onclick();
+  });
+}
+
+async function enter(pw, remember){
+  const posts = await unseal(pw);
+  try { if (remember) sessionStorage.setItem(UNLOCK_KEY, pw); } catch (e) {}
+  render(posts);
+  $("gate").classList.add("hidden"); $("board").classList.remove("hidden");
+}
+
+$("gateForm").onsubmit = async e => {
+  e.preventDefault();
+  const pw = $("pw").value;
+  if (!pw) return;
+  try { await enter(pw, true); }
+  catch (err) {
+    $("err").textContent = "비밀번호가 달라요.";
+    const g = $("gate"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
+    $("pw").select();
+  }
+};
+
+$("lockBtn").onclick = () => {
+  try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+  $("posts").innerHTML = ""; $("pw").value = ""; $("err").textContent = "";
+  $("board").classList.add("hidden"); $("gate").classList.remove("hidden"); $("pw").focus();
+};
+
+// 이 탭에서 이미 들어왔으면 다시 묻지 않아요
+(() => {
+  let saved = null;
+  try { saved = sessionStorage.getItem(UNLOCK_KEY); } catch (e) {}
+  if (saved) enter(saved, false).catch(() => { try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {} });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>마을 키우기 | 3분 놀이터</title>
+<meta name="description" content="촌장이 되어 물·광물·산림·석유 자원과 재생에너지로 마을을 키워요. 주민·기업·정부의 에너지 퀴즈를 풀고, 최우수 마을이나 미래 무한에너지 시설로 승리하는 경영 게임이에요.">
+<meta property="og:title" content="마을 키우기 | 3분 놀이터">
+<meta property="og:description" content="자원과 재생에너지로 우리 마을을 최우수 마을로 키워요">
+<meta property="og:image" content="https://3min-playground.com/assets/maeul-kiugi/bg.webp">
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore-compat.js"></script>
+<script src="../assets/badwords.js"></script>
+<script src="../assets/score-reset.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 초등 학습용 경영 게임: 다정하고 차분하게, 숫자는 정확하게
+   IDEA 햇살 드는 초원 위에 펼친 수채화 그림책 마을
+   PICTURE 수채화 건물이 놓인 12×12 마을 지도: 오염이 오르면 잿빛 안개, 풍차는 바람에 살랑, 질문 말풍선이 통통
+   COLOUR 크림 종이, 새싹 초록 버튼, 꿀색 강조, 흙갈색 오염, 테라코타 경고
+   TYPE Jua(제목·숫자) + Gowun Dodum(본문)
+   LAYOUT 위 지표줄 / 왼쪽 지도 + 오른쪽 탭 패널 / 아래 다음 해 버튼; 휴대폰은 지표, 지도, 패널 순으로 쌓음 */
+:root{color-scheme:light dark;--bg:light-dark(#eef3e2,#141c15);--panel:light-dark(#fffdf5f2,#1f2a20f2);--soft:light-dark(#f3f1e2,#2a372a);--ink:light-dark(#2f3a2a,#edf1e4);--mute:light-dark(#69705e,#a9b39c);--line:light-dark(#e4dec6,#384737);--acc:light-dark(#6aa84f,#7cbf5f);--accd:light-dark(#4d8838,#4f8a3a);--accink:#fff;--honey:light-dark(#e9b949,#f0c766);--green:light-dark(#3f8a3a,#86cf72);--red:light-dark(#c1553a,#ff8a6b);--blue:light-dark(#4a86b8,#86b8e6);--brown:light-dark(#9a7650,#cfa77c);--gold:light-dark(#b98314,#f0c766);--shadow:light-dark(#5a6b3a26,#0006)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,light-dark(#fbf8ecb3,#141c15d9),light-dark(#f4f1e2e6,#141c15f2) 55%),url(../assets/maeul-kiugi/bg.webp) center top/cover no-repeat}
+h1,h2,h3,.num,.next,.tab{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.app{max-width:1400px;margin:0 auto;padding:0 max(16px,2vw) 100px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:16px 0 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .logo{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 3px var(--shadow))}
+.brand h1{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.05;letter-spacing:-.01em;color:light-dark(#3d5a2c,#cfe8b8)}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.backrow{order:-1;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:-4px}
+.back{font-size:14px;color:var(--mute);text-decoration:none}.back:hover{color:var(--ink)}
+.stats{flex:1 1 640px;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 11px;box-shadow:0 2px 8px var(--shadow);backdrop-filter:blur(6px)}
+.stat b{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.stat .num{font-size:21px;line-height:1.15;white-space:nowrap}
+.stat small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat.warn{border-color:var(--red);background:light-dark(#fff3ec,#3a2620)}.stat.warn .num{color:var(--red)}
+.meter{height:8px;border-radius:9px;background:light-dark(#e9e5cf,#2f3d2f);overflow:hidden;margin:4px 0 2px;position:relative}
+.meter i{display:block;height:100%;border-radius:9px}
+.meter .mk{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.up{color:var(--green)}.dn{color:var(--red)}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,1fr);gap:18px;align-items:start}
+.board{position:sticky;top:10px}
+.mapwrap{aspect-ratio:1;border-radius:26px;overflow:hidden;background:#a9cf86;box-shadow:0 0 0 7px light-dark(#fffaf0,#2a372a),0 12px 30px var(--shadow)}
+#map{display:block;width:100%;height:100%;touch-action:manipulation}
+#map .ok{fill:#ffffff55;stroke:#fffdf0;stroke-width:2.5}
+#map .no{fill:#30402a40}
+#map .hit{fill:transparent;cursor:pointer}
+#map .qz{cursor:pointer}
+#map .qz .bob{animation:bob 1.8s ease-in-out infinite}
+#map .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){#map .sway,#map .qz .bob{animation:none}}
+.hint{margin:12px 4px 0;min-height:1.5em;font-size:15px;color:var(--mute)}
+.hint b{color:var(--ink)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;max-height:calc(100svh - 150px);position:sticky;top:10px;box-shadow:0 6px 22px var(--shadow);backdrop-filter:blur(8px)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;border-radius:12px;padding:8px 12px;font-size:17px;min-height:44px;color:var(--mute)}
+.tab[aria-selected=true]{background:light-dark(#e6f0d4,#30432c);color:light-dark(#3d5a2c,#d5ecc2)}
+.tab .dot{display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;line-height:20px;text-align:center}
+.panel{overflow:auto;padding:12px 14px 18px}
+.panel h3{margin:18px 0 8px;font-size:19px;color:light-dark(#3d5a2c,#cfe8b8)}
+.panel h3:first-child{margin-top:4px}
+.panel p{margin:6px 0}
+.note{font-size:14px;color:var(--mute)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:8px}
+.item{display:grid;grid-template-columns:48px minmax(0,1fr);gap:2px 8px;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:7px 8px;min-height:44px;transition:transform .15s,border-color .15s}
+.item:hover{transform:translateY(-1px)}
+.item .ic{grid-row:span 3;width:48px;height:48px;object-fit:contain}
+.item .nm{font-weight:700;font-size:15px;line-height:1.25}
+.item .ct,.item .fx,.item .lk{font-size:13px;color:var(--mute);line-height:1.3}
+.item .lk{grid-column:1/-1;color:var(--red)}
+.item.on{border-color:var(--acc);background:light-dark(#eef6e2,#2f4229)}
+.item[aria-disabled=true]{opacity:.55}
+.card{background:var(--soft);border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.card h4{margin:0 0 4px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border-radius:14px;padding:10px 14px;min-height:44px;background:var(--panel);border:1px solid var(--line)}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:transparent;font-weight:700;box-shadow:0 3px 0 var(--accd)}
+.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accd)}
+.btn.red{background:transparent;color:var(--red);border-color:var(--red)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.sum td{font-weight:700;border-bottom:0}
+.chk{list-style:none;padding:0;margin:6px 0}
+.chk li{padding:5px 0 5px 28px;position:relative;border-bottom:1px solid var(--line)}
+.chk li::before{content:"";position:absolute;left:2px;top:9px;width:16px;height:16px;border-radius:50%;border:2px solid var(--mute)}
+.chk li.y::before{background:var(--acc);border-color:var(--acc)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:light-dark(#fffdf5ee,#141c15ee);border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:5}
+.bar .in{max-width:1400px;margin:0 auto;padding:10px max(16px,2vw);display:flex;gap:12px;align-items:center}
+.ev{flex:1;font-size:15px;line-height:1.35}
+.ev b{font-family:Jua,sans-serif;font-weight:400;font-size:17px;color:light-dark(#3d5a2c,#cfe8b8)}
+.qbtn{border:0;border-radius:14px;min-height:44px;padding:8px 12px;background:light-dark(#fdf0cc,#3d3420);white-space:nowrap}
+.next{border:0;border-radius:16px;background:var(--acc);color:var(--accink);font-size:20px;padding:10px 22px;min-height:48px;white-space:nowrap;box-shadow:0 4px 0 var(--accd)}
+.next:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.modal{position:fixed;inset:0;background:light-dark(#2b3a2499,#05090599);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:10}
+.modal[hidden]{display:none}
+.dlg{background:light-dark(#fffdf5,#1f2a20);color:var(--ink);border-radius:26px;max-width:660px;width:100%;max-height:calc(100svh - 32px);overflow:auto;padding:20px clamp(16px,3vw,28px);box-shadow:0 20px 50px #0003}
+.dlg h2{margin:0 0 6px;font-size:clamp(26px,4vw,34px);line-height:1.1;color:light-dark(#3d5a2c,#cfe8b8)}
+.dlg h2.dn{color:var(--red)}
+.hero{display:block;width:calc(100% + 2*clamp(16px,3vw,28px));margin:-20px calc(-1*clamp(16px,3vw,28px)) 14px;aspect-ratio:16/6;object-fit:cover;border-radius:26px 26px 0 0}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.who img{width:72px;height:72px;flex:none}
+.who small{display:block;color:var(--mute);font-size:14px}
+.q{font-size:19px;margin:10px 0 14px;line-height:1.5}
+.opts{display:grid;gap:8px}
+.opts.ox{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:var(--soft);border-radius:16px;padding:12px 14px;min-height:52px;text-align:left;font-size:17px}
+.opts.ox .opt{text-align:center;font-family:Jua,sans-serif;font-size:34px}
+.opt.sel{border-color:var(--blue)}
+.opt.right{border-color:var(--green);background:light-dark(#e6f4dc,#1f3a20)}
+.opt.wrong{border-color:var(--red);background:light-dark(#fbe9e1,#3d221a)}
+.res{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--soft)}
+.res h3{margin:0 0 4px;font-size:22px}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:12px 0}
+.paths .card{border:2px solid var(--line);margin:0}
+.paths ul{padding-left:18px;margin:6px 0 10px;font-size:15px}
+.news{list-style:none;padding:0;margin:10px 0}
+.news li{padding:8px 0 8px 14px;border-left:4px solid var(--line);margin-bottom:6px}
+.news li.warn{border-color:var(--red)}.news li.good,.news li.level{border-color:var(--acc)}.news li.research{border-color:var(--blue)}
+.news b{display:block}
+.chart{width:100%;height:120px;display:block;background:var(--soft);border-radius:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.diff .btn{text-align:left}
+.diff .btn small{display:block;font-size:13px;color:inherit;opacity:.85}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:light-dark(#3d5a2c,#e6f0d4);color:light-dark(#fffdf5,#1f2a20);padding:10px 18px;border-radius:16px;z-index:20;max-width:min(92vw,520px);font-size:15px;box-shadow:0 6px 18px #0003}
+.toast[hidden]{display:none}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.score{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px;padding:12px 16px;border-radius:18px;background:light-dark(#fdf3d2,#3a3220)}
+.score .num{font-size:40px;line-height:1;color:var(--gold)}
+.nick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.nick input{flex:1 1 180px;font:inherit;padding:10px 12px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.rank td:first-child{width:2.6em;font-family:Jua,sans-serif;font-size:17px}
+.rank tr.me td{background:light-dark(#eef6e2,#2f4229)}
+.rank .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:9px;background:var(--soft);color:var(--mute);margin-left:4px;white-space:nowrap}
+.rank .tag.win{background:light-dark(#e3f1d6,#2f4229);color:var(--green)}
+.home{position:fixed;inset:0;z-index:9;overflow:auto;color-scheme:light;color:#3b4a32;background:linear-gradient(180deg,#bfe3fb 0,#def1fb 32%,#fdf6dc 70%,#f4ecc8 100%)}
+.home[hidden]{display:none}
+body.at-home{overflow:hidden}
+.cloud{position:fixed;z-index:0;width:180px;height:56px;border-radius:40px;background:#fff;opacity:.8;pointer-events:none;animation:drift 38s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:80px;height:80px;left:26px;top:-38px}.cloud::after{width:60px;height:60px;left:88px;top:-26px}
+.cloud.c2{top:42%;transform:scale(.7);animation-duration:52s;animation-delay:-20s}
+.cloud.c1{top:8%}.cloud.c3{top:72%;transform:scale(.55);animation-duration:46s;animation-delay:-34s}
+@keyframes drift{from{left:-220px}to{left:100%}}
+.hwrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:12px max(14px,3vw) 40px}
+.hback{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:20px;background:#ffffffc0;color:#5d6b50;font-size:14px;text-decoration:none}
+.hback:hover{background:#fff}
+.hbackrow{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.hbackrow .hback{margin:0}
+.bgm{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:20px;padding:5px 13px;min-height:34px;background:light-dark(#fffdf3,#2a372a);color:light-dark(#4f6b3d,#cfe8b8);font-size:14px;box-shadow:0 2px 0 light-dark(#e6d7a4,#0006)}
+.home .bgm{background:#ffffffd0;color:#4f6b3d;box-shadow:0 2px 0 #e6d7a4}
+.bgm .ic{display:inline-block;font-size:16px}
+.bgm[aria-pressed=true] .ic{animation:note 1.6s ease-in-out infinite}
+.bgm[aria-pressed=false]{opacity:.75}
+@keyframes note{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-10deg)}}
+.hhero{position:relative;border-radius:34px;overflow:hidden;aspect-ratio:16/6;background:#bfe3fb;box-shadow:0 0 0 6px #fff,0 16px 34px #4a86b833}
+.hhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 42%;display:block}
+.hhero .ttl{position:absolute;left:4%;top:12%;max-width:46%}
+.hhero h1{margin:0;font-family:Jua,sans-serif;font-weight:400;font-size:clamp(44px,8.4vw,96px);line-height:.98;color:#fffbe6;-webkit-text-stroke:clamp(8px,1.2vw,14px) #4f8a3a;paint-order:stroke fill;text-shadow:0 6px 0 #3d6e2c,0 12px 18px #2b4a1f55;letter-spacing:.01em;animation:pop .9s cubic-bezier(.3,1.6,.5,1) both}
+.hhero h1 span{display:inline-block;animation:hop 3.2s ease-in-out infinite}
+.hhero h1 span:nth-child(2){animation-delay:.15s}.hhero h1 span:nth-child(3){animation-delay:.3s}.hhero h1 span:nth-child(4){animation-delay:.45s}.hhero h1 span:nth-child(5){animation-delay:.6s}
+.hhero .pill{display:inline-block;margin-top:14px;padding:7px 16px;border-radius:22px;background:#fffdf3e8;color:#4f6b3d;font-size:clamp(13px,1.6vw,17px);box-shadow:0 3px 0 #e6d7a4;word-break:keep-all}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+@keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-8px)}}
+.hbody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:20px;margin-top:22px;align-items:start}
+.hcard{position:relative;background:#fffdf4;border-radius:30px;padding:22px clamp(16px,2.6vw,28px);box-shadow:0 6px 0 #eadfb8,0 16px 30px #8a7a4022}
+.hcard::before{content:"";position:absolute;inset:8px;border:2.5px dashed #efe3bd;border-radius:24px;pointer-events:none}
+.hlabel{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:4px 14px 4px 10px;border-radius:20px;background:#e6f3d6;color:#3f7a30;font-family:Jua,sans-serif;font-weight:400;font-size:19px}
+.hlabel.y{background:#fdefc4;color:#a5701a}
+.hsec+.hsec{margin-top:20px}
+.wins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.win{display:flex;gap:10px;align-items:center;border-radius:22px;padding:10px 14px 10px 8px;background:#fff3cc;box-shadow:0 4px 0 #f0dc9a}
+.win.t{background:#e2f1fb;box-shadow:0 4px 0 #bcdcf0}
+.win img{width:64px;height:64px;object-fit:contain;flex:none;transition:transform .2s}
+.win:hover img{transform:rotate(-8deg) scale(1.08)}
+.win b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px;color:#7a5410}
+.win.t b{color:#2f6a98}
+.win span{display:block;font-size:14px;line-height:1.45;color:#5f6655;word-break:keep-all}
+.hdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hdiff button{position:relative;border:3px solid #eee3c2;background:#fff;border-radius:24px;padding:8px 6px 10px;text-align:center;transition:transform .18s,border-color .18s,background .18s}
+.hdiff button:hover{transform:translateY(-3px)}
+.hdiff button img{height:66px;width:auto;margin:0 auto 2px;display:block;transition:transform .25s}
+.hdiff button b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:22px;color:#4a5a3e}
+.hdiff button small{display:block;font-size:12.5px;color:#7a806d;line-height:1.35}
+.hdiff button[aria-checked=true]{border-color:#79bd5b;background:#effae4;box-shadow:0 5px 0 #a8d98f}
+.hdiff button[aria-checked=true] img{animation:wig 1.4s ease-in-out infinite}
+.hdiff button[aria-checked=true]::after{content:"✓";position:absolute;top:-10px;right:-8px;width:30px;height:30px;border-radius:50%;background:#6aa84f;color:#fff;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 0 #4d8838}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.hgo{display:flex;align-items:flex-end;gap:10px;margin-top:20px}
+.chief{position:relative;flex:none;width:118px}
+.chief img{width:118px;display:block;animation:bob2 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.chief .say{position:absolute;left:84px;top:-6px;white-space:nowrap;background:#fff;border:2.5px solid #f0dc9a;border-radius:16px;padding:3px 11px;font-size:14px;color:#8a5a12;font-family:Jua,sans-serif;z-index:1}
+@keyframes bob2{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}
+.hstart{flex:1;display:flex;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+.hstart .go{flex:1 1 200px;position:relative;overflow:hidden;border:0;border-radius:40px;background:linear-gradient(180deg,#8fd66b,#5fae45);color:#fff;font-family:Jua,sans-serif;font-size:clamp(30px,4vw,40px);letter-spacing:.08em;padding:12px 24px;min-height:76px;box-shadow:0 7px 0 #3f8a2e,0 14px 22px #3f8a2e44;text-shadow:0 3px 0 #3f8a2e;animation:pulse 2s ease-in-out infinite}
+.hstart .go::before{content:"";position:absolute;left:18px;right:18px;top:7px;height:38%;border-radius:30px;background:#ffffff40}
+.hstart .go:hover{filter:brightness(1.05)}
+.hstart .go:active{transform:translateY(5px);box-shadow:0 2px 0 #3f8a2e}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.hstart .resume{flex:0 1 auto;border:0;border-radius:40px;background:linear-gradient(180deg,#ffe28a,#f5c451);color:#7a4f0a;font-family:Jua,sans-serif;font-size:20px;line-height:1.15;padding:10px 22px;min-height:76px;box-shadow:0 7px 0 #d29a2a}
+.hstart .resume small{display:block;font-family:"Gowun Dodum",sans-serif;font-size:13px;opacity:.85}
+.hstart .resume:active{transform:translateY(5px);box-shadow:0 2px 0 #d29a2a}
+.sheet{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:6px 14px;border-radius:20px;background:#f3eedb;color:#6b6450;font-size:14px;text-decoration:none}
+.sheet:hover{background:#ebe3c6;color:#3b4a32}
+.hrank .rank{border-collapse:separate;border-spacing:0 7px}
+.hrank .rank td{border:0;background:#fff7e2;padding:8px 8px}
+.hrank .rank td:first-child{border-radius:18px 0 0 18px;text-align:center;font-size:20px}
+.hrank .rank td:last-child{border-radius:0 18px 18px 0}
+.hrank .rank tr:nth-child(1) td{background:#ffe9a6}
+.hrank .rank tr:nth-child(2) td{background:#eef0f3}
+.hrank .rank tr:nth-child(3) td{background:#f8dcc4}
+.hrank .rank .num{color:#a5701a;font-size:19px}
+.hrank .empty{text-align:center;padding:14px 6px 4px;color:#7a806d}
+.hrank .empty img{width:96px;margin:0 auto 6px;display:block;opacity:.95}
+@media (prefers-reduced-motion:reduce){.cloud,.hhero h1,.hhero h1 span,.chief img,.hstart .go,.hdiff button[aria-checked=true] img{animation:none}}
+@media (max-width:860px){.hbody{grid-template-columns:minmax(0,1fr)}.hhero{aspect-ratio:4/3}.hhero>img{object-position:62% 50%}.hhero .ttl{max-width:70%;top:7%}}
+@media (max-width:520px){.wins{grid-template-columns:1fr}.hdiff{gap:7px}.hdiff button img{height:54px}.hdiff button b{font-size:19px}.chief,.chief img{width:92px}.chief .say{left:62px;font-size:12.5px}.hhero{aspect-ratio:1/1}.hhero .ttl{max-width:90%}}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.board,.side{position:static}.side{max-height:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.stat .num{font-size:18px}.next{font-size:17px;padding:10px 14px}.ev{font-size:13px}.opts.ox .opt{font-size:28px}.qbtn{padding:8px}.brand .logo{width:38px;height:38px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fdf3d2"/><path d="M24 40 C10 34 9 18 22 9 C26 18 37 22 33 33 C31 37 28 39 24 40Z" fill="#6aa84f"/><path d="M24 40 C24 30 23 22 22 12" stroke="#3d5a2c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23.5 30 L30 25 M23 22 L18 18" stroke="#3d5a2c" stroke-width="1.6" stroke-linecap="round"/></svg><div><h1>마을 키우기</h1><p id="yr">1년째 · 작은 마을</p></div></div>
+    <div class="backrow"><a class="back" href="../playground.html">← 놀이터로</a><button class="bgm" type="button" data-bgm aria-pressed="true"><span class="ic">🎵</span><span class="tx">음악 켜짐</span></button></div>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main class="main">
+    <section class="board" aria-label="마을 지도">
+      <div class="mapwrap"><svg id="map" viewBox="0 0 576 576" role="img" aria-label="12×12 마을 지도"></svg></div>
+      <p class="hint" id="hint"></p>
+    </section>
+    <aside class="side">
+      <nav class="tabs" id="tabs" role="tablist"></nav>
+      <div class="panel" id="panel"></div>
+    </aside>
+  </main>
+</div>
+<div class="bar"><div class="in"><div class="ev" id="ev"></div><button class="qbtn" id="qbtn" type="button"></button><button class="next" id="next" type="button">다음 해로</button></div></div>
+<section class="home" id="home" aria-label="마을 키우기 시작 화면" hidden>
+  <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
+  <div class="hwrap">
+    <div class="hbackrow"><a class="hback" href="../playground.html">← 놀이터로</a><button class="bgm" type="button" data-bgm aria-pressed="true"><span class="ic">🎵</span><span class="tx">음악 켜짐</span></button></div>
+    <div class="hhero">
+      <img src="../assets/maeul-kiugi/home-hero.webp" alt="하늘에 떠 있는 작은 마을: 마을회관, 풍차, 태양광 패널, 물레방아, 텃밭">
+      <div class="ttl"><h1><span>마</span><span>을</span> <span>키</span><span>우</span><span>기</span></h1><div class="pill">🌱 촌장이 되어 자원과 에너지로 마을을 키워요</div></div>
+    </div>
+    <div class="hbody">
+      <div class="hcard">
+        <div class="hsec"><h2 class="hlabel y">🌟 이기는 방법 2가지</h2>
+          <div class="wins">
+            <div class="win"><img src="../assets/maeul-kiugi/home-trophy.webp" alt=""><div><b>최우수 마을</b><span>인구 2,000 · 흑자 · 행복 80↑ · 오염 20↓ · 전기 300↑를 5년 연속!</span></div></div>
+            <div class="win t"><img src="../assets/maeul-kiugi/home-rocket.webp" alt=""><div><b>미래과학기술</b><span>연구로 서로 다른 무한에너지 시설 3개 완성!</span></div></div>
+          </div>
+        </div>
+        <div class="hsec"><h2 class="hlabel">🌿 난이도 고르기</h2>
+          <div class="hdiff" id="hdiff" role="radiogroup" aria-label="난이도"></div>
+        </div>
+        <div class="hgo">
+          <div class="chief" aria-hidden="true"><span class="say">출발해 볼까요?</span><img src="../assets/maeul-kiugi/home-chief.webp" alt=""></div>
+          <div class="hstart" id="hstart"></div>
+        </div>
+        <a class="sheet" href="../assets/maeul-kiugi/worksheet.pdf" target="_blank" rel="noopener">📝 수업용 활동지 (PDF)</a>
+      </div>
+      <div class="hcard hrank"><h2 class="hlabel y">🏅 랭킹 TOP 10</h2><div id="hrank"></div></div>
+    </div>
+  </div>
+</section>
+<div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sh" viewBox="0 0 48 48"><ellipse cx="25" cy="42" rx="18" ry="4" fill="#0003"/></symbol>
+<symbol id="s-smoke" viewBox="0 0 48 48"><g fill="#7d7f84"><circle cx="33" cy="8" r="4.5"/><circle cx="38" cy="4" r="3.5"/><circle cx="42" cy="9" r="4"/></g></symbol>
+</defs></svg>
+
+<script src="../assets/maeul-kiugi/quiz.js"></script>
+<script src="../assets/maeul-kiugi/engine.js"></script>
+<script>
+{
+  const E = window.Engine, B = E.B, L = E.LEVELS;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  const sgn = n => (n >= 0 ? '+' : '−') + fmt(Math.abs(n));
+  const KEY = 'maeul-kiugi-a-v1';
+  const TC = { g: '#b3d68c', f: '#a2cb80', m: '#c9c3a6', w: '#8fcbe3', s: '#79b8d9', o: '#bdbb98', l: '#b0cf8e' };
+  const IMG = (k, x, y, w, h, cls) => `<image href="../assets/maeul-kiugi/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"${cls ? ` class="${cls}"` : ''}/>`;
+  const CATS = [
+    ['주거', ['house', 'apt']], ['자원', ['farm', 'well', 'mine', 'lumber', 'oilwell']], ['생활', ['park', 'factory', 'cleaner']],
+    ['화석연료 발전', ['coal', 'oilp', 'gas']], ['재생에너지 발전', ['solar', 'wind', 'hydro', 'bio', 'geo', 'ocean']],
+    ['에너지 자립 시설', ['light', 'bwind', 'biogas']], ['미래 무한에너지', ['fusion', 'space', 'photo']]
+  ];
+  const TABS = [['build', '건설'], ['market', '시장'], ['research', '연구'], ['policy', '정책'], ['ledger', '장부'], ['goal', '목표'], ['rank', '랭킹']];
+  const WHO = { res: ['p-res', '주민이'], biz: ['p-biz', '기업이'], gov: ['p-gov', '정부가'] };
+  const QCOL = { res: '#5aa55a', biz: '#4a86b8', gov: '#d9774a' };
+  let st = null, ui = { tab: 'build', sel: null, pick: null };
+
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const load = () => { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } };
+  let tt = 0;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 2800); }
+
+  function render() { renderStats(); renderMap(); renderTabs(); renderPanel(); renderBar(); save(); }
+
+  /* ── 지표 ── */
+  function meter(v, max, col, mark) { return `<div class="meter"><i style="width:${Math.max(0, Math.min(100, v / max * 100))}%;background:${col}"></i>${mark ? `<span class="mk" style="left:${mark / max * 100}%"></span>` : ''}</div>`; }
+  function renderStats() {
+    const s = E.calc(st), lv = L[st.maxLv - 1], fail = st.rule.pollFail, dp = s.em - s.cl;
+    $('yr').textContent = `${st.year}년째 / ${st.rule.maxYear}년 · ${lv.n} · ${E.DIFF[st.diff].n}`;
+    const t = st.target && !st.done[st.target] ? st.target : E.RORDER.find(k => !st.done[k]);
+    const rows = [
+      ['돈', `${fmt(st.money)}`, `올해 예상 <span class="${s.net >= 0 ? 'up' : 'dn'}">${sgn(s.net)}</span>`, st.money < 0],
+      ['인구', fmt(st.pop), `집 ${fmt(s.cap)}명분`, false],
+      ['전기 생산/수요', `${s.prod}/${s.demand}`, `재생에너지 ${Math.round(s.share * 100)}%`, s.prod < s.demand],
+      ['행복도', Math.round(st.happy), meter(st.happy, 100, 'var(--acc)', 80) + `<small>목표치 ${s.hTarget}</small>`, st.happy < 35],
+      ['환경오염', Math.round(st.poll), meter(st.poll, fail, 'var(--brown)', 70) + `<small>해마다 <span class="${dp > 0 ? 'dn' : 'up'}">${dp > 0 ? '+' : '−'}${Math.abs(dp).toFixed(1)}</span> · 한계 ${fail}</small>`, st.poll >= 70],
+      ['연구', `${s.rpGain} RP/년`, t ? `${E.R[t].n.replace(/\(.*\)/, '')} ${Math.floor(st.rpp[t] / E.R[t].rp * 100)}%` : '모든 연구 완료', false],
+      ['자원', `철 ${st.iron} · 목재 ${st.wood}`, `식량 ${s.foodProd}/${s.foodNeed + (s.c.bio || 0) * 4}`, false]
+    ];
+    $('stats').innerHTML = rows.map(r => `<div class="stat${r[3] ? ' warn' : ''}"><b>${r[0]}</b><div class="num">${r[1]}</div>${r[2].startsWith('<div') ? r[2] : `<small>${r[2]}</small>`}</div>`).join('');
+  }
+
+  /* ── 지도 ── */
+  function renderMap() {
+    const s = E.calc(st); let g = '', top = '', over = '';
+    const haze = Math.min(0.62, st.poll / st.rule.pollFail * 0.7);
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+      const t = st.map[y][x], X = x * 48, Y = y * 48;
+      const shade = (x + y) % 2 && t.t === 'g' ? '#aed187' : TC[t.t];
+      g += `<rect x="${X}" y="${Y}" width="48" height="48" fill="${shade}"/>`;
+      if (t.t === 'w' || t.t === 's') g += `<path d="M${X + 8} ${Y + 16}q6 -4 12 0t12 0M${X + 14} ${Y + 34}q6 -4 12 0t12 0" stroke="#ffffff55" stroke-width="2" fill="none"/>`;
+      if (t.t === 'w' && t.b !== 'hydro') { const r = (x * 7 + y * 3) % 3; if (!r) g += `<path d="M${X + 4} ${Y + 26}q5 -3 9 0" stroke="#ffffff40" stroke-width="2" fill="none"/>`; }
+      if (t.t === 'g' && !t.b && (x * 7 + y * 13) % 5 === 0) g += `<path d="M${X + 14} ${Y + 32}l2 -6l2 6M${X + 30} ${Y + 20}l2 -5l2 5" stroke="#8dbd68" stroke-width="2" fill="none"/>`;
+      if (!t.b) {
+        const T = { f: 't-forest', m: 't-mtn', o: 't-ore', l: 't-oil' }[t.t];
+        if (T) top += IMG(T, X - 1, Y - 3, 50, 50, t.t === 'f' && (x + y) % 3 === 0 ? 'sway' : '');
+      } else {
+        top += IMG(t.b, X - 5, Y - 11, 58, 58, t.b === 'wind' ? 'sway' : '');
+        if (B[t.b].kind === 'fossil') top += `<use href="#s-smoke" x="${X + 2}" y="${Y - 18}" width="48" height="48" opacity="${(0.45 + st.poll / 200).toFixed(2)}"/>`;
+      }
+    }
+    g += top;
+    g += `<rect width="576" height="576" fill="#8a8070" opacity="${haze.toFixed(2)}" pointer-events="none"/>`;
+    if (ui.sel) {
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
+        const ok = !E.placeReason(st, ui.sel, x, y);
+        over += `<rect class="${ok ? 'ok' : 'no'}" x="${x * 48 + 2}" y="${y * 48 + 2}" width="44" height="44" rx="6" pointer-events="none"/>`;
+      }
+    }
+    if (ui.pick) over += `<rect x="${ui.pick[0] * 48 + 1.5}" y="${ui.pick[1] * 48 + 1.5}" width="45" height="45" rx="6" fill="none" stroke="#f4c95d" stroke-width="3.5" pointer-events="none"/>`;
+    let hit = '';
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) hit += `<rect class="hit" data-x="${x}" data-y="${y}" x="${x * 48}" y="${y * 48}" width="48" height="48"/>`;
+    const q = st.quizzes.map((z, i) => {
+      const X = z.x * 48 + 24, Y = z.y * 48 + 2;
+      return `<g class="qz" data-q="${i}" transform="translate(${X} ${Y})"><g class="bob"><path d="M-14 -2a14 14 0 1 1 8 13l-7 4l2 -7a14 14 0 0 1 -3 -10z" transform="translate(0 4)" fill="${QCOL[z.src]}" stroke="#fff" stroke-width="2.5"/><text x="0" y="11" text-anchor="middle" font-family="Jua,sans-serif" font-size="20" fill="#fff">?</text></g></g>`;
+    }).join('');
+    $('map').innerHTML = g + over + hit + q;
+    const sel = ui.sel ? B[ui.sel] : null;
+    $('hint').innerHTML = sel ? `<b>${esc(sel.n)}</b>: 밝게 표시된 칸을 눌러 지어요. 다시 지으려면 계속 누르고, 그만두려면 Esc나 건설 탭의 취소.`
+      : st.quizzes.length ? `말풍선을 눌러 <b>질문 ${st.quizzes.length}개</b>를 풀면 보상을 받아요. 초록은 주민, 파랑은 기업, 빨강은 정부예요.`
+      : '칸을 누르면 그 땅과 건물 정보를 볼 수 있어요. 건설 탭에서 지을 건물을 고르세요.';
+  }
+  $('map').addEventListener('click', ev => {
+    const qz = ev.target.closest('[data-q]');
+    if (qz) { openQuiz(+qz.dataset.q); return; }
+    const h = ev.target.closest('[data-x]'); if (!h) return;
+    const x = +h.dataset.x, y = +h.dataset.y;
+    if (ui.sel) {
+      const b = ui.sel, r = E.build(st, b, x, y);
+      if (r.ok) { toast(`${B[b].n} 완공 (−${fmt(r.cost.total)}코인)`); if (st.over) { render(); return showOver(); } if (E.canBuild(st, b)) ui.sel = null; }
+      else toast(r.why);
+    } else { ui.pick = [x, y]; ui.tab = 'build'; }
+    render();
+  });
+
+  /* ── 탭과 패널 ── */
+  function renderTabs() {
+    $('tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab" role="tab" type="button" data-tab="${k}" aria-selected="${ui.tab === k}">${n}${k === 'goal' && st.streak ? `<span class="dot">${st.streak}</span>` : ''}</button>`).join('');
+  }
+  $('tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (b) { ui.tab = b.dataset.tab; renderTabs(); renderPanel(); } });
+  function renderPanel() { $('panel').innerHTML = ({ build: pBuild, market: pMarket, research: pResearch, policy: pPolicy, ledger: pLedger, goal: pGoal, rank: pRank })[ui.tab](); }
+
+  function fx(b) {
+    const d = B[b], a = [];
+    if (d.en) a.push(`전기 ${d.en}`); if (d.cap) a.push(`주민 ${d.cap}`); if (d.food) a.push(`식량 ${d.food}`);
+    if (d.pi) a.push(`철 ${d.pi}`); if (d.pw) a.push(`목재 ${d.pw}`); if (d.em) a.push(`오염 +${d.em}`); if (d.cl) a.push(`정화 ${d.cl}`);
+    if (d.up) a.push(`유지 ${d.up}${d.fc ? `+연료 ${d.fc}` : ''}/년`);
+    return a.join(' · ');
+  }
+  function costTxt(b) {
+    const c = E.costOf(st, b), d = B[b];
+    let t = `${fmt(c.coin)}코인`; if (d.ci) t += ` · 철${d.ci}`; if (d.cw) t += ` · 목재${d.cw}`;
+    if (c.coin !== d.cost) t += c.coin < d.cost ? ' (할인)' : ' (탄소세)';
+    if (c.buy) t += ` · 부족분 +${c.buy}`;
+    return t;
+  }
+  function pBuild() {
+    let h = '';
+    if (ui.sel) {
+      const d = B[ui.sel];
+      h += `<div class="card"><h4>${esc(d.n)} 짓는 중</h4><p>${esc(d.d)}</p><p class="note">지을 수 있는 땅: ${d.on.map(k => E.TERRAIN[k]).join(', ')}</p><div class="row"><button class="btn" data-act="cancel" type="button">취소</button></div></div>`;
+    } else if (ui.pick) {
+      const [x, y] = ui.pick, t = st.map[y][x], d = t.b ? B[t.b] : null;
+      h += `<div class="card"><h4>${d ? esc(d.n) : E.TERRAIN[t.t]} <span class="note">(${x + 1}, ${y + 1})</span></h4>`;
+      h += d ? `<p>${esc(d.d)}</p><p class="note">${fx(t.b) || ''}</p>` : `<p class="note">${({ g: '건물을 지을 수 있는 땅이에요.', f: '숲은 공기를 깨끗하게 해요(정화 0.1). 벌목장을 지을 수 있어요.', m: '지열·풍력 발전소를 지을 수 있어요.', w: '강물은 농사에 쓰이고, 수력 발전소를 지을 수 있어요.', s: '해양 발전소(밀물·썰물·파도)를 지을 수 있어요.', o: '땅속에 석탄과 철이 있어요. 광산을 지어요.', l: '땅속에 석유가 있어요. 유정을 지어요.' })[t.t]}</p>`;
+      if (d && t.b !== 'hall') h += `<div class="row"><button class="btn red" data-act="demolish" type="button">철거 (+${fmt(Math.round(d.cost * 0.3))}코인 돌려받기)</button></div>`;
+      h += '</div>';
+    }
+    for (const [cat, list] of CATS) {
+      h += `<h3>${cat}</h3><div class="items">`;
+      for (const b of list) {
+        const lock = E.lockReason(st, b), money = !lock && E.costOf(st, b).total > st.money;
+        h += `<button class="item${ui.sel === b ? ' on' : ''}" type="button" data-b="${b}"${lock || money ? ' aria-disabled="true"' : ''}><img class="ic" src="../assets/maeul-kiugi/${b}.webp" alt="" loading="lazy"><span class="nm">${esc(B[b].n)}</span><span class="ct">${costTxt(b)}</span><span class="fx">${fx(b)}</span>${lock ? `<span class="lk">${esc(lock)}</span>` : money ? '<span class="lk">돈이 부족해요</span>' : ''}</button>`;
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function pMarket() {
+    const s = E.calc(st);
+    let h = `<h3>자원 사고팔기</h3><p class="note">건물을 지을 때 철·목재가 모자라면 시장 가격으로 자동 구매해요. 팔 때는 반값이에요.</p><table><tbody>`;
+    for (const [k, n] of [['iron', '철 (광물자원)'], ['wood', '목재 (산림자원)']]) {
+      h += `<tr><td>${n}<br><span class="note">보유 ${st[k]} · 해마다 +${k === 'iron' ? s.pi : s.pw}</span></td><td class="n">${E.PRICE[k]}코인</td><td class="n"><div class="row" style="justify-content:flex-end"><button class="btn" data-trade="${k}:1" type="button">+1</button><button class="btn" data-trade="${k}:5" type="button">+5</button><button class="btn" data-trade="${k}:-1" type="button">팔기</button></div></td></tr>`;
+    }
+    h += `</tbody></table><p class="note">식량(물자원으로 키운 농작물·열매)이 모자라면 해마다 1개당 ${E.PRICE.food}코인에 자동으로 사 와요. 남으면 1코인에 팔아요.</p>`;
+    h += `<h3>화석연료 매장량</h3><p class="note">석탄·석유·천연가스는 양이 정해져 있어요. 많이 쓸수록 연료비가 비싸져요.</p><table><tbody>`;
+    for (const f of ['coal', 'oil', 'gas']) {
+      const r = st.res[f], left = Math.max(0, r.total - r.used), use = s.use[f], yrs = use > 0 ? Math.floor(left / use) : '∞';
+      h += `<tr><td>${E.FUEL[f].n}${meter(left, r.total, f === 'oil' ? '#1b1a22' : f === 'coal' ? '#555' : '#3e8ef7')}<span class="note">남은 양 ${fmt(left)} / ${fmt(r.total)} · 지금 속도로 ${yrs}${yrs === '∞' ? '' : '년'}</span></td><td class="n">연료비 ×${E.fuelMult(st, f).toFixed(2)}</td></tr>`;
+    }
+    h += `</tbody></table><h3>자원 탐사</h3><p>땅속이나 바다를 탐사해 새 자원을 찾아요. 300코인, 성공 확률 40%, 한 해에 한 번.</p><div class="row">`;
+    for (const f of ['coal', 'oil', 'gas']) h += `<button class="btn" data-explore="${f}" type="button"${st.explored === st.year || st.money < 300 ? ' disabled' : ''}>${E.FUEL[f].n} 탐사</button>`;
+    return h + `</div>${st.explored === st.year ? '<p class="note">올해는 이미 탐사했어요.</p>' : ''}`;
+  }
+  function pResearch() {
+    const s = E.calc(st);
+    let h = `<h3>미래과학기술 연구비</h3><p>기본 연구비 <b>20코인</b>은 해마다 무조건 나가요. 더 투자할수록 연구가 빨라지지만, 많이 넣을수록 효율은 조금씩 줄어요.</p>
+      <label for="inv" class="note">추가 투자: <b id="invv">${st.invest}</b>코인/년 → 연구 <b id="rpv">${s.rpGain}</b> RP/년</label>
+      <input id="inv" type="range" min="0" max="${E.RULE.investMax}" step="20" value="${st.invest}">
+      <p class="note">연구 속도 = 5 × √(20 + 추가 투자). 예: 0 → 22, 180 → 71, 600 → 124 RP/년. 정부 퀴즈를 맞히면 +30RP.</p><h3>연구 목록</h3>`;
+    for (const k of E.RORDER) {
+      const r = E.R[k], p = st.rpp[k], done = st.done[k];
+      h += `<div class="card"><h4>${esc(r.n)} ${done ? '<span class="up">완료</span>' : ''}</h4>${meter(p, r.rp, done ? 'var(--green)' : 'var(--blue)')}<p class="note">${fmt(p)} / ${fmt(r.rp)} RP · ${esc(r.d)}${k !== 'ess' ? ` · 건설 조건: ${esc(B[k].d.split('. ')[1] || '')}` : ''}</p>`;
+      if (!done) h += `<button class="btn${st.target === k ? ' pri' : ''}" data-target="${k}" type="button"${k !== 'ess' && !st.done.ess ? ' disabled' : ''}>${st.target === k ? '지금 연구 중' : '이 연구 하기'}</button>`;
+      h += '</div>';
+    }
+    return h;
+  }
+  function pPolicy() {
+    let h = `<h3>에너지 노선</h3>`;
+    if (!st.path) h += `<p>인구 800명(큰 마을)이 되면 화석연료를 계속 쓸지, 재생에너지로 바꿀지 정해요. 그 전에는 화석연료 발전소만 지을 수 있어요.</p>`;
+    else if (st.path === 'fossil') h += `<div class="card"><h4>화석연료 유지 중</h4><p>화석 발전소 건설비 −30%. 재생에너지는 잠겨 있어요.</p><button class="btn pri" data-act="convert" type="button"${st.money < 300 ? ' disabled' : ''}>재생에너지로 전환 (300코인)</button><p class="note">전환하면 화석 할인은 사라지고 새 화석 발전소에 탄소세가 붙어요.</p></div>`;
+    else h += `<div class="card"><h4>재생에너지 노선</h4><p>${st.path === 'renew' && st.year < st.choiceYear + 10 ? `정부 보조금: 재생에너지·자립 시설 −30% (${st.choiceYear + 10 - st.year}년 남음).` : '재생에너지를 자유롭게 지을 수 있어요.'} 새 화석 발전소에는 탄소세 +50%.</p></div>`;
+    h += `<h3>마을 정책</h3>`;
+    for (const k in E.P) {
+      const p = E.P[k];
+      h += `<div class="card"><h4>${esc(p.n)}</h4><p class="note">${esc(p.d)}${p.up ? ` 해마다 ${p.up}코인.` : ''}</p><button class="btn${st.pol[k] ? ' pri' : ''}" data-pol="${k}" type="button" aria-pressed="${st.pol[k]}">${st.pol[k] ? '시행 중 (끄기)' : '시행하기'}</button></div>`;
+    }
+    return h;
+  }
+  function chart(hist) {
+    const n = Math.max(2, hist.length), W = 300, H = 110, px = i => 6 + i / (n - 1) * (W - 12), py = v => H - 6 - v / 100 * (H - 12);
+    const line = (key, col, max) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${hist.map((h, i) => `${px(i).toFixed(1)},${py(Math.min(100, h[key] / (max || 100) * 100)).toFixed(1)}`).join(' ')}"/>`;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="연도별 변화"><line x1="0" x2="${W}" y1="${py(20)}" y2="${py(20)}" stroke="#8884" stroke-dasharray="3 3"/><line x1="0" x2="${W}" y1="${py(80)}" y2="${py(80)}" stroke="#8884" stroke-dasharray="3 3"/>${line('poll', '#9a6b42', st.rule.pollFail)}${line('happy', '#ff8a2a')}${line('share', '#23a557')}</svg><div class="legend"><span><i style="background:#9a6b42"></i>오염</span><span><i style="background:#ff8a2a"></i>행복도</span><span><i style="background:#23a557"></i>재생에너지 비율</span><span>점선: 오염 20 · 행복 80</span></div>`;
+  }
+  function pLedger() {
+    const s = E.calc(st);
+    const tbl = (inc, exp, net) => `<table><tbody>${inc.map(r => `<tr><td>${r[0]}</td><td class="n up">+${fmt(r[1])}</td></tr>`).join('')}${exp.map(r => `<tr><td>${r[0]}</td><td class="n dn">−${fmt(r[1])}</td></tr>`).join('')}<tr class="sum"><td>합계</td><td class="n ${net >= 0 ? 'up' : 'dn'}">${sgn(net)}</td></tr></tbody></table>`;
+    let h = `<h3>올해 예상 (${st.year}년째)</h3>${tbl(s.inc, s.exp, s.net)}`;
+    h += `<h3>행복도 목표치 ${s.hTarget}</h3><p class="note">행복도는 해마다 목표치 쪽으로 절반씩 움직여요.</p><table><tbody>${s.hp.map(r => `<tr><td>${r[0]}</td><td class="n ${r[1] >= 0 ? 'up' : 'dn'}">${sgn(r[1])}</td></tr>`).join('')}</tbody></table>`;
+    h += `<h3>환경오염 변화 ${s.em - s.cl > 0 ? '+' : '−'}${Math.abs(s.em - s.cl).toFixed(1)}/년</h3><p class="note">배출 ${s.em.toFixed(1)} (발전소·공장·광산·주민 생활) − 정화 ${s.cl.toFixed(1)} (자연 2, 숲, 공원, 정화 시설)</p>`;
+    h += `<h3>지난 기록</h3>${chart(st.hist)}`;
+    if (st.last) h += `<h3>${st.last.year}년 결산</h3>${tbl(st.last.inc, st.last.exp, st.last.net)}`;
+    h += st.log.length ? `<h3>마을 일지</h3><ul class="news">${st.log.slice(0, 12).map(l => `<li><b>${l.y}년 · ${sgn(l.net)}코인 · ${esc(l.ev)}</b>${l.news.map(esc).join(' · ')}</li>`).join('')}</ul>` : '';
+    return h;
+  }
+  function pGoal() {
+    const s = E.calc(st), ec = E.excellentCheck(st, s), c = E.count(st);
+    let h = `<h3>승리 1: 최우수 마을</h3><p>아래 조건을 모두 <b>5년 연속</b> 지키면 승리. 지금 연속 <b>${st.streak}년</b>.</p><ul class="chk">${ec.map(e => `<li class="${e[1] ? 'y' : ''}">${e[0]}</li>`).join('')}</ul>`;
+    h += `<h3>승리 2: 미래과학기술</h3><p>서로 다른 친환경 무한에너지 시설 3개를 지으면 승리. 지금 <b>${E.FUTURE.filter(b => c[b]).length}/3</b>.</p><ul class="chk">${E.FUTURE.map(b => `<li class="${c[b] ? 'y' : ''}">${esc(B[b].n)} <span class="note">${c[b] ? '완공' : st.done[b] ? (E.futureReady(st, b) || '지을 수 있어요') : `연구 ${Math.floor(st.rpp[b] / E.R[b].rp * 100)}%`}</span></li>`).join('')}</ul>`;
+    h += `<h3>패배 조건</h3><ul class="chk"><li>환경오염 ${st.rule.pollFail} 도달 <span class="note">(지금 ${Math.round(st.poll)})</span></li><li>3년 연속 적자로 파산 <span class="note">(지금 ${st.deficit}년)</span></li><li>${st.rule.maxYear}년 안에 승리하지 못함 <span class="note">(${Math.max(0, st.rule.maxYear - st.year + 1)}년 남음)</span></li></ul>`;
+    h += `<h3>게임</h3><div class="row"><button class="btn" data-act="new" type="button">처음 화면 (새 게임)</button><button class="btn" data-act="help" type="button">규칙 보기</button></div><p class="note">진행 상황은 이 브라우저에 자동 저장돼요.</p>`;
+    return h;
+  }
+  $('panel').addEventListener('click', ev => {
+    const el = ev.target.closest('button'); if (!el) return;
+    const d = el.dataset;
+    if (d.b) {
+      const why = E.lockReason(st, d.b) || (E.costOf(st, d.b).total > st.money ? '돈이 부족해요' : '');
+      if (why) { toast(`${B[d.b].n}: ${why}`); return; }
+      ui.sel = ui.sel === d.b ? null : d.b; ui.pick = null;
+    } else if (d.act === 'cancel') ui.sel = null;
+    else if (d.act === 'demolish') { const r = E.demolish(st, ui.pick[0], ui.pick[1]); if (r.ok) toast(`철거했어요 (+${r.refund}코인)`); }
+    else if (d.act === 'convert') { if (E.convert(st)) toast('재생에너지로 전환했어요'); }
+    else if (d.act === 'new') return showHome();
+    else if (d.act === 'help') return openHelp();
+    else if (d.trade) { const [k, n] = d.trade.split(':'); if (!E.trade(st, k, +n)) toast(+n > 0 ? '돈이 부족해요' : '팔 자원이 없어요'); }
+    else if (d.explore) { const r = E.explore(st, d.explore); if (r) toast(r.ok ? `탐사 성공! ${E.FUEL[r.f].n} 매장량 +${r.add}` : '탐사했지만 새 자원을 찾지 못했어요'); }
+    else if (d.target) st.target = d.target;
+    else if (d.pol) { const why = E.setPolicy(st, d.pol, !st.pol[d.pol]); if (why) toast(why); }
+    render();
+  });
+  $('panel').addEventListener('input', ev => {
+    if (ev.target.id !== 'inv') return;
+    st.invest = +ev.target.value; $('invv').textContent = st.invest; $('rpv').textContent = E.rpGain(st); renderStats(); save();
+  });
+
+  /* ── 아래 막대 ── */
+  function renderBar() {
+    const e = st.event;
+    $('ev').innerHTML = st.over ? `<b>게임 종료</b> 결과를 다시 보려면 오른쪽 버튼을 누르세요.` : `<b>올해: ${esc(e.n)}</b> ${esc(e.d)}`;
+    $('qbtn').textContent = `질문 ${st.quizzes.length}`; $('qbtn').hidden = !st.quizzes.length || !!st.over;
+    $('next').textContent = st.over ? '결과 보기' : st.choice === 'pending' ? '갈림길 선택' : `${st.year}년 마치기`;
+  }
+  $('qbtn').addEventListener('click', () => { if (st.quizzes.length) openQuiz(0); });
+  $('next').addEventListener('click', () => {
+    if (st.over) return showOver();
+    if (st.choice === 'pending') return openChoice();
+    if (st.quizzes.length) return modal(`<h2>아직 질문이 남았어요</h2><p>풀지 않은 질문 ${st.quizzes.length}개는 해가 바뀌면 사라져요. 그래도 넘어갈까요?</p><div class="row"><button class="btn pri" data-m="quiz" type="button">질문 풀기</button><button class="btn" data-m="skip" type="button">그냥 넘어가기</button></div>`, a => { if (a === 'quiz') openQuiz(0); else if (a === 'skip') { closeModal(); endYear(); } });
+    endYear();
+  });
+  function endYear() {
+    const rep = E.endYear(st); if (!rep) return;
+    ui.pick = null; render();
+    const big = rep.news.filter(n => n.k !== 'info');
+    const after = () => { closeModal(); if (st.over) showOver(); else if (st.choice === 'pending') openChoice(); };
+    if (big.length || st.over || st.choice === 'pending') {
+      modal(`<h2>${rep.year}년 결산</h2><p>순수입 <b class="${rep.net >= 0 ? 'up' : 'dn'}">${sgn(rep.net)}코인</b> · 돈 ${fmt(st.money)} · 인구 ${fmt(st.pop)}</p><ul class="news">${rep.news.map(n => `<li class="${n.k}"><b>${esc(n.t)}</b>${esc(n.d)}</li>`).join('')}</ul>${st.over ? '' : `<p class="note">새해: ${esc(st.event.n)}. ${esc(st.event.d)}</p>`}<div class="row"><button class="btn pri" data-m="ok" type="button">확인</button></div>`, a => { if (a === 'ok') after(); });
+    } else toast(`${rep.year}년 결산 ${sgn(rep.net)}코인 · 인구 ${fmt(st.pop)}${rep.news.length ? ' · ' + rep.news.map(n => n.t).join(', ') : ''}`);
+  }
+
+  /* ── 모달 ── */
+  let mHandler = null, mLock = false;
+  function modal(html, fn, lock) { $('dlg').innerHTML = html; $('modal').hidden = false; mHandler = fn || null; mLock = !!lock; const f = $('dlg').querySelector('button'); if (f) f.focus(); }
+  function closeModal() { $('modal').hidden = true; mHandler = null; mLock = false; }
+  $('modal').addEventListener('click', ev => {
+    if (ev.target === $('modal') && !mLock) { closeModal(); return; }
+    const b = ev.target.closest('button'); if (b && mHandler) mHandler(b.dataset.m, b, ev);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Escape' || !$('home').hidden) return;
+    if (!$('modal').hidden) { if (!mLock) closeModal(); }
+    else if (ui.sel || ui.pick) { ui.sel = null; ui.pick = null; render(); }
+  });
+
+  function openQuiz(i) {
+    const z = st.quizzes[i]; if (!z || st.over) return;
+    const q = E.quizById(z.id), S = E.SRC[z.src], half = st.solved[q.id] ? 0.5 : 1, [sym, who] = WHO[z.src];
+    const reward = `맞히면 ${Math.round(S.coin * half)}코인${S.rp ? ` + 연구 ${Math.round(S.rp * half)}RP` : ''}${z.src === 'res' ? ' + 행복' : ''}${half < 1 ? ' (이미 푼 문제라 절반)' : ''}`;
+    let opts;
+    if (q.t === 'ox') opts = `<div class="opts ox"><button class="opt" data-m="a" data-v="1" type="button">O</button><button class="opt" data-m="a" data-v="0" type="button">X</button></div>`;
+    else opts = `<div class="opts">${q.o.map((o, j) => `<button class="opt" data-m="${q.t === 'multi' ? 't' : 'a'}" data-v="${j}" type="button" aria-pressed="false">${j + 1}. ${esc(o)}</button>`).join('')}</div>${q.t === 'multi' ? '<p class="note">정답을 모두 고른 뒤 제출하세요.</p><div class="row"><button class="btn pri" data-m="sub" type="button">제출</button></div>' : ''}`;
+    const picked = new Set(); let done = false;
+    modal(`<div class="who"><img src="../assets/maeul-kiugi/${sym}.webp" alt=""><div><h2>${S.n}</h2><small>${who} 물어봐요 · ${reward}</small></div></div><p class="q">${esc(q.q)}</p>${opts}<div id="qres"></div>`, (m, el) => {
+      if (done) { if (m === 'close') { closeModal(); render(); const n = st.quizzes.length; if (n) toast(`남은 질문 ${n}개`); } return; }
+      if (m === 't') { const v = +el.dataset.v; picked.has(v) ? picked.delete(v) : picked.add(v); el.classList.toggle('sel'); el.setAttribute('aria-pressed', picked.has(v)); return; }
+      if (m !== 'a' && m !== 'sub') return;
+      const ans = q.t === 'ox' ? el.dataset.v === '1' : q.t === 'mc' ? +el.dataset.v : [...picked];
+      const r = E.answer(st, i, ans); done = true;
+      const btns = [...$('dlg').querySelectorAll('.opt')];
+      btns.forEach((b, j) => {
+        b.disabled = true;
+        const right = q.t === 'ox' ? (j === 0) === q.a : q.t === 'mc' ? j === q.a : q.a.includes(j);
+        const chosen = q.t === 'ox' ? (j === 0) === ans : q.t === 'mc' ? j === ans : ans.includes(j);
+        if (right) b.classList.add('right'); else if (chosen) b.classList.add('wrong');
+      });
+      const sb = $('dlg').querySelector('[data-m=sub]'); if (sb) sb.remove();
+      const gain = r.ok ? [r.coin && `+${r.coin}코인`, r.rp && `+${r.rp}RP`, r.mood > 0 && '주민 기분 좋아짐'].filter(Boolean).join(' · ') : (r.mood < 0 ? '주민이 조금 실망했어요' : '보상 없음');
+      $('qres').innerHTML = `<div class="res"><h3 class="${r.ok ? 'up' : 'dn'}">${r.ok ? '정답이에요!' : '아쉬워요'}</h3><p>${esc(q.e)}</p><p class="note">${gain}</p></div><div class="row" style="margin-top:12px"><button class="btn pri" data-m="close" type="button">확인</button></div>`;
+      $('qres').querySelector('button').focus();
+      renderStats();
+    });
+  }
+
+  function openChoice() {
+    modal(`<h2>마을의 갈림길</h2><p>인구가 800명을 넘어 큰 마을이 되었어요. 앞으로 어떤 에너지로 마을을 키울까요?</p>
+      <div class="paths"><div class="card"><h4>화석연료를 계속 쓴다</h4><ul><li>화석 발전소 건설비 −30%</li><li>적은 돈으로 큰 에너지를 얻어요</li><li>오염이 계속 쌓이고, 연료가 줄면 연료비가 올라요</li><li>재생에너지는 잠겨요 (정책 탭에서 300코인으로 나중에 전환 가능)</li></ul><button class="btn" data-m="fossil" type="button">화석연료 유지</button></div>
+      <div class="card"><h4>재생에너지로 바꾼다</h4><ul><li>정부 보조금: 재생에너지·자립 시설 10년간 −30%</li><li>오염이 줄고 깨끗한 에너지로 행복이 올라요</li><li>짓는 돈과 유지비는 더 들어요. 필요한 만큼만!</li><li>새 화석 발전소에는 탄소세 +50%</li></ul><button class="btn pri" data-m="renew" type="button">재생에너지 전환</button></div></div>
+      <p class="note">태양의 빛과 열, 바람처럼 자연에서 계속 보충되는 자원은 고갈 걱정 없이 쓸 수 있지만, 석탄·석유·천연가스는 양이 정해져 있어요.</p>`, m => {
+      if (m === 'fossil' || m === 'renew') { E.choosePath(st, m); closeModal(); ui.tab = m === 'renew' ? 'build' : 'policy'; render(); toast(m === 'renew' ? '재생에너지 시설이 열렸어요!' : '화석연료 노선을 골랐어요'); }
+    }, true);
+  }
+
+  function showOver() {
+    const o = st.over; if (!o) return;
+    const T = {
+      excellent: ['최우수 마을 달성!', '세금은 흑자, 주민은 행복하고, 공기는 맑고, 에너지는 넉넉해요. 재생에너지로 지속 가능한 마을을 만들었어요.'],
+      tech: ['미래과학기술 승리!', '서로 다른 친환경 무한에너지 시설 3개를 완성했어요. 과학기술로 자원 부족 문제를 해결했어요.'],
+      pollution: ['환경오염으로 실패', '오염이 한계를 넘어 주민들이 마을을 떠났어요. 화석연료를 태우면 오염 물질이 쌓여요. 재생에너지와 정화를 함께 생각해 보세요.'],
+      bankrupt: ['마을 파산', '3년 연속 적자였어요. 재생에너지 시설도 유지비가 들어요. 필요한 만큼 짓고, 세금이 들어올 만큼 마을을 함께 키워야 해요.'],
+      time: ['시간 초과', `${st.rule.maxYear}년 안에 승리하지 못했어요. 더 빨리 재생에너지로 바꾸거나 연구에 더 투자해 보세요.`]
+    }[o.why];
+    const sc = scoreOf(st);
+    modal(`<h2 class="${o.kind === 'win' ? 'up' : 'dn'}">${T[0]}</h2><p>${T[1]}</p><div class="score"><span class="num">${fmt(sc)}</span><span>점 <span class="note">${E.DIFF[st.diff].n} 난이도</span></span></div><p><b>${o.year}년째</b> · 인구 ${fmt(st.pop)} · 행복 ${Math.round(st.happy)} · 오염 ${Math.round(st.poll)} · 돈 ${fmt(st.money)} · 푼 문제 ${Object.keys(st.solved).length}개</p>${chart(st.hist)}
+      <h3>랭킹에 올리기</h3><div class="nick"><input id="nick" maxlength="10" placeholder="이름이나 별명 (10자까지)" value="${esc(getNick())}" aria-label="랭킹에 표시할 이름"${st.submitted ? ' disabled' : ''}><button class="btn pri" data-m="submit" type="button"${st.submitted ? ' disabled' : ''}>${st.submitted ? '등록했어요' : '등록'}</button></div><p class="note" id="subres">${st.submitted ? '이 게임 기록은 이미 랭킹에 올렸어요.' : '실명 대신 별명을 써도 좋아요. 랭킹은 3분 놀이터를 하는 모두에게 보여요.'}</p>
+      <div class="row" style="margin-top:14px"><button class="btn pri" data-m="new" type="button">새 게임</button><button class="btn" data-m="rank" type="button">랭킹 보기</button><button class="btn" data-m="close" type="button">지도 보기</button></div>`, async m => {
+      if (m === 'new') showHome();
+      if (m === 'close') closeModal();
+      if (m === 'rank') { closeModal(); ui.tab = 'rank'; render(); }
+      if (m === 'submit' && !st.submitted) {
+        const nick = ($('nick').value || '').trim().slice(0, 10);
+        if (!nick) { $('subres').textContent = '이름이나 별명을 적어 주세요.'; $('nick').focus(); return; }
+        if (window.Badwords && Badwords.has(nick)) { $('subres').textContent = Badwords.MESSAGE; $('nick').value = ''; $('nick').focus(); return; }
+        setNick(nick); st.submitted = true; save();
+        const b = $('dlg').querySelector('[data-m=submit]'); b.disabled = true; $('nick').disabled = true; b.textContent = '올리는 중…';
+        const r = await submitScore({ name: nick, score: sc, why: o.why, year: o.year, diff: st.diff, pop: Math.round(st.pop), happy: Math.round(st.happy), poll: Math.round(st.poll), date: new Date().toISOString().slice(0, 10) });
+        b.textContent = '등록했어요';
+        $('subres').textContent = ({ ok: '공유 랭킹에 올렸어요!', notbest: '같은 이름의 예전 기록이 더 높아서 랭킹에는 그 기록이 보여요. 이 기기 기록에는 저장했어요.', local: '지금은 함께하는 랭킹에 연결할 수 없어 이 기기 기록에만 저장했어요.', fail: '공유 랭킹에 올리지 못했어요. 이 기기 기록에는 저장했어요.' })[r];
+      }
+    });
+  }
+
+  /* ── 점수와 랭킹 ── */
+  const NICK = 'maeul-kiugi-nick', RECS = 'maeul-kiugi-a-records', DMULT = { easy: 0.8, normal: 1, hard: 1.25 };
+  const WHY = { excellent: ['최우수 마을', 1], tech: ['미래 기술', 1], time: ['시간 초과', 0], pollution: ['오염', 0], bankrupt: ['파산', 0] };
+  const getNick = () => { try { return localStorage.getItem(NICK) || ''; } catch (e) { return ''; } };
+  const setNick = n => { try { localStorage.setItem(NICK, n); } catch (e) {} };
+  const loadRecs = () => { try { return JSON.parse(localStorage.getItem(RECS)) || []; } catch (e) { return []; } };
+  const saveRecs = r => { try { localStorage.setItem(RECS, JSON.stringify(r)); } catch (e) {} };
+  function scoreOf(s0) {
+    const o = s0.over, c = E.calc(s0);
+    let v = s0.pop + s0.happy * 5 + Math.max(0, 100 - s0.poll) * 3 + Object.keys(s0.solved).length * 40 + c.share * 600;
+    if (o.kind === 'win') v += 4000 + Math.max(0, s0.rule.maxYear - o.year) * 150;
+    else v *= o.why === 'time' ? 0.8 : 0.5;
+    return Math.max(0, Math.round(v * (DMULT[s0.diff] || 1)));
+  }
+  /* 3min-playground.com에서는 다른 웹게임과 같은 Firestore 문서(farm_rankings)에 TOP 30을 저장해요.
+     같은 이름은 가장 높은 기록 하나만 남겨요. */
+  const rank = { ref: null, list: [], status: 'loading', myId: null };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const cleanRec = r => r && typeof r.score === 'number' && isFinite(r.score) && r.score >= 0 && r.score < 1e6;
+  function bestPerName(list) {
+    const best = new Map();
+    for (const r of list) { const k = String(r.name || '촌장').trim(); const b = best.get(k); if (!b || r.score > b.score) best.set(k, r); }
+    return [...best.values()].sort((a, b) => b.score - a.score);
+  }
+  function fbRef() {
+    if (rank.ref !== null) return rank.ref;
+    rank.ref = false;
+    try {
+      if (!window.firebase) return false;
+      if (!firebase.apps.length) firebase.initializeApp({ apiKey: "AIzaSyAqXsG8npxettrCRH3MbZwFZGLg5aehxdw", authDomain: "min-playground.firebaseapp.com", projectId: "min-playground", storageBucket: "min-playground.firebasestorage.app", messagingSenderId: "472071492052", appId: "1:472071492052:web:00263046925133e55a4641" });
+      rank.ref = firebase.firestore().collection('farm_rankings').doc('maeul_kiugi_top');
+    } catch (e) { rank.ref = false; }
+    return rank.ref;
+  }
+  async function fbTop() {
+    const ref = fbRef(); if (!ref) throw new Error('no firebase');
+    const d = await Promise.race([ref.get(), sleep(8000).then(() => { throw new Error('timeout'); })]);
+    return bestPerName(((d.exists && d.data().top) || []).filter(cleanRec));
+  }
+  async function initRank() {
+    if (!fbRef()) { rank.status = 'off'; return rankRefresh(); }
+    try { rank.list = await fbTop(); rank.status = 'ok'; } catch (e) { console.warn('rank', e); rank.status = 'off'; }
+    rankRefresh();
+  }
+  function rankRefresh() { if (st && ui.tab === 'rank') renderPanel(); if (!$('home').hidden) renderHomeRank(); }
+  async function submitScore(en) {
+    en.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); rank.myId = en.id;
+    const recs = loadRecs(); recs.push(en); recs.sort((a, b) => b.score - a.score); saveRecs(recs.slice(0, 10));
+    const ref = fbRef(); if (!ref) return 'local';
+    try {
+      const d = await ref.get();
+      const arr = ((d.exists && d.data().top) || []).filter(r => cleanRec(r) && r.id !== en.id);
+      const mine = arr.find(r => String(r.name || '').trim() === en.name);
+      arr.push(en);
+      const top = bestPerName(arr).slice(0, 30);
+      await ref.set({ top });
+      rank.list = top; rank.status = 'ok'; rankRefresh();
+      return mine && mine.score >= en.score ? 'notbest' : 'ok';
+    } catch (e) { console.warn('rank save', e); return 'fail'; }
+  }
+  function rankRows(list, meId) {
+    if (!list.length) return '<p class="note">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</p>';
+    return `<table class="rank"><tbody>${list.map((r, i) => {
+      const w = WHY[r.why] || ['', 0], medal = ['🥇', '🥈', '🥉'][i] || (i + 1);
+      return `<tr class="${meId && r.id === meId ? 'me' : ''}"><td>${medal}</td><td>${esc(String((window.Badwords ? Badwords.mask(r.name || r.nick || '') : (r.name || r.nick)) || '촌장').slice(0, 10))}<span class="tag${w[1] ? ' win' : ''}">${esc(w[0])}</span><br><span class="note">${esc((E.DIFF[r.diff] || {}).n || '')} · ${fmt(+r.year || 0)}년째 · 인구 ${fmt(+r.pop || 0)}</span></td><td class="n"><b class="num">${fmt(+r.score || 0)}</b>점</td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  function pRank() {
+    let h = '<h3>함께하는 랭킹</h3>';
+    if (rank.status === 'ok') h += rankRows(rank.list.slice(0, 20), rank.myId) + '<p class="note">🌐 3분 놀이터에서 함께하는 모두의 랭킹이에요. 같은 이름은 가장 높은 기록 하나만 보여요.</p>';
+    else if (rank.status === 'loading' || rank.status === 'slow') h += `<p class="note">${rank.status === 'slow' ? '랭킹을 아직 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.' : '랭킹을 불러오는 중…'}</p>` + (rank.list.length ? rankRows(rank.list.slice(0, 20), rank.myId) : '');
+    else h += '<p class="note">지금은 함께하는 랭킹을 불러오지 못했어요. 아래 이 기기 기록은 그대로 남아요.</p>';
+    h += '<h3>이 기기 최고 기록</h3>' + rankRows(loadRecs());
+    h += `<h3>점수 계산</h3><ul class="note" style="padding-left:20px;margin:4px 0"><li>인구 + 행복도 × 5 + (100 − 오염) × 3</li><li>푼 문제 1개마다 40점, 재생에너지 비율 100%면 600점</li><li>승리하면 4,000점, 일찍 이길수록 남은 해마다 150점</li><li>시간 초과는 ×0.8, 오염이나 파산으로 지면 절반</li><li>난이도: 쉬움 ×0.8 · 보통 ×1 · 어려움 ×1.25</li></ul>`;
+    return h;
+  }
+
+  const RULES = `<ul class="news"><li><b>퀴즈로 돈 벌기</b>지도에 뜨는 말풍선(주민·기업·정부)을 눌러 자원과 에너지 퀴즈를 풀면 보상금을 받아요.</li><li><b>처음엔 화석연료만</b>석탄·석유 발전소로 시작해요. 인구 800명(큰 마을)이 되면 화석연료를 계속 쓸지, 재생에너지로 바꿀지 골라요. 화석연료가 더 싸고 효율이 좋지만 오염이 쌓여요.</li><li><b>조심할 것</b>환경오염이 한계에 닿거나, 3년 연속 적자면 실패. 재생에너지만 무작정 지으면 유지비로 파산해요.</li><li><b>승리 두 가지</b>최우수 마을(인구 2,000, 흑자, 행복 80↑, 오염 20↓, 전기 300↑)을 5년 유지하거나, 미래과학기술로 무한에너지 시설 3개 완성.</li><li><b>연구비</b>해마다 20코인은 꼭 나가요. 더 투자하면 연구가 빨라져요.</li></ul>`;
+  function openHelp() { modal(`<h2>규칙</h2>${RULES}<div class="row"><button class="btn pri" data-m="close" type="button">닫기</button></div>`, m => { if (m === 'close') closeModal(); }); }
+  /* ── 시작 화면 ── */
+  let homeDiff = 'normal';
+  const canResume = () => !!(st && !st.over && (st.started || st.year > 1));
+  function renderHome() {
+    const PIC = { easy: 'home-easy', normal: 'home-normal', hard: 'home-hard' };
+    $('hdiff').innerHTML = Object.entries(E.DIFF).map(([k, d]) => `<button type="button" role="radio" data-d="${k}" aria-checked="${k === homeDiff}"><img src="../assets/maeul-kiugi/${PIC[k]}.webp" alt=""><b>${d.n}</b><small>시작 ${fmt(d.money)}코인 · ${d.maxYear}년</small></button>`).join('');
+    $('hstart').innerHTML = `<button class="go" type="button" data-h="start">START</button>${canResume() ? `<button class="resume" type="button" data-h="resume">이어하기<small>${st.year}년째 · ${E.DIFF[st.diff].n}</small></button>` : ''}`;
+    renderHomeRank();
+  }
+  function renderHomeRank() {
+    const list = rank.list.length ? rank.list : loadRecs();
+    const msg = rank.status === 'loading' ? '<p class="note">랭킹을 불러오는 중…</p>' : rank.status === 'off' ? '<p class="note">함께하는 랭킹에 연결하지 못해 이 기기 기록을 보여 줘요.</p>' : '';
+    const empty = '<div class="empty"><img src="../assets/maeul-kiugi/home-trophy.webp" alt="">아직 기록이 없어요.<br>첫 번째 주인공이 되어 보세요!</div>';
+    $('hrank').innerHTML = msg + (rank.status === 'loading' && !list.length ? '' : list.length ? rankRows(list.slice(0, 10), rank.myId) : empty);
+  }
+  function showHome() { closeModal(); ui.sel = null; ui.pick = null; renderHome(); $('home').hidden = false; document.body.classList.add('at-home'); $('home').scrollTop = 0; }
+  function hideHome() { $('home').hidden = true; document.body.classList.remove('at-home'); }
+  $('home').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.d) { homeDiff = b.dataset.d; renderHome(); $('hdiff').querySelector(`[data-d="${homeDiff}"]`).focus(); return; }
+    if (b.dataset.h === 'resume') { hideHome(); render(); return; }
+    if (b.dataset.h === 'start') { st = E.newGame({ diff: homeDiff }); st.started = true; ui = { tab: 'build', sel: null, pick: null }; hideHome(); render(); toast('말풍선을 눌러 첫 질문을 풀어 보세요'); }
+  });
+
+  function start(data) {
+    if (data && data.st) { st = data.st; ui = Object.assign(ui, data.ui || {}); render(); return; }
+    const sv = load();
+    if (sv && sv.v === 1 && !sv.over) { st = sv; homeDiff = E.DIFF[sv.diff] ? sv.diff : 'normal'; }
+    else st = E.newGame({ diff: 'normal' });
+    render(); showHome();
+  }
+  /* ── 배경음악: 첫 터치/클릭 뒤 재생(브라우저 자동재생 제한), 켜고 끄기는 이 기기에 기억 ── */
+  const BGM = (() => {
+    const KEY = 'maeul-kiugi-bgm', VOL = 0.35;
+    let a = null, on = true, raf = 0;
+    try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+    const el = () => { if (!a) { a = new Audio('../assets/maeul-kiugi/bgm.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; } return a; };
+    function fade(to, ms, done) {
+      cancelAnimationFrame(raf); const x = el(), from = x.volume, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / ms); x.volume = from + (to - from) * k; if (k < 1) raf = requestAnimationFrame(step); else if (done) done(); };
+      raf = requestAnimationFrame(step);
+    }
+    function play() { if (!on || document.hidden) return; const x = el(); if (!x.paused && x.volume > 0) return; const p = x.play(); if (p) p.then(() => fade(VOL, 1800)).catch(() => {}); }
+    function pause(ms) { if (a && !a.paused) fade(0, ms || 500, () => a.pause()); }
+    function paint() {
+      document.querySelectorAll('[data-bgm]').forEach(b => {
+        b.setAttribute('aria-pressed', on); b.title = on ? '배경음악 끄기' : '배경음악 켜기';
+        b.querySelector('.ic').textContent = on ? '🎵' : '🔇'; b.querySelector('.tx').textContent = on ? '음악 켜짐' : '음악 꺼짐';
+      });
+    }
+    function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) play(); else pause(400); paint(); }
+    return { play, pause, toggle, paint };
+  })();
+  document.addEventListener('click', ev => { if (ev.target.closest('[data-bgm]')) BGM.toggle(); });
+  const firstTouch = ev => {
+    if (ev.target.closest && ev.target.closest('[data-bgm]')) return;
+    BGM.play(); ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, firstTouch, true));
+  };
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) BGM.pause(300); else BGM.play(); });
+  BGM.paint();
+
+  start({});
+  setTimeout(initRank, 0);
+}
+</script>
+</body>
+</html>

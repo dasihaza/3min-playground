@@ -6,6 +6,7 @@
      자동으로 나타납니다.
    ▶ href 값은 실제 파일 경로로 바꿔 주세요. (지금은 예시)
    ▶ isNew: true 를 붙이면 'NEW' 배지가 붙어요.
+   ▶ isUpdate: true 를 붙이면 반짝이는 'UPDATE' 배지가 붙어요.
    ========================================================= */
 const ROOMS = {
   playground: {
@@ -13,6 +14,9 @@ const ROOMS = {
     page: 'playground.html', accent: '#ff7a59',
     desc: '웹게임, 타자 게임, 상식 퀴즈까지! 3분이면 끝나는 놀이',
     programs: [
+      { emoji: '👾', title: '몬조운', desc: '5분 동안 귀여운 펫 몬스터를 모으고 믹스해 몬스터 도감을 채우고 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 5분', href: 'content/core-mixmaster.html', isUpdate: true },
+      { emoji: '🏡', title: '마을 키우기', desc: '촌장이 되어 자원과 재생에너지로 마을을 키우고, 에너지 퀴즈를 풀어 최우수 마을을 만들어요', tag: '경영 게임', href: 'content/maeul-kiugi.html', isNew: true },
+      { emoji: '🌱', title: '친환경 농부', desc: '친환경 농사로 기른 작물을 팔아 태양광 패널·1등급 가전으로 집을 초록으로 꾸며요', tag: '경영 게임', href: 'content/eco-rich.html', isNew: true },
       { emoji: '🩺', title: '튼튼 소아과 병원놀이', desc: '소아과 의사가 되어 청진기와 질문으로 어린이 환자의 감염병을 진단해요', tag: '웹게임', href: 'content/clinic.html', isNew: true },
       { emoji: '🦀', title: '갯벌을 지키자!', desc: '갯벌 생물 이름을 타자로 쳐서 갯벌을 넓히고 개발 악당을 물리쳐요', tag: '타자 게임', href: 'content/getbeol-guard.html' },
       { emoji: '🐍', title: '먹이사슬 대작전', desc: '메뚜기·개구리·뱀·사람 중 하나가 되어 3분간 살아남아요 (최대 4명)', tag: '웹게임', href: 'content/food-chain.html' },
@@ -23,9 +27,7 @@ const ROOMS = {
       { emoji: '🎈', title: '딱 맞게 부풀려라', desc: '온도와 압력으로 열기구·타이어·탁구공 크기를 조절해 왕자를 도와요', tag: '웹게임', href: 'content/balloon-prince.html' },
       { emoji: '🎬', title: '꼬마 폴리 아티스트', desc: '생활 물건으로 효과음을 만들어 소리 없는 장면에 녹음해요', tag: '웹게임', href: 'content/foley-artist.html' },
       { emoji: '🌬️', title: '바람길', desc: '고기압과 저기압의 바람을 타고 기상 풍선을 관측소까지 보내요', tag: '웹게임', href: 'content/baramgil.html' },
-      { emoji: '🌾', title: '농사의 왕', desc: '씨앗을 심고 벌레를 잡고 물을 주며 농사를 지어요', tag: '웹게임', href: 'content/farm-king.html' },
       { emoji: '🚩', title: '세계 국기 짝 맞추기', desc: '국기 카드 50장에서 같은 국기를 찾아 짝을 맞춰요', tag: '기억력 게임', href: 'content/flag-memory.html' },
-      { emoji: '👾', title: '몬조운', desc: '몬스터를 조합해 오늘의 운세를 보고 더 강하게 키워요', tag: '웹게임 3분+', href: 'content/core-mixmaster.html' },
       { emoji: '🧠', title: '초등 상식 퀴즈 (만물박사)', desc: '만물박사 선발대회 대비 예상문제, 매일 새 문제가 나와요', tag: '매일 50문제', href: 'content/manmul-quiz.html' }
     ]
   },
@@ -51,7 +53,9 @@ const ROOMS = {
     desc: '알림장, 품의서 자동 작성 등 선생님의 업무 시간을 줄여 주는 도구',
     programs: [
       { emoji: '📒', title: '알림장 자동완성기', desc: '항목을 체크하면 가정통신문·행사·준비물 등 알림장이 완성돼요', tag: '1분', href: 'content/notice-helper.html' },
-      { emoji: '🧾', title: '품의 자동완성기', desc: '장바구니 내용을 붙여넣으면 품목내역 표를 만들고 엑셀로 내려받아요', tag: '1분', href: 'content/purchase-helper.html' }
+      { emoji: '🧾', title: '품의 자동완성기', desc: '장바구니 내용을 붙여넣으면 품목내역 표를 만들고 엑셀로 내려받아요', tag: '1분', href: 'content/purchase-helper.html' },
+      { emoji: '⌨️', title: '선생님 단축키 노트', desc: '윈도우·한글·브라우저 단축키와 숨은 기능을 상황별로 찾고 인쇄해요', tag: '업무 꿀팁', href: 'content/shortcuts.html', isNew: true },
+      { emoji: '🔒', title: '자료실 (출입금지)', desc: '비밀번호를 알아야 들어갈 수 있는 선생님 자료 보관함', tag: '비밀번호', href: 'content/archive.html', isNew: true }
     ]
   },
   meeting: {

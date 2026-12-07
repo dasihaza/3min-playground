@@ -115,7 +115,7 @@
     return `
     <a class="note prog-link" href="${p.href}" data-title="${esc(p.title)}" style="--bg:${bg};--r:${r}">
       <span class="emoji">${p.emoji}</span>
-      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}</h3>
+      <h3>${esc(p.title)}${p.isNew ? '<span class="new-badge">NEW</span>' : ''}${p.isUpdate ? '<span class="update-badge">UPDATE</span>' : ''}</h3>
       <p>${esc(p.desc)}</p>
       ${p.tag ? `<span class="ptag">${esc(p.tag)}</span>` : ''}<br>
       <span class="go">이야기하러 가기 →</span>
