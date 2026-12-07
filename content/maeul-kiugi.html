@@ -38,7 +38,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--honey);outline-
 .brand .logo{width:46px;height:46px;flex:none;filter:drop-shadow(0 2px 3px var(--shadow))}
 .brand h1{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.05;letter-spacing:-.01em;color:light-dark(#3d5a2c,#cfe8b8)}
 .brand p{margin:2px 0 0;color:var(--mute);font-size:15px}
-.back{order:-1;flex-basis:100%;font-size:14px;color:var(--mute);text-decoration:none;margin-bottom:-4px}.back:hover{color:var(--ink)}
+.backrow{order:-1;flex-basis:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:-4px}
+.back{font-size:14px;color:var(--mute);text-decoration:none}.back:hover{color:var(--ink)}
 .stats{flex:1 1 640px;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 11px;box-shadow:0 2px 8px var(--shadow);backdrop-filter:blur(6px)}
 .stat b{display:block;font-size:13px;color:var(--mute);font-weight:400}
@@ -161,6 +162,13 @@ body.at-home{overflow:hidden}
 .hwrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:12px max(14px,3vw) 40px}
 .hback{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:20px;background:#ffffffc0;color:#5d6b50;font-size:14px;text-decoration:none}
 .hback:hover{background:#fff}
+.hbackrow{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.hbackrow .hback{margin:0}
+.bgm{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:20px;padding:5px 13px;min-height:34px;background:light-dark(#fffdf3,#2a372a);color:light-dark(#4f6b3d,#cfe8b8);font-size:14px;box-shadow:0 2px 0 light-dark(#e6d7a4,#0006)}
+.home .bgm{background:#ffffffd0;color:#4f6b3d;box-shadow:0 2px 0 #e6d7a4}
+.bgm .ic{display:inline-block;font-size:16px}
+.bgm[aria-pressed=true] .ic{animation:note 1.6s ease-in-out infinite}
+.bgm[aria-pressed=false]{opacity:.75}
+@keyframes note{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-10deg)}}
 .hhero{position:relative;border-radius:34px;overflow:hidden;aspect-ratio:16/6;background:#bfe3fb;box-shadow:0 0 0 6px #fff,0 16px 34px #4a86b833}
 .hhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 42%;display:block}
 .hhero .ttl{position:absolute;left:4%;top:12%;max-width:46%}
@@ -231,7 +239,7 @@ body.at-home{overflow:hidden}
 <div class="app">
   <header class="top">
     <div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fdf3d2"/><path d="M24 40 C10 34 9 18 22 9 C26 18 37 22 33 33 C31 37 28 39 24 40Z" fill="#6aa84f"/><path d="M24 40 C24 30 23 22 22 12" stroke="#3d5a2c" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23.5 30 L30 25 M23 22 L18 18" stroke="#3d5a2c" stroke-width="1.6" stroke-linecap="round"/></svg><div><h1>마을 키우기</h1><p id="yr">1년째 · 작은 마을</p></div></div>
-    <a class="back" href="../playground.html">← 놀이터로</a>
+    <div class="backrow"><a class="back" href="../playground.html">← 놀이터로</a><button class="bgm" type="button" data-bgm aria-pressed="true"><span class="ic">🎵</span><span class="tx">음악 켜짐</span></button></div>
     <div class="stats" id="stats"></div>
   </header>
   <main class="main">
@@ -249,7 +257,7 @@ body.at-home{overflow:hidden}
 <section class="home" id="home" aria-label="마을 키우기 시작 화면" hidden>
   <i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i>
   <div class="hwrap">
-    <a class="hback" href="../playground.html">← 놀이터로</a>
+    <div class="hbackrow"><a class="hback" href="../playground.html">← 놀이터로</a><button class="bgm" type="button" data-bgm aria-pressed="true"><span class="ic">🎵</span><span class="tx">음악 켜짐</span></button></div>
     <div class="hhero">
       <img src="../assets/maeul-kiugi/home-hero.webp" alt="하늘에 떠 있는 작은 마을: 마을회관, 풍차, 태양광 패널, 물레방아, 텃밭">
       <div class="ttl"><h1><span>마</span><span>을</span> <span>키</span><span>우</span><span>기</span></h1><div class="pill">🌱 촌장이 되어 자원과 에너지로 마을을 키워요</div></div>
@@ -730,6 +738,37 @@ body.at-home{overflow:hidden}
     else st = E.newGame({ diff: 'normal' });
     render(); showHome();
   }
+  /* ── 배경음악: 첫 터치/클릭 뒤 재생(브라우저 자동재생 제한), 켜고 끄기는 이 기기에 기억 ── */
+  const BGM = (() => {
+    const KEY = 'maeul-kiugi-bgm', VOL = 0.35;
+    let a = null, on = true, raf = 0;
+    try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+    const el = () => { if (!a) { a = new Audio('../assets/maeul-kiugi/bgm.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; } return a; };
+    function fade(to, ms, done) {
+      cancelAnimationFrame(raf); const x = el(), from = x.volume, t0 = performance.now();
+      const step = t => { const k = Math.min(1, (t - t0) / ms); x.volume = from + (to - from) * k; if (k < 1) raf = requestAnimationFrame(step); else if (done) done(); };
+      raf = requestAnimationFrame(step);
+    }
+    function play() { if (!on || document.hidden) return; const x = el(); if (!x.paused && x.volume > 0) return; const p = x.play(); if (p) p.then(() => fade(VOL, 1800)).catch(() => {}); }
+    function pause(ms) { if (a && !a.paused) fade(0, ms || 500, () => a.pause()); }
+    function paint() {
+      document.querySelectorAll('[data-bgm]').forEach(b => {
+        b.setAttribute('aria-pressed', on); b.title = on ? '배경음악 끄기' : '배경음악 켜기';
+        b.querySelector('.ic').textContent = on ? '🎵' : '🔇'; b.querySelector('.tx').textContent = on ? '음악 켜짐' : '음악 꺼짐';
+      });
+    }
+    function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) play(); else pause(400); paint(); }
+    return { play, pause, toggle, paint };
+  })();
+  document.addEventListener('click', ev => { if (ev.target.closest('[data-bgm]')) BGM.toggle(); });
+  const firstTouch = ev => {
+    if (ev.target.closest && ev.target.closest('[data-bgm]')) return;
+    BGM.play(); ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, firstTouch, true));
+  };
+  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) BGM.pause(300); else BGM.play(); });
+  BGM.paint();
+
   start({});
   setTimeout(initRank, 0);
 }
