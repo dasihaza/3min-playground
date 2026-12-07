@@ -191,6 +191,7 @@ body.at-home{overflow:hidden}
 .win:hover img{transform:rotate(-8deg) scale(1.08)}
 .win b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:20px;color:#7a5410}
 .win.t b{color:#2f6a98}
+.win .bonus{display:inline-block;font-style:normal;font-family:Jua,sans-serif;font-size:13px;color:#fff;background:#4a86b8;border-radius:10px;padding:0 8px;margin-top:3px}
 .win span{display:block;font-size:14px;line-height:1.45;color:#5f6655;word-break:keep-all}
 .hdiff{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .hdiff button{position:relative;border:3px solid #eee3c2;background:#fff;border-radius:24px;padding:8px 6px 10px;text-align:center;transition:transform .18s,border-color .18s,background .18s}
@@ -267,7 +268,7 @@ body.at-home{overflow:hidden}
         <div class="hsec"><h2 class="hlabel y">🌟 이기는 방법 2가지</h2>
           <div class="wins">
             <div class="win"><img src="../assets/maeul-kiugi/home-trophy.webp" alt=""><div><b>최우수 마을</b><span>인구 2,000 · 흑자 · 행복 80↑ · 오염 20↓ · 전기 300↑를 5년 연속!</span></div></div>
-            <div class="win t"><img src="../assets/maeul-kiugi/home-rocket.webp" alt=""><div><b>미래과학기술</b><span>연구로 서로 다른 무한에너지 시설 3개 완성!</span></div></div>
+            <div class="win t"><img src="../assets/maeul-kiugi/home-rocket.webp" alt=""><div><b>미래과학기술</b><span>연구로 서로 다른 무한에너지 시설 3개 완성! <em class="bonus">보너스 +1,500점</em></span></div></div>
           </div>
         </div>
         <div class="hsec"><h2 class="hlabel">🌿 난이도 고르기</h2>
@@ -638,7 +639,7 @@ body.at-home{overflow:hidden}
   function scoreOf(s0) {
     const o = s0.over, c = E.calc(s0);
     let v = s0.pop + s0.happy * 5 + Math.max(0, 100 - s0.poll) * 3 + Object.keys(s0.solved).length * 40 + c.share * 600;
-    if (o.kind === 'win') v += 4000 + Math.max(0, s0.rule.maxYear - o.year) * 150;
+    if (o.kind === 'win') v += (o.why === 'tech' ? 5500 : 4000) + Math.max(0, s0.rule.maxYear - o.year) * 150;
     else v *= o.why === 'time' ? 0.8 : 0.5;
     return Math.max(0, Math.round(v * (DMULT[s0.diff] || 1)));
   }
@@ -701,7 +702,7 @@ body.at-home{overflow:hidden}
     else if (rank.status === 'loading' || rank.status === 'slow') h += `<p class="note">${rank.status === 'slow' ? '랭킹을 아직 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.' : '랭킹을 불러오는 중…'}</p>` + (rank.list.length ? rankRows(rank.list.slice(0, 20), rank.myId) : '');
     else h += '<p class="note">지금은 함께하는 랭킹을 불러오지 못했어요. 아래 이 기기 기록은 그대로 남아요.</p>';
     h += '<h3>이 기기 최고 기록</h3>' + rankRows(loadRecs());
-    h += `<h3>점수 계산</h3><ul class="note" style="padding-left:20px;margin:4px 0"><li>인구 + 행복도 × 5 + (100 − 오염) × 3</li><li>푼 문제 1개마다 40점, 재생에너지 비율 100%면 600점</li><li>승리하면 4,000점, 일찍 이길수록 남은 해마다 150점</li><li>시간 초과는 ×0.8, 오염이나 파산으로 지면 절반</li><li>난이도: 쉬움 ×0.8 · 보통 ×1 · 어려움 ×1.25</li></ul>`;
+    h += `<h3>점수 계산</h3><ul class="note" style="padding-left:20px;margin:4px 0"><li>인구 + 행복도 × 5 + (100 − 오염) × 3</li><li>푼 문제 1개마다 40점, 재생에너지 비율 100%면 600점</li><li>최우수 마을 승리 4,000점, 미래과학기술 승리 5,500점</li><li>일찍 이길수록 남은 해마다 150점</li><li>시간 초과는 ×0.8, 오염이나 파산으로 지면 절반</li><li>난이도: 쉬움 ×0.8 · 보통 ×1 · 어려움 ×1.25</li></ul>`;
     return h;
   }
 
