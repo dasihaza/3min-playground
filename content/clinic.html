@@ -23,6 +23,8 @@ button{font-family:'Jua',sans-serif;cursor:pointer;border:none;color:inherit}
 .bigbtn.blue{background:linear-gradient(180deg,#8fd8ff,#4fb4f0);box-shadow:0 6px 0 #2f86c0,0 10px 16px rgba(0,0,0,.15)}
 .bigbtn.green{background:linear-gradient(180deg,#9be5c0,#3cc79c);box-shadow:0 6px 0 #22936f,0 10px 16px rgba(0,0,0,.15)}
 .bigbtn.yellow{background:linear-gradient(180deg,#ffe58a,#ffc531);box-shadow:0 6px 0 #d89a10,0 10px 16px rgba(0,0,0,.15);color:#7a4b00}
+.pNote{display:inline-block;font-size:14.5px;color:#6f5f80;margin:2px 0 4px;padding:4px 14px;border-radius:999px;background:#ffffffd9}
+.hud .p.prac{background:#dff1ff;box-shadow:0 3px 0 #a9d3f0;color:#2f6f9e}
 .bigbtn.small{font-size:17px;padding:9px 20px}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
@@ -271,7 +273,8 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none}
     <div class="tSub">3학년 과학 · 감염병과 건강한 생활</div>
     <div class="tKids" id="tKids"></div>
     <div class="nameBox">👩‍⚕️ 의사 선생님 이름 <input id="docName" maxlength="6" placeholder="이름" value=""> 원장님</div>
-    <div><button class="bigbtn" id="startBtn">진료 놀이 시작! ▶</button><button class="bigbtn yellow" id="rankBtn">🏆 랭킹</button></div>
+    <div><button class="bigbtn" id="startBtn">진료 놀이 시작! ▶</button><button class="bigbtn blue" id="practiceBtn">🧸 연습하기</button><button class="bigbtn yellow" id="rankBtn">🏆 랭킹</button></div>
+    <div class="pNote">🧸 <b>연습하기</b>는 진료 시간 제한이 없고, 랭킹에는 올라가지 않아요.</div>
     <div class="best" id="bestTxt"></div>
     <div class="howCard">
       <h3>🩺 이렇게 놀아요</h3>
@@ -413,7 +416,7 @@ const QUICK=3;   // 질문을 이만큼 하면 '빠른 진단' 버튼이 나와�
 const DAY_TIME=180;
 
 /* ================= 상태 ================= */
-const G={doc:'튼튼',sound:true,day:0,patients:[],pi:0,time:DAY_TIME,timer:null,timeScore:0,dayBonus:[],results:[],usedNames:new Set(),cur:null,phase:''};
+const G={doc:'튼튼',sound:true,practice:false,elapsed:0,day:0,patients:[],pi:0,time:DAY_TIME,timer:null,timeScore:0,dayBonus:[],results:[],usedNames:new Set(),cur:null,phase:''};
 
 /* ================= 사운드 (WebAudio) ================= */
 let AC=null,bgmTimer=null,bgmOn=false;
@@ -509,14 +512,17 @@ function playCine(key){
   DKEYS.forEach(k=>['b','g'].forEach(s=>{const i=new Image();i.src=`${IMG}p_${k}_${s}.webp`;}));
   ['room','k3','steth'].forEach(k=>{const i=new Image();i.src=IMG+k+'.webp';});
 })();
-$('startBtn').onclick=async()=>{
+$('startBtn').onclick=()=>beginGame(false);
+$('practiceBtn').onclick=()=>beginGame(true);
+async function beginGame(practice){
   ac(); sfx.fan();
   if(window.Badwords && Badwords.has($('docName').value)){ alert(Badwords.MESSAGE); $('docName').value=''; $('docName').focus(); return; }
+  G.practice=practice;
   G.doc=($('docName').value||'').trim().replace(/[<>&"']/g,'')||'튼튼'; lsSet('clinicDoc',G.doc==='튼튼'?'':G.doc);
   G.timeScore=0; G.results=[]; G.dayBonus=[]; G.usedNames=new Set();
   await playCine('intro1');
   startExam();
-};
+}
 
 /* ================= 1단계: 소아과 전문의 필기시험 ================= */
 const EX={qs:[],i:0,score:0,marks:[],no:''};
@@ -580,24 +586,28 @@ function makePatients(n){
 }
 function startDay(d){
   G.day=d; const D=DAYS[d];
-  G.patients=makePatients(D.n); G.pi=0; G.time=DAY_TIME;
+  G.patients=makePatients(D.n); G.pi=0; G.time=DAY_TIME; G.elapsed=0;
   show('clinic'); bgm(true);
   $('hDay').textContent=`🏥 ${d+1}일차`; updHud();
   $('patient').className='patient out'; $('bubble').classList.add('hidden'); $('chart').innerHTML='';
   const b=openModal(`<h3>🏥 소아과 의사 ${d+1}일차</h3>
-    <div class="sumRow"><div class="sum">오늘의 환자<b>${D.n}명</b></div><div class="sum">환자마다 질문<b>최대 ${D.q}번</b></div><div class="sum">진료 시간<b>${DAY_TIME}초</b></div></div>
-    <p>① <b>청진기</b>로 진찰 → ② <b>질문</b>하기 → ③ <b>진단</b>하기!<br>⚡ 질문 3개를 하면 <b>빠른 진단</b>으로 바로 진단할 수 있어요.<br>남은 시간은 그대로 점수가 돼요. 서둘러요, 원장님!</p>
+    <div class="sumRow"><div class="sum">오늘의 환자<b>${D.n}명</b></div><div class="sum">환자마다 질문<b>최대 ${D.q}번</b></div><div class="sum">진료 시간<b>${G.practice?'제한 없음':DAY_TIME+'초'}</b></div></div>
+    <p>① <b>청진기</b>로 진찰 → ② <b>질문</b>하기 → ③ <b>진단</b>하기!<br>⚡ 질문 3개를 하면 <b>빠른 진단</b>으로 바로 진단할 수 있어요.<br>${G.practice?'🧸 <b>연습 모드</b>예요. 시간 걱정 없이 천천히 진찰해 보세요! (랭킹에는 올라가지 않아요)':'남은 시간은 그대로 점수가 돼요. 서둘러요, 원장님!'}</p>
     <button class="bigbtn green" id="go">진료 시작! 🩺</button>`);
   b.querySelector('#go').onclick=()=>{ closeModal(); sfx.pop(); startTimer(); nextPatient(); };
 }
 function updHud(){
-  const t=$('hTime'); t.textContent=`⏱️ ${Math.max(0,Math.ceil(G.time))}초`; t.classList.toggle('hurry',G.time<=20&&G.time>0);
+  const t=$('hTime');
+  if(G.practice){ const e=Math.floor(G.elapsed); t.textContent=`🧸 연습 ⏱️ ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`; t.classList.remove('hurry'); t.classList.add('prac'); }
+  else { t.textContent=`⏱️ ${Math.max(0,Math.ceil(G.time))}초`; t.classList.toggle('hurry',G.time<=20&&G.time>0); t.classList.remove('prac'); }
   $('hPat').textContent=`🧒 ${Math.min(G.pi+1,G.patients.length)}/${G.patients.length}명`;
-  $('hScore').textContent=`⭐ 시간 점수 ${G.timeScore}점`;
+  $('hScore').textContent=G.practice?'⭐ 연습 모드 · 랭킹 미반영':`⭐ 시간 점수 ${G.timeScore}점`;
 }
 function startTimer(){
   clearInterval(G.timer); let last=performance.now();
-  G.timer=setInterval(()=>{ const now=performance.now(); G.time-=(now-last)/1000; last=now;
+  G.timer=setInterval(()=>{ const now=performance.now();
+    if(G.practice){ G.elapsed+=(now-last)/1000; last=now; updHud(); return; }   // 연습: 시간 제한 없이 지난 시간만 보여 줘요
+    G.time-=(now-last)/1000; last=now;
     if(G.time<=10&&G.time>0&&Math.ceil(G.time)!==G._lastTick){ G._lastTick=Math.ceil(G.time); sfx.tick(); }
     updHud(); if(G.time<=0){ G.time=0; updHud(); timeUp(); } },200);
 }
@@ -756,11 +766,11 @@ function timeUp(){
 function endDay(timeout){
   stopTimer(); G.phase='';
   stethMode=false; $('stethCursor').classList.remove('on'); $('ring').style.display='none';
-  const bonus=timeout?0:Math.max(0,Math.ceil(G.time)); G.dayBonus[G.day]=bonus; G.timeScore+=bonus; updHud();
+  const bonus=(timeout||G.practice)?0:Math.max(0,Math.ceil(G.time)); G.dayBonus[G.day]=bonus; G.timeScore+=bonus; updHud();
   const dayR=G.results.filter(r=>r.day===G.day), seen=dayR.filter(r=>!r.miss).length;
   if(!timeout){ confetti(40); }
   const b=openModal(`<h3>${timeout?'⏰ 진료 시간이 끝났어요!':'🎉 오늘 진료 끝!'}</h3>
-    <div class="sumRow"><div class="sum">진료한 환자<b>${seen}/${dayR.length}명</b></div><div class="sum">남은 시간<b>${bonus}초</b></div><div class="sum">시간 점수<b>+${bonus}점</b></div></div>
+    <div class="sumRow"><div class="sum">진료한 환자<b>${seen}/${dayR.length}명</b></div>${G.practice?`<div class="sum">걸린 시간<b>${Math.floor(G.elapsed/60)}분 ${Math.floor(G.elapsed%60)}초</b></div>`:`<div class="sum">남은 시간<b>${bonus}초</b></div><div class="sum">시간 점수<b>+${bonus}점</b></div>`}</div>
     <p>${timeout?'진료를 받지 못한 아이도 있어요… 다음엔 더 빠르게!':'수고했어요, 원장님!'}<br>내가 진료를 잘했을까요? 하루가 지나면 <b>병원 리뷰</b>로 알 수 있어요.</p>
     <button class="bigbtn yellow" id="go">🌙 하루 보내기</button>`);
   b.querySelector('#go').onclick=async()=>{ closeModal(); sfx.pop(); await nightAnim(); showReviews(G.day); };
@@ -813,31 +823,32 @@ function showReviews(day){
 /* ----- 최종 결과 ----- */
 function finalResult(){
   const ok=G.results.filter(r=>r.ok).length, wrong=G.results.filter(r=>!r.ok&&!r.miss).length, miss=G.results.filter(r=>r.miss).length;
-  const total=G.timeScore+ok*30-wrong*50;
-  const best=+lsGet('clinicBest')||0; const isBest=total>best; if(isBest) lsSet('clinicBest',String(total));
+  const total=G.timeScore+ok*30-wrong*50, P=G.practice;
+  const best=+lsGet('clinicBest')||0; const isBest=!P&&total>best; if(isBest) lsSet('clinicBest',String(total));
   const title=ok===21?'👑 전설의 명의':ok>=18?'🏆 동네 최고 명의':ok>=14?'🌟 믿음직한 원장님':ok>=9?'🩺 성장하는 새내기 의사':'📚 다시 공부하는 의사';
   sfx.fan(); confetti(90);
   show('review');
   $('review').innerHTML=`<a class="homeBtn" href="../index.html">🏠</a><div class="board">
-   <div class="bHead">🏆 3일 진료 최종 결과 <small>${G.doc} 원장님</small></div>
+   <div class="bHead">${P?'🧸 연습 진료 결과':'🏆 3일 진료 최종 결과'} <small>${G.doc} 원장님</small></div>
    <div class="bBody" style="text-align:center">
     <h3 class="jua" style="font-size:clamp(26px,4vw,36px);margin:10px 0 4px;color:#e5578a">${title}</h3>
     <p style="margin:0">21명의 어린이 중 <b>${ok}명</b>을 바르게 진료했어요!</p>
     <table class="scoreTable">
-     <tr><td>⏱️ 남은 시간 점수 (1·2·3일차)</td><td>${G.dayBonus.map(x=>x||0).join(' + ')} = <b>${G.timeScore}점</b></td></tr>
+     ${P?'<tr><td>⏱️ 남은 시간 점수</td><td>연습 모드라 없음</td></tr>':`<tr><td>⏱️ 남은 시간 점수 (1·2·3일차)</td><td>${G.dayBonus.map(x=>x||0).join(' + ')} = <b>${G.timeScore}점</b></td></tr>`}
      <tr><td>💕 바른 진료 ${ok}명 × 30</td><td class="plus">+${ok*30}점</td></tr>
      <tr><td>😢 오진 ${wrong}명 × (−50)</td><td class="minus">−${wrong*50}점</td></tr>
      ${miss?`<tr><td>⌛ 진료 못 받은 환자 ${miss}명</td><td>0점</td></tr>`:''}
      <tr class="tot"><td>⭐ 최종 점수</td><td><b>${total}점</b></td></tr>
     </table>
-    ${isBest?'<p class="jua" style="color:#7a58c9;font-size:18px">🎉 나의 최고 점수 갱신!</p>':`<p class="jua" style="color:#7a58c9">🏆 나의 최고 점수: ${Math.max(best,total)}점</p>`}
-    <div class="rankBox"><h4>🏆 명의 랭킹 TOP 5</h4><div id="rk"><p>랭킹에 등록하는 중… ⏳</p></div></div>
+    ${P?'<p class="jua" style="color:#2f6f9e;font-size:18px">🧸 연습 모드 점수는 최고 점수와 랭킹에 반영되지 않아요.<br>실력이 늘었으면 「진료 놀이 시작!」으로 도전해 보세요!</p>'
+      :isBest?'<p class="jua" style="color:#7a58c9;font-size:18px">🎉 나의 최고 점수 갱신!</p>':`<p class="jua" style="color:#7a58c9">🏆 나의 최고 점수: ${Math.max(best,total)}점</p>`}
+    ${P?'':'<div class="rankBox"><h4>🏆 명의 랭킹 TOP 5</h4><div id="rk"><p>랭킹에 등록하는 중… ⏳</p></div></div>'}
     <p>그런데 원장님… 감염병이 <b>널리 퍼지면</b> 어떤 일이 생길까요?</p>
     <button class="bigbtn" id="goEnd">🎬 엔딩 보기</button>
    </div></div>`;
   $('review').scrollTop=0;
   const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:G.doc,score:total,ok,date:new Date().toISOString().slice(0,10)};
-  Rank.add(en).then(()=>rankTable(en.id)).then(h=>{ const rk=$('rk'); if(rk) rk.innerHTML=h; });
+  if(!P) Rank.add(en).then(()=>rankTable(en.id)).then(h=>{ const rk=$('rk'); if(rk) rk.innerHTML=h; });
   $('goEnd').onclick=async()=>{ sfx.pop(); await playCine('ending'); endingCard(total); };
 }
 function endingCard(total){
@@ -856,7 +867,7 @@ function endingCard(total){
      <div class="tip"><b>👀</b>더러운 손으로<br>눈 비비지 않기</div>
      <div class="tip"><b>🏠</b>아프면 집에서<br>푹 쉬기</div>
     </div>
-    <p class="jua" style="font-size:20px;color:#7a58c9">오늘의 최종 점수: ${total}점</p>
+    <p class="jua" style="font-size:20px;color:#7a58c9">${G.practice?'🧸 연습 점수':'오늘의 최종 점수'}: ${total}점</p>
     <button class="bigbtn" id="again">다시 진료하기 🔁</button>
     <a class="bigbtn green" href="clinic-worksheet.html" style="display:inline-block;text-decoration:none">📝 학습지</a>
     <a class="bigbtn blue" href="../playground.html" style="display:inline-block;text-decoration:none">🛝 놀이터로</a>
