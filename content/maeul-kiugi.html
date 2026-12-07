@@ -740,17 +740,57 @@ body.at-home{overflow:hidden}
   }
   /* ── 배경음악: 첫 터치/클릭 뒤 재생(브라우저 자동재생 제한), 켜고 끄기는 이 기기에 기억 ── */
   const BGM = (() => {
-    const KEY = 'maeul-kiugi-bgm', VOL = 0.35;
-    let a = null, on = true, raf = 0;
+    const KEY = 'maeul-kiugi-bgm', VOL = 0.35, SRC = '../assets/maeul-kiugi/bgm.mp3';
+    let on = true, started = false;
     try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
-    const el = () => { if (!a) { a = new Audio('../assets/maeul-kiugi/bgm.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; } return a; };
+    /* 1순위: Web Audio로 끊김 없이 무한 반복 / 안 되면 <audio loop>로 반복 */
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null, gain = null, src = null, loading = null, a = null, raf = 0;
+    function trim(buf) {
+      const d = buf.getChannelData(0), th = 0.0008; let i = 0, j = d.length - 1;
+      while (i < j && Math.abs(d[i]) < th) i++;
+      while (j > i && Math.abs(d[j]) < th) j--;
+      return [i / buf.sampleRate, (j + 1) / buf.sampleRate];
+    }
+    function webStart() {
+      if (!ctx) { ctx = new AC(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume();
+      if (!loading) loading = fetch(SRC).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(ab => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
+        .then(buf => {
+          const [s0, s1] = trim(buf);
+          src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = s0; src.loopEnd = s1;
+          src.connect(gain); src.start(0, s0);
+        });
+      return loading;
+    }
+    function ramp(to, sec) { const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(to, t + sec); }
+    /* 예비: HTML audio */
+    function htmlEl() {
+      if (!a) { a = new Audio(SRC); a.loop = true; a.preload = 'auto'; a.volume = 0; a.addEventListener('ended', () => { a.currentTime = 0; if (on && !document.hidden) a.play().catch(() => {}); }); }
+      return a;
+    }
     function fade(to, ms, done) {
-      cancelAnimationFrame(raf); const x = el(), from = x.volume, t0 = performance.now();
+      cancelAnimationFrame(raf); const x = htmlEl(), from = x.volume, t0 = performance.now();
       const step = t => { const k = Math.min(1, (t - t0) / ms); x.volume = from + (to - from) * k; if (k < 1) raf = requestAnimationFrame(step); else if (done) done(); };
       raf = requestAnimationFrame(step);
     }
-    function play() { if (!on || document.hidden) return; const x = el(); if (!x.paused && x.volume > 0) return; const p = x.play(); if (p) p.then(() => fade(VOL, 1800)).catch(() => {}); }
-    function pause(ms) { if (a && !a.paused) fade(0, ms || 500, () => a.pause()); }
+    let mode = AC ? 'web' : 'html';
+    function play() {
+      if (!on || document.hidden) return;
+      if (mode === 'web') {
+        webStart().then(() => { if (!on || document.hidden) return; started = true; ctx.resume(); ramp(VOL, 1.8); })
+          .catch(() => { mode = 'html'; loading = null; play(); });
+        return;
+      }
+      const x = htmlEl();
+      if (x.paused) { const p = x.play(); if (p) p.then(() => { started = true; fade(VOL, 1800); }).catch(() => {}); }
+      else fade(VOL, 800);
+    }
+    function pause(ms) {
+      if (mode === 'web') { if (!ctx || !src) return; ramp(0, (ms || 500) / 1000); const c = ctx; setTimeout(() => { if (!on || document.hidden) c.suspend(); }, (ms || 500) + 60); return; }
+      if (a && !a.paused) fade(0, ms || 500, () => { if (!on || document.hidden) a.pause(); });
+    }
     function paint() {
       document.querySelectorAll('[data-bgm]').forEach(b => {
         b.setAttribute('aria-pressed', on); b.title = on ? '배경음악 끄기' : '배경음악 켜기';
@@ -758,14 +798,17 @@ body.at-home{overflow:hidden}
       });
     }
     function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) play(); else pause(400); paint(); }
-    return { play, pause, toggle, paint };
+    return { play, pause, toggle, paint, get started() { return started; } };
   })();
   document.addEventListener('click', ev => { if (ev.target.closest('[data-bgm]')) BGM.toggle(); });
+  /* 브라우저마다 소리를 허락하는 동작이 달라서, 실제로 재생이 시작될 때까지 터치·클릭·키 입력마다 다시 시도해요 */
+  const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
   const firstTouch = ev => {
+    if (BGM.started) { GESTURES.forEach(t => document.removeEventListener(t, firstTouch, true)); return; }
     if (ev.target.closest && ev.target.closest('[data-bgm]')) return;
-    BGM.play(); ['pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, firstTouch, true));
+    BGM.play();
   };
-  ['pointerdown', 'keydown'].forEach(t => document.addEventListener(t, firstTouch, true));
+  GESTURES.forEach(t => document.addEventListener(t, firstTouch, true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) BGM.pause(300); else BGM.play(); });
   BGM.paint();
 
