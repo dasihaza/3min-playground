@@ -926,5 +926,6 @@ $('skipBtn').onclick=endMovie;
 renderInfo(null);
 TOOLS.forEach(t=>fetch(`../assets/foley-artist/sfx/${t.id}.mp3`).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b){sfxRaw[t.id]=b; decodeSfx(t.id);}}).catch(()=>{}));
 </script>
+<script src="../assets/usage-stats.js" defer></script>
 </body>
 </html>
