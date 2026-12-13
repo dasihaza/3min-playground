@@ -1206,6 +1206,31 @@
   @media (prefers-reduced-motion: reduce){
     .big-mon, .park-arena .vs, .evo-rays{ animation:none !important; }
   }
+
+  /* ---------- 필살기 연출 ---------- */
+  .skill-btn.sig{ border-color:#ffd54f; box-shadow:0 4px 0 #f2c94c, 0 0 14px #ffd54f66; background:linear-gradient(180deg,#fffdf3,#fff6d6); }
+  .skill-btn.sig .sk-name{ color:#b35c00; }
+  .skill-btn .sk-tag.sig{ background:linear-gradient(90deg,#ffb300,#ff5fa8); color:#fff; }
+  .fx-sprite{ position:absolute; left:0; top:0; z-index:7; pointer-events:none; object-fit:contain;
+    filter:drop-shadow(0 0 10px #ffffffcc) drop-shadow(0 4px 8px #0003); will-change:transform, opacity; }
+  .fx-emo{ font-size:72px; width:auto !important; height:auto !important; line-height:1; }
+  .skill-cutin{
+    position:absolute; left:0; right:0; top:34%; z-index:8; display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:10px 14px; pointer-events:none; white-space:nowrap;
+    background:linear-gradient(90deg, transparent, var(--ec) 18%, #fff 50%, var(--ec) 82%, transparent);
+    font-family:'Jua','Do Hyeon',sans-serif; color:#fff;
+  }
+  .skill-cutin.from-left{ animation:cutinL .9s cubic-bezier(.2,1,.3,1) forwards; }
+  .skill-cutin.from-right{ animation:cutinR .9s cubic-bezier(.2,1,.3,1) forwards; }
+  .skill-cutin .ci-icon{ font-size:34px; filter:drop-shadow(0 2px 4px #0004); }
+  .skill-cutin .ci-name{ font-size:clamp(22px, 5.4vw, 32px); -webkit-text-stroke:5px var(--ec); paint-order:stroke fill; text-shadow:0 3px 0 #0003; }
+  .skill-cutin .ci-tag{ font-size:13px; background:#fff; color:#6a3db0; border-radius:999px; padding:2px 10px; }
+  @keyframes cutinL{ 0%{ transform:translateX(-110%) skewX(-12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(4%); opacity:1; } 100%{ transform:translateX(110%) skewX(-12deg); opacity:0; } }
+  @keyframes cutinR{ 0%{ transform:translateX(110%) skewX(12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(-4%); opacity:1; } 100%{ transform:translateX(-110%) skewX(12deg); opacity:0; } }
+  .big-mon.powerup{ animation:powerUp .65s ease-in-out; }
+  .big-mon.powerup img{ filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px var(--gc, #ffd54f)) brightness(1.15); }
+  @keyframes powerUp{ 0%,100%{ transform:none; } 30%{ transform:scale(1.12) translateY(-6px); } 60%{ transform:scale(1.08) translateY(-3px) rotate(-3deg); } }
+  .core-card .sig-line{ font-size:10.5px; color:#b35c00; margin-top:3px; font-weight:700; word-break:keep-all; }
 </style>
 <link rel="stylesheet" href="../assets/guide.css">
 </head>
@@ -2225,6 +2250,88 @@
     electric: { name:'찌릿 번개',    icon:'⚡' },
     earth:    { name:'몽돌 던지기',  icon:'🪨' },
   };
+  // 브론즈·실버 속성 기술 이펙트 그림 (힉스필드)
+  const ELEMENT_FX = {
+    fire: 'hf_20261213_090317_202be877-6484-4331-a029-5409a59a5d88',
+    water: 'hf_20261213_090323_91b82e86-182c-4701-904d-9083e16be3e7',
+    grass: 'hf_20261213_090322_9ec0318e-25e7-4938-b2a5-f933f822d211',
+    electric: 'hf_20261213_090325_24e6c2ce-bbd3-4d65-bb72-95995d31b68c',
+    earth: 'hf_20261213_090326_f72a4648-fc76-4113-9a5c-21324c5aa023',
+  };
+  // 골드 이상 몬스터 45종의 필살기: 몬스터마다 이름·효과·연출·이펙트 그림이 모두 달라요
+  const SIGNATURE_SKILLS = {
+    'fire-fox': { name:'여우불 꼬리춤', icon:'🦊', effect:'burn', anim:'projectile', fx:'hf_20261213_090259_81f77e05-e740-4bdc-9448-c7561cb0e37a' },
+    'water-fox': { name:'여우비 물방울 소나기', icon:'🌦️', effect:'multi', anim:'drop', fx:'hf_20261213_090258_c0b70b83-0ccb-4fb6-a12a-09bb57bb706c' },
+    'grass-fox': { name:'꽃잎 여우바람', icon:'🌸', effect:'drain', anim:'burst', fx:'hf_20261213_090300_8f6fc2ff-75fc-4830-9ef7-187a3a4da0db' },
+    'electric-fox': { name:'번개 꼬리 채찍', icon:'⚡', effect:'stun', anim:'projectile', fx:'hf_20261213_090302_0ed568ba-7b38-4663-969d-d23d5b8b8624' },
+    'earth-fox': { name:'모래 여우 회오리', icon:'🌪️', effect:'pierce', anim:'burst', fx:'hf_20261213_090301_a45c01c2-310a-4578-9c5c-0a54d1b05ad1' },
+    'fire-redpanda': { name:'화끈 대나무 펀치', icon:'🥊', effect:'crit', anim:'projectile', fx:'hf_20261213_090301_41ae3495-2f5a-4525-9ba3-77bbc582cead' },
+    'water-redpanda': { name:'물방울 대나무 대포', icon:'🎋', effect:'multi', anim:'projectile', fx:'hf_20261213_090259_86d1e917-444a-475b-b555-17ab19fd1d13' },
+    'grass-redpanda': { name:'대나무 숲 낮잠', icon:'🍃', effect:'drain', anim:'burst', fx:'hf_20261213_090259_658d93a9-3c80-4f1b-90ba-d6c5b6d5fd4f' },
+    'electric-redpanda': { name:'찌릿 데굴데굴', icon:'💫', effect:'stun', anim:'projectile', fx:'hf_20261213_090301_ab4e97a4-f89c-4d82-a910-edebcefaab76' },
+    'earth-redpanda': { name:'도토리 폭탄', icon:'🌰', effect:'crit', anim:'drop', fx:'hf_20261213_090301_e7d047ae-e999-4409-9fa2-cd4422c63dce' },
+    'fire-fawn': { name:'노을 뿔 돌진', icon:'🦌', effect:'burn', anim:'projectile', fx:'hf_20261213_090303_a578927a-4731-4422-8b6c-96f895a8ab79' },
+    'water-fawn': { name:'산호뿔 물결', icon:'🪸', effect:'shield', anim:'burst', fx:'hf_20261213_090300_64676809-25cb-44db-84e7-e1ba8926862a' },
+    'grass-fawn': { name:'숲의 꽃비', icon:'🌼', effect:'drain', anim:'drop', fx:'hf_20261213_090306_557f941d-0f7b-4aa1-8ae7-46e8e5fc5719' },
+    'electric-fawn': { name:'번개뿔 스파크', icon:'🔆', effect:'stun', anim:'burst', fx:'hf_20261213_090305_281c07d6-01be-460a-8002-40e09ec492a8' },
+    'earth-fawn': { name:'수정뿔 박치기', icon:'💎', effect:'pierce', anim:'projectile', fx:'hf_20261213_090308_c0273cc7-7f8c-446d-bf63-5030aaa661d7' },
+    'fire-unicorn': { name:'불꽃 유니콘 빔', icon:'🦄', effect:'burn', anim:'projectile', fx:'hf_20261213_090306_d7b61a41-0ffe-4dc5-909f-c31c074c72f7' },
+    'water-unicorn': { name:'진주 물결 무지개', icon:'🌈', effect:'shield', anim:'burst', fx:'hf_20261213_090305_79c067fd-5d8d-4066-8de0-475d6945a7c8' },
+    'grass-unicorn': { name:'에메랄드 꽃 축복', icon:'💚', effect:'drain', anim:'burst', fx:'hf_20261213_090308_85d064c0-2cd7-480e-8373-8aa2956a0649' },
+    'electric-unicorn': { name:'황금뿔 천둥', icon:'🌩️', effect:'stun', anim:'drop', fx:'hf_20261213_090307_01876155-c41b-475a-9123-703167ffaf96' },
+    'earth-unicorn': { name:'호박빛 별똥 돌진', icon:'☄️', effect:'crit', anim:'projectile', fx:'hf_20261213_090307_d2978985-dcb8-4137-ba5a-465eecd54268' },
+    'fire-pegacat': { name:'불꽃 날개 냥냥펀치', icon:'🐾', effect:'multi', anim:'projectile', fx:'hf_20261213_090308_506caaaf-cc81-47e5-9cbd-2eed7ef80d11' },
+    'water-pegacat': { name:'물방울 날개 춤', icon:'🫧', effect:'shield', anim:'burst', fx:'hf_20261213_090305_f33bf0d2-400e-4654-b0f8-f47ca52a9f6e' },
+    'grass-pegacat': { name:'꽃잎 날개바람', icon:'🍀', effect:'drain', anim:'burst', fx:'hf_20261213_090308_2fcbc43c-6efc-4481-8a54-71c82b40efd1' },
+    'electric-pegacat': { name:'찌릿 냥 번개발톱', icon:'🐱', effect:'crit', anim:'projectile', fx:'hf_20261213_090307_0f779630-81e0-4dcc-9969-acaf0e715bb2' },
+    'earth-pegacat': { name:'모래깃털 폭풍', icon:'🪶', effect:'multi', anim:'drop', fx:'hf_20261213_090314_f44d3fa1-6dcd-49ff-b2a5-b75ba00ef5dd' },
+    'fire-griffin': { name:'화염 독수리 다이브', icon:'🦅', effect:'crit', anim:'drop', fx:'hf_20261213_090311_b925342b-c846-4eee-bc9e-d37c72613acc' },
+    'water-griffin': { name:'해일 날개치기', icon:'🌊', effect:'multi', anim:'projectile', fx:'hf_20261213_090313_3f1c2182-9004-4f66-9186-8f52599d58f6' },
+    'grass-griffin': { name:'덩굴 휘감기', icon:'🌿', effect:'stun', anim:'burst', fx:'hf_20261213_090312_aff2693f-35e7-44b3-b96f-5dac0e772f7c' },
+    'electric-griffin': { name:'천둥 날개 폭풍', icon:'⛈️', effect:'stun', anim:'drop', fx:'hf_20261213_090313_4650e87a-e09e-4233-81c3-abd580d58a7b' },
+    'earth-griffin': { name:'바위 깃털 낙하', icon:'🪨', effect:'pierce', anim:'drop', fx:'hf_20261213_090310_cfb6aab6-9ef5-4076-987a-036958a251ba' },
+    'fire-dragon': { name:'루비 드래곤 브레스', icon:'🐉', effect:'burn', anim:'projectile', fx:'hf_20261213_090311_5030d0a7-fb14-43f0-9240-7607592c6ec9' },
+    'water-dragon': { name:'사파이어 해룡 파도', icon:'🐲', effect:'multi', anim:'projectile', fx:'hf_20261213_090314_9d1b250d-a449-4a9a-9493-534edba20769' },
+    'grass-dragon': { name:'에메랄드 용의 숲', icon:'🌳', effect:'drain', anim:'burst', fx:'hf_20261213_090314_f162ffd1-a8f5-4527-9f8d-d48f876d4826' },
+    'electric-dragon': { name:'황금 용 번개', icon:'🌟', effect:'stun', anim:'drop', fx:'hf_20261213_090312_9385d272-7fe5-43a8-9c85-ccb4864ecd81' },
+    'earth-dragon': { name:'호박 용암 대지 가르기', icon:'🌋', effect:'pierce', anim:'burst', fx:'hf_20261213_090313_27cb341c-ec02-4e55-bba5-ad615d7f66fc' },
+    'fire-ninetail': { name:'구미호 여우불 아홉 송이', icon:'🏮', effect:'burn', anim:'burst', fx:'hf_20261213_090311_40f64f03-c4dd-4dcc-b520-4df5d2835bc1' },
+    'water-ninetail': { name:'아홉 꼬리 물결 춤', icon:'💧', effect:'multi', anim:'burst', fx:'hf_20261213_090317_89603b3c-0576-4c53-88e4-34a26ce45d8e' },
+    'grass-ninetail': { name:'아홉 꼬리 꽃폭풍', icon:'🌺', effect:'drain', anim:'burst', fx:'hf_20261213_090316_795a177a-136c-42da-b274-ccdba209812b' },
+    'electric-ninetail': { name:'아홉 번개 꼬리', icon:'⚡', effect:'crit', anim:'drop', fx:'hf_20261213_090323_48afcc6c-cd5f-4630-8675-38b9ad11ae77' },
+    'earth-ninetail': { name:'아홉 수정 꼬리', icon:'🔮', effect:'shield', anim:'burst', fx:'hf_20261213_090316_bdf5d8dc-684e-4788-a1e3-4a092b2e7c87' },
+    'fire-phoenix': { name:'불사조 태양 날개', icon:'🔥', effect:'burn', anim:'drop', fx:'hf_20261213_090318_1975f66c-e15c-43e3-840b-520b2778c501' },
+    'water-phoenix': { name:'물빛 봉황 리본', icon:'🎀', effect:'shield', anim:'burst', fx:'hf_20261213_090318_03f68b91-2a41-4431-aabd-ec94d165be39' },
+    'grass-phoenix': { name:'새싹 봉황 부활꽃', icon:'🌷', effect:'drain', anim:'burst', fx:'hf_20261213_090318_4918226e-5401-4700-baba-73c3a07aa697' },
+    'electric-phoenix': { name:'번개 봉황 강림', icon:'💛', effect:'stun', anim:'drop', fx:'hf_20261213_090322_9752315f-8749-45ad-86f3-3bf3a07d0098' },
+    'earth-phoenix': { name:'호박 봉황 운석', icon:'🌠', effect:'crit', anim:'drop', fx:'hf_20261213_090316_91080d83-10b4-4ceb-b6c9-b235d1a67157' },
+  };
+  const SKILL_EFFECTS = {
+    burn:   { label:'🔥 화상',   desc:'2턴 동안 추가 피해',          power:1.25 },
+    multi:  { label:'🔁 연속',   desc:'2~3번 연속 공격',             power:0.72 },
+    stun:   { label:'💫 기절',   desc:'50% 확률로 상대가 1턴 쉬어요', power:1.25 },
+    drain:  { label:'💚 흡수',   desc:'준 피해의 절반만큼 회복',      power:1.3  },
+    shield: { label:'🛡️ 보호막', desc:'다음에 받는 피해 절반',        power:1.25 },
+    crit:   { label:'🎯 치명타', desc:'40% 확률로 2배 피해',          power:1.3  },
+    pierce: { label:'🗡️ 관통',   desc:'상대 방어를 무시해요',         power:1.4  },
+  };
+  const GRADE_POWER = { 3:1.0, 4:1.12, 5:1.25 };
+  function signatureOf(m){
+    if (!m || !m.speciesId || gradeForTier(m.tier) < 3) return null;
+    return SIGNATURE_SKILLS[`${m.elementKey}-${m.speciesId}`] || null;
+  }
+  // 이 몬스터가 쓰는 속성 기술 정보 (골드 이상은 필살기)
+  function skillInfo(m){
+    const sig = signatureOf(m);
+    if (sig){
+      const eff = SKILL_EFFECTS[sig.effect];
+      return { sig:true, name:sig.name, icon:sig.icon, effect:sig.effect, anim:sig.anim, fx:sig.fx,
+               power: eff.power * (GRADE_POWER[gradeForTier(m.tier)] || 1), desc: eff.desc, label: eff.label };
+    }
+    const es = ELEMENT_SKILLS[m.elementKey];
+    return { sig:false, name:es.name, icon:es.icon, effect:null, anim:'projectile', fx:ELEMENT_FX[m.elementKey],
+             power:1.45, desc:'강한 속성 공격 (상성 영향)', label:'' };
+  }
   const SKILL_COOLDOWN = 2;   // 속성 기술은 한 번 쓰면 다음 차례에 쉬어요
   const HEAL_USES = 2;        // 응원하기는 전투마다 2번
   let bs = null;              // 진행 중인 전투 상태
@@ -2263,7 +2370,7 @@
     if (!bs) return 'tackle';
     const m = typeMultiplier(bs.p.elementKey, wild.elementKey);
     if (bs.pHp <= bs.p.maxHp * 0.35 && bs.heals > 0) return 'heal';
-    if (bs.cd === 0 && m >= 1) return 'element';
+    if (bs.cd === 0 && (m >= 1 || signatureOf(bs.p))) return 'element';
     return 'tackle';
   }
   function renderSkillBar(){
@@ -2272,16 +2379,16 @@
     bar.hidden = false;
     const p = bs.p;
     const m = typeMultiplier(p.elementKey, wild.elementKey);
-    const es = ELEMENT_SKILLS[p.elementKey];
-    const tag = m > 1 ? '<span class="sk-tag good">효과 굉장!</span>' : (m < 1 ? '<span class="sk-tag bad">효과 별로</span>' : '');
+    const sk = skillInfo(p);
+    const tag = m > 1 ? '<span class="sk-tag good">효과 굉장!</span>' : (m < 1 ? '<span class="sk-tag bad">효과 별로</span>' : (sk.sig ? '<span class="sk-tag sig">필살기</span>' : ''));
     const rec = bestSkill();
     const lock = !bs.myTurn;
     bar.innerHTML = `
       <button type="button" class="skill-btn ${rec==='tackle'?'recommend':''}" data-sk="tackle" ${lock?'disabled':''}>
         <span class="sk-icon">💥</span><span class="sk-name">몸통박치기</span><span class="sk-desc">상성 상관없이 보통 피해</span></button>
-      <button type="button" class="skill-btn ${rec==='element'?'recommend':''}" data-sk="element" ${lock || bs.cd>0 ?'disabled':''}>
-        ${tag}<span class="sk-icon">${es.icon}</span><span class="sk-name">${es.name}</span>
-        <span class="sk-desc">${bs.cd>0 ? `충전 중… ${bs.cd}턴` : '강한 속성 공격 (상성 영향)'}</span></button>
+      <button type="button" class="skill-btn ${sk.sig?'sig':''} ${rec==='element'?'recommend':''}" data-sk="element" ${lock || bs.cd>0 ?'disabled':''}>
+        ${tag}<span class="sk-icon">${sk.icon}</span><span class="sk-name">${sk.name}</span>
+        <span class="sk-desc">${bs.cd>0 ? `충전 중… ${bs.cd}턴` : (sk.sig ? `${sk.label} · ${sk.desc}` : sk.desc)}</span></button>
       <button type="button" class="skill-btn ${rec==='heal'?'recommend':''}" data-sk="heal" ${lock || bs.heals<=0 || bs.pHp>=p.maxHp ?'disabled':''}>
         <span class="sk-icon">📣</span><span class="sk-name">응원하기</span><span class="sk-desc">체력 회복 (${bs.heals}번 남음)</span></button>`;
     bar.querySelectorAll('.skill-btn').forEach(b => b.onclick = () => playerMove(b.dataset.sk));
@@ -2289,6 +2396,103 @@
     if (bs.myTurn && (document.getElementById('autoBattle').checked || timeUp)){
       setTimeout(() => { if (bs && bs.myTurn && !bs.over) playerMove(bestSkill()); }, timeUp ? 200 : 450);
     }
+  }
+
+  // ===== 기술 연출: 컷인 → 이펙트 그림이 날아가거나 떨어지거나 터지고 → 맞을 때마다 번쩍 =====
+  function monCenter(who){
+    const arena = document.getElementById('arena');
+    const mon = document.querySelector(`#fighter${who==='p'?'P':'W'} .big-mon`);
+    if (!arena || !mon) return { x:0, y:0 };
+    const a = arena.getBoundingClientRect(), r = mon.getBoundingClientRect();
+    return { x: r.left - a.left + r.width/2, y: r.top - a.top + r.height*0.55 };
+  }
+  function lungeOnly(attWho){
+    const att = document.querySelector(`#fighter${attWho==='p'?'P':'W'} .big-mon`);
+    if (!att) return;
+    const c = attWho === 'p' ? 'lunge-r' : 'lunge-l';
+    att.classList.remove('lunge-l','lunge-r'); void att.offsetWidth; att.classList.add(c);
+    setTimeout(() => att.classList.remove(c), 400);
+  }
+  function hurtOnly(who, strong){
+    const t = document.querySelector(`#fighter${who==='p'?'P':'W'} .big-mon`);
+    if (t){ t.classList.remove('hurt'); void t.offsetWidth; t.classList.add('hurt'); setTimeout(() => t.classList.remove('hurt'), 480); }
+    spawnHitFx(who, strong);
+    shakeScreen(strong);
+  }
+  function showCutin(attWho, sk, elKey){
+    const arena = document.getElementById('arena');
+    if (!arena) return;
+    const el = ELEMENTS[elKey];
+    const c = document.createElement('div');
+    c.className = 'skill-cutin ' + (attWho === 'p' ? 'from-left' : 'from-right');
+    c.style.setProperty('--ec', el.hex || '#ff5fa8');
+    c.innerHTML = `<span class="ci-icon">${sk.icon}</span><span class="ci-name">${sk.name}!</span>${sk.label ? `<span class="ci-tag">${sk.label}</span>` : ''}`;
+    arena.appendChild(c);
+    setTimeout(() => c.remove(), 900);
+    const att = document.querySelector(`#fighter${attWho==='p'?'P':'W'} .big-mon`);
+    if (att){ att.classList.add('powerup'); setTimeout(() => att.classList.remove('powerup'), 650); }
+  }
+  function fxImg(sk, size){
+    const img = document.createElement('img');
+    img.className = 'fx-sprite';
+    img.alt = '';
+    img.src = ART_CDN + sk.fx + '.png';
+    img.style.width = img.style.height = size + 'px';
+    img.onerror = () => { img.replaceWith(Object.assign(document.createElement('span'), { className:'fx-sprite fx-emo', textContent: sk.icon })); };
+    return img;
+  }
+  // attWho가 sk 기술을 hits번 써요. 맞을 때마다 onHit(i), 끝나면 onDone()
+  function playSkillShow(attWho, sk, elKey, hits, onHit, onDone){
+    const arena = document.getElementById('arena');
+    const tgtWho = attWho === 'p' ? 'w' : 'p';
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lead = sk.sig ? 650 : 0;
+    if (sk.sig) showCutin(attWho, sk, elKey);
+    setTimeout(() => {
+      if (!bs || !arena) { onDone(); return; }
+      const from = monCenter(attWho), to = monCenter(tgtWho);
+      const size = Math.round(arena.clientHeight * (sk.sig ? 0.62 : 0.42));
+      const sp = fxImg(sk, size);
+      arena.appendChild(sp);
+      const flip = attWho === 'w' ? -1 : 1;
+      const T = (x, y, sc, rot) => `translate(${x - size/2}px, ${y - size/2}px) scale(${sc}) rotate(${rot}deg)`;
+      let frames, dur;
+      if (sk.anim === 'drop'){
+        frames = [{ transform:T(to.x, -size*0.6, .7, -20*flip), opacity:.9 }, { transform:T(to.x, to.y, 1.05, 0), opacity:1 }];
+        dur = 430;
+      } else if (sk.anim === 'burst'){
+        frames = [{ transform:T(to.x, to.y, .1, -90*flip), opacity:0 }, { transform:T(to.x, to.y, 1.15, 0), opacity:1 }];
+        dur = 420;
+      } else {
+        frames = [{ transform:T(from.x, from.y, .35, 0), opacity:.8 }, { transform:T(to.x, to.y, 1, 360*flip), opacity:1 }];
+        dur = 460;
+        lungeOnly(attWho);
+      }
+      if (reduce) dur = 150;
+      sp.style.transform = frames[0].transform;
+      const anim = sp.animate ? sp.animate(frames, { duration:dur, easing:'cubic-bezier(.45,0,.7,1)', fill:'forwards' }) : null;
+      const impact = () => {
+        if (sp.animate) sp.animate([{ transform:T(to.x, to.y, 1.05, 0), opacity:1 }, { transform:T(to.x, to.y, 1.7, 25*flip), opacity:0 }],
+                                   { duration:420, easing:'ease-out', fill:'forwards' });
+        setTimeout(() => sp.remove(), 440);
+        if (sk.sig) triggerScreenFlash((ELEMENTS[elKey] && ELEMENTS[elKey].hex) || '#ffffff');
+        for (let i = 0; i < hits; i++){
+          setTimeout(() => {
+            if (!bs) return;
+            if (i > 0){ // 연속 공격: 작은 이펙트가 한 번 더 팡!
+              const mini = fxImg(sk, Math.round(size * .6));
+              mini.style.transform = T(to.x + (Math.random()*40-20), to.y + (Math.random()*30-15), .9, 0);
+              arena.appendChild(mini);
+              if (mini.animate) mini.animate([{ opacity:1, transform:mini.style.transform }, { opacity:0, transform:mini.style.transform.replace(/scale\([^)]*\)/, 'scale(1.5)') }], { duration:380, fill:'forwards' });
+              setTimeout(() => mini.remove(), 400);
+            }
+            onHit(i);
+          }, i * 260);
+        }
+        setTimeout(onDone, (hits - 1) * 260 + 420);
+      };
+      if (anim) anim.onfinish = impact; else setTimeout(impact, dur);
+    }, lead);
   }
 
   function startBattle(){
@@ -2302,7 +2506,8 @@
     document.getElementById('resultArea').innerHTML = '';
     document.getElementById('battleLog').innerHTML = '';
     renderArena(); // 같은 몬스터와 다시 싸울 때 체력바를 가득 채운 상태로
-    bs = { p, pHp: p.hp, wHp: wild.hp, cd: 0, heals: HEAL_USES, myTurn: true, over: false };
+    bs = { p, pHp: p.hp, wHp: wild.hp, cd: 0, heals: HEAL_USES, myTurn: true, over: false,
+           burn: null, stun: false, shield: false, wildTurn: 0 };
     battleLog(`⚔️ <b>${p.name}</b> vs <b>${wild.name}</b>! 기술을 골라 주세요.`);
     renderSkillBar();
   }
@@ -2332,38 +2537,123 @@
       popNumber('p', '+' + amt, 'heal');
       playTone(520, 880, 0.25, 'sine', 0.14);
       battleLog(`📣 <b>${p.name}</b>에게 응원! 체력 <b style="color:var(--good)">${amt}</b> 회복.`);
-    } else {
-      const isEl = kind === 'element';
-      const mult = isEl ? typeMultiplier(p.elementKey, wild.elementKey) : 1;
-      const dmg = calcDamage(p.atk, wild.def, mult, isEl ? 1.45 : 1);
-      if (isEl) bs.cd = SKILL_COOLDOWN;
-      bs.wHp -= dmg;
-      shakeFighter('w', mult);
-      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
-      popNumber('w', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
-      playAttackSound(p.elementKey);
-      const skName = isEl ? `${ELEMENT_SKILLS[p.elementKey].icon} ${ELEMENT_SKILLS[p.elementKey].name}` : '💥 몸통박치기';
-      battleLog(`<b>${p.name}</b>의 ${skName}! <b style="color:var(--accent)">${dmg}</b>의 피해.${multLabel(mult)}`);
-      if (bs.wHp <= 0){ endBattle('p'); return; }
+      renderSkillBar();
+      setTimeout(wildMove, 600);
+      return;
     }
+    if (kind === 'tackle'){
+      const dmg = calcDamage(p.atk, wild.def, 1, 1);
+      bs.wHp -= dmg;
+      shakeFighter('w', 1);
+      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
+      popNumber('w', '-' + dmg, '');
+      playAttackSound(p.elementKey);
+      battleLog(`<b>${p.name}</b>의 💥 몸통박치기! <b style="color:var(--accent)">${dmg}</b>의 피해.`);
+      if (bs.wHp <= 0){ endBattle('p'); return; }
+      renderSkillBar();
+      setTimeout(wildMove, 600);
+      return;
+    }
+    // 속성 기술 / 필살기
+    const sk = skillInfo(p);
+    const mult = typeMultiplier(p.elementKey, wild.elementKey);
+    bs.cd = SKILL_COOLDOWN;
     renderSkillBar();
-    setTimeout(wildMove, 600);
+    const hits = sk.effect === 'multi' ? (Math.random() < .5 ? 3 : 2) : 1;
+    let total = 0, critHit = false;
+    battleLog(`<b>${p.name}</b>의 ${sk.sig ? '✨필살기✨ ' : ''}${sk.icon} <b>${sk.name}</b>!`);
+    playSkillShow('p', sk, p.elementKey, hits, () => {
+      if (!bs || bs.over) return;
+      let dmg = calcDamage(p.atk, sk.effect === 'pierce' ? 0 : wild.def, mult, sk.power);
+      if (sk.effect === 'crit' && Math.random() < 0.4){ dmg *= 2; critHit = true; }
+      total += dmg;
+      bs.wHp -= dmg;
+      hurtOnly('w', mult > 1 || sk.sig);
+      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
+      popNumber('w', (critHit ? '치명타! ' : '') + '-' + dmg, (mult > 1 || critHit) ? 'super' : (mult < 1 ? 'weak' : ''));
+      playAttackSound(p.elementKey);
+    }, () => {
+      if (!bs || bs.over) return;
+      let note = `${hits > 1 ? ` ${hits}연속!` : ''}${critHit ? ' 🎯치명타!' : ''} 총 <b style="color:var(--accent)">${total}</b>의 피해.${multLabel(mult)}`;
+      if (bs.wHp > 0){
+        if (sk.effect === 'burn'){ bs.burn = { turns:2, dmg: Math.max(2, Math.round(p.atk * 0.35)) }; note += ' 🔥상대가 화상을 입었어요!'; }
+        if (sk.effect === 'stun' && Math.random() < 0.5){ bs.stun = true; note += ' 💫상대가 어지러워해요!'; }
+        if (sk.effect === 'shield'){ bs.shield = true; note += ' 🛡️보호막이 생겼어요!'; }
+      }
+      if (sk.effect === 'drain'){
+        const heal = Math.max(1, Math.round(total * 0.5));
+        bs.pHp = Math.min(p.maxHp, bs.pHp + heal);
+        setHp('p', bs.pHp, p.maxHp);
+        popNumber('p', '+' + heal, 'heal');
+        note += ` 💚체력 ${heal} 흡수!`;
+      }
+      battleLog(note);
+      if (bs.wHp <= 0){ endBattle('p'); return; }
+      setTimeout(wildMove, 450);
+    });
   }
 
   function wildMove(){
     if (!bs || bs.over) return;
     const p = bs.p;
+    // 화상 피해
+    if (bs.burn){
+      const bd = bs.burn.dmg;
+      bs.wHp -= bd;
+      bs.burn.turns -= 1;
+      if (bs.burn.turns <= 0) bs.burn = null;
+      hurtOnly('w', false);
+      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
+      popNumber('w', '🔥-' + bd, '');
+      battleLog(`🔥 <b>${wild.name}</b>이(가) 화상으로 <b style="color:var(--accent)">${bd}</b>의 피해!`);
+      if (bs.wHp <= 0){ endBattle('p'); return; }
+    }
+    // 기절
+    if (bs.stun){
+      bs.stun = false;
+      popNumber('w', '💫 기절!', 'weak');
+      battleLog(`💫 <b>${wild.name}</b>은(는) 어지러워서 움직이지 못했어요!`);
+      setTimeout(() => { if (!bs || bs.over) return; bs.myTurn = true; renderSkillBar(); }, 500);
+      return;
+    }
+    bs.wildTurn += 1;
     const mult = typeMultiplier(wild.elementKey, p.elementKey);
+    const wsk = signatureOf(wild) ? skillInfo(wild) : null;
+    const useSig = wsk && bs.wildTurn % 3 === 2; // 골드 이상 야생 몬스터는 세 턴에 한 번 필살기!
+    const applyDamage = (dmg, crit) => {
+      if (bs.shield){ dmg = Math.max(1, Math.round(dmg / 2)); }
+      bs.pHp -= dmg;
+      setHp('p', Math.max(0, bs.pHp), p.maxHp);
+      popNumber('p', (crit ? '치명타! ' : '') + '-' + dmg, (mult > 1 || crit) ? 'super' : (mult < 1 ? 'weak' : ''));
+      playHitSound();
+      return dmg;
+    };
+    const after = () => {
+      if (!bs || bs.over) return;
+      if (bs.shield){ bs.shield = false; battleLog('🛡️ 보호막이 피해를 절반 막아 줬어요!'); }
+      if (bs.pHp <= 0){ endBattle('w'); return; }
+      bs.myTurn = true;
+      renderSkillBar();
+    };
+    if (useSig){
+      const hits = wsk.effect === 'multi' ? 2 : 1;
+      let total = 0;
+      battleLog(`⚠️ <b>${wild.name}</b>의 필살기 ${wsk.icon} <b>${wsk.name}</b>!`);
+      playSkillShow('w', wsk, wild.elementKey, hits, () => {
+        if (!bs || bs.over) return;
+        let dmg = calcDamage(wild.atk, wsk.effect === 'pierce' ? 0 : p.def, mult, wsk.power * 0.85);
+        const crit = wsk.effect === 'crit' && Math.random() < 0.3;
+        if (crit) dmg *= 2;
+        total += applyDamage(dmg, crit);
+        hurtOnly('p', true);
+      }, () => { if (!bs || bs.over) return; battleLog(`총 <b style="color:var(--accent)">${total}</b>의 피해.${multLabel(mult)}`); after(); });
+      return;
+    }
     const dmg = calcDamage(wild.atk, p.def, mult, 1);
-    bs.pHp -= dmg;
     shakeFighter('p', mult);
-    setHp('p', Math.max(0, bs.pHp), p.maxHp);
-    popNumber('p', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
-    playHitSound();
-    battleLog(`<b>${wild.name}</b>의 공격! <b style="color:var(--accent)">${dmg}</b>의 피해.${multLabel(mult)}`);
-    if (bs.pHp <= 0){ endBattle('w'); return; }
-    bs.myTurn = true;
-    renderSkillBar();
+    const done = applyDamage(dmg, false);
+    battleLog(`<b>${wild.name}</b>의 공격! <b style="color:var(--accent)">${done}</b>의 피해.${multLabel(mult)}`);
+    after();
   }
 
   function finishBattle(winner, p){
@@ -2460,6 +2750,7 @@
         <div class="stats">
           <span>⚔${c.atk}</span><span>🛡${c.def}</span><span>❤${c.maxHp}</span>
         </div>
+        ${signatureOf(c) ? `<div class="sig-line">✨ ${signatureOf(c).icon} ${signatureOf(c).name}</div>` : ''}
         ${opts.showEquip ? `<button id="equip-${c.id}" ${isActive ? 'disabled style="opacity:.5;"':''}>${isActive?'장착됨':'장착하기'}</button>` : ''}
       </div>
     `;
