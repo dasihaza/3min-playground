@@ -45,6 +45,15 @@
             }
           }
         }
+      },
+      "live": {
+        ".read": true,
+        "$slug": {
+          "$sid": {
+            ".write": "$slug.matches(/^[a-z0-9-]{1,40}$/) && $sid.matches(/^[a-z0-9]{6,30}$/)",
+            ".validate": "newData.val() === now"
+          }
+        }
       }
     }
   }

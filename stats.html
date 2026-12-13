@@ -92,6 +92,23 @@
   tbody tr:hover{background:var(--grid);}
   .empty{padding:30px;text-align:center;color:var(--text-secondary);}
 
+
+  /* 지금 접속 중 */
+  .live{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;}
+  .live-total{min-width:150px;}
+  .live-total .label{font-size:13px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;}
+  .live-total .value{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;}
+  .live-total .sub{font-size:12px;color:var(--text-secondary);}
+  .dot{width:9px;height:9px;border-radius:50%;background:#1aa34a;box-shadow:0 0 0 0 rgba(26,163,74,.5);animation:pulse 2s infinite;}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(26,163,74,0);}100%{box-shadow:0 0 0 0 rgba(26,163,74,0);}}
+  @media (prefers-reduced-motion: reduce){.dot{animation:none;}}
+  .live-list{flex:1;min-width:240px;max-width:560px;list-style:none;margin:0;padding:0;display:grid;gap:6px;}
+  .live-list li{display:flex;align-items:center;gap:10px;font-size:14px;}
+  .live-list .t{flex:1;text-decoration:none;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .live-list .n{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;}
+  .live-list .bar{width:100px;}
+  .live-empty{color:var(--text-secondary);font-size:14px;padding-top:8px;}
+
   .foot{font-size:13px;color:var(--text-secondary);display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;}
   .foot button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);color:var(--text-primary);cursor:pointer;}
   .help{font-size:13px;color:var(--text-secondary);margin:6px 0 0;padding-left:18px;}
@@ -104,6 +121,18 @@
     <h1>📊 콘텐츠 이용 통계<small>3분 놀이터</small></h1>
     <a class="home" href="./">← 3분 놀이터로</a>
   </header>
+
+  <section class="card" aria-live="polite">
+    <h2>지금 접속 중</h2>
+    <div class="live">
+      <div class="live-total">
+        <div class="label"><span class="dot" aria-hidden="true"></span>현재 접속자</div>
+        <div class="value" id="liveTotal">–</div>
+        <div class="sub" id="liveUpdated">15초마다 자동 갱신</div>
+      </div>
+      <ul class="live-list" id="liveList"></ul>
+    </div>
+  </section>
 
   <div class="filters" role="group" aria-label="기간">
     <button class="chip" data-range="today">오늘</button>
@@ -384,7 +413,7 @@
       renderTable();
     });
   });
-  document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('refresh').addEventListener('click', function(){ load(); loadLive(); });
 
   // 이 기기 집계 제외 (선생님/관리자 기기)
   var selfBtn = document.getElementById('selfToggle');
@@ -403,6 +432,50 @@
 
   var resizeT;
   window.addEventListener('resize', function(){ clearTimeout(resizeT); resizeT = setTimeout(function(){ if (state.byDay) renderTrend(state.byDay, state.rd); }, 200); });
+
+  // ===== 지금 접속 중 =====
+  var LIVE_WINDOW = 75 * 1000;      // 75초 안에 신호가 있었으면 접속 중으로 봄 (신호는 30초마다)
+  var LIVE_CLEANUP = 10 * 60 * 1000; // 10분 넘게 신호가 없는 기록은 지움 (창이 갑자기 꺼진 경우)
+  function loadLive(){
+    fetch(DB + '/stats/live.json', { cache:'no-store' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(live){
+      live = live || {};
+      var now = Date.now(), counts = {}, total = 0, stale = {};
+      Object.keys(live).forEach(function(slug){
+        Object.keys(live[slug] || {}).forEach(function(sid){
+          var ts = live[slug][sid];
+          if (typeof ts === 'number' && now - ts < LIVE_WINDOW){ counts[slug] = (counts[slug] || 0) + 1; total++; }
+          else if (typeof ts !== 'number' || now - ts > LIVE_CLEANUP) stale[slug + '/' + sid] = null;
+        });
+      });
+      if (Object.keys(stale).length){
+        fetch(DB + '/stats/live.json', { method:'PATCH', body: JSON.stringify(stale) }).catch(function(){});
+      }
+      var slugs = Object.keys(counts).sort(function(a,b){ return counts[b] - counts[a]; });
+      return Promise.all(slugs.map(loadTitle)).then(function(){
+        document.getElementById('liveTotal').textContent = fmtNum(total) + '명';
+        document.getElementById('liveUpdated').textContent = new Date().toLocaleTimeString('ko-KR') + ' 기준 · 15초마다 자동 갱신';
+        var ul = document.getElementById('liveList'); ul.innerHTML = '';
+        if (!slugs.length){ ul.innerHTML = '<li class="live-empty">지금은 접속한 사람이 없어요.</li>'; return; }
+        var max = counts[slugs[0]];
+        slugs.forEach(function(slug){
+          var li = document.createElement('li');
+          li.innerHTML = '<a class="t" target="_blank" rel="noopener"></a><span class="n"></span><span class="bar"><i></i></span>';
+          var a = li.querySelector('a'); a.textContent = state.titles[slug] || slug; a.href = 'content/' + slug + '.html';
+          li.querySelector('.n').textContent = fmtNum(counts[slug]) + '명';
+          li.querySelector('i').style.width = (counts[slug] / max * 100) + '%';
+          ul.appendChild(li);
+        });
+      });
+    }).catch(function(e){
+      document.getElementById('liveUpdated').textContent = '접속자를 불러오지 못했어요 (' + e.message + ')';
+    });
+  }
+  loadLive();
+  setInterval(function(){ if (document.visibilityState === 'visible') loadLive(); }, 15000);
+  document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') loadLive(); });
 
   load();
 })();

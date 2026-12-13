@@ -6,6 +6,7 @@
  *   stats/daily/{날짜(한국시각)}/{콘텐츠}/v  방문 수 (페이지를 연 횟수)
  *   stats/daily/{날짜(한국시각)}/{콘텐츠}/u  이용자 수 (같은 기기는 하루 1번만)
  *   stats/daily/{날짜(한국시각)}/{콘텐츠}/s  이용 시간(초) — 화면을 실제로 보고 있던 시간만
+ *   stats/live/{콘텐츠}/{임시번호}            지금 보고 있음 표시 (30초마다 갱신, 떠나면 지움)
  *
  * 통계 페이지(stats.html)에서 "이 기기 집계 제외"를 누르면 그 기기는 기록하지 않습니다.
  */
@@ -69,9 +70,31 @@
     if (pending >= FLUSH_EVERY) flush(false);
   }, 1000);
 
-  // 다른 탭으로 가거나 창을 닫을 때 남은 시간을 보냄
+  // 3) 지금 접속 중: 화면이 보이는 동안 30초마다 "여기 있어요" 표시를 새로 고침
+  //    임시번호는 페이지를 열 때마다 새로 만들어서 누구인지 알 수 없습니다.
+  var sid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  var liveUrl = DB + '/stats/live/' + slug + '/' + sid + '.json';
+  var liveOn = false;
+  function liveSet(on, keepalive) {
+    if (on && total >= MAX_SESSION) on = false;
+    if (!on && !liveOn) return;
+    liveOn = on;
+    try {
+      fetch(liveUrl, on
+        ? { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }
+        : { method: 'DELETE', keepalive: !!keepalive }
+      ).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.visibilityState === 'visible') liveSet(true);
+  setInterval(function () {
+    if (document.visibilityState === 'visible') liveSet(true);
+  }, 30000);
+
+  // 다른 탭으로 가거나 창을 닫을 때 남은 시간을 보내고, 접속 중 표시를 지움
   document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'hidden') flush(true);
+    if (document.visibilityState === 'hidden') { flush(true); liveSet(false, true); }
+    else liveSet(true);
   });
-  window.addEventListener('pagehide', function () { flush(true); });
+  window.addEventListener('pagehide', function () { flush(true); liveSet(false, true); });
 })();
