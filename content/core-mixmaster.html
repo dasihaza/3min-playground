@@ -1227,7 +1227,7 @@
   .skill-cutin .ci-tag{ font-size:13px; background:#fff; color:#6a3db0; border-radius:999px; padding:2px 10px; }
   @keyframes cutinL{ 0%{ transform:translateX(-110%) skewX(-12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(4%); opacity:1; } 100%{ transform:translateX(110%) skewX(-12deg); opacity:0; } }
   @keyframes cutinR{ 0%{ transform:translateX(110%) skewX(12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(-4%); opacity:1; } 100%{ transform:translateX(-110%) skewX(12deg); opacity:0; } }
-  .arena-flash{ position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(circle at 72% 60%, #fff 0%, var(--ec) 30%, transparent 70%); animation:arenaFlash .45s ease-out forwards; }
+  .arena-flash{ position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(circle at var(--fx, 72%) var(--fy, 60%), #fff 0%, var(--ec) 30%, transparent 70%); animation:arenaFlash .45s ease-out forwards; }
   @keyframes arenaFlash{ 0%{ opacity:0; } 20%{ opacity:.75; } 100%{ opacity:0; } }
   .big-mon.powerup{ animation:powerUp .65s ease-in-out; }
   .big-mon.powerup img{ filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px var(--gc, #ffd54f)) brightness(1.15); }
@@ -2481,6 +2481,7 @@
           const fl = document.createElement('div');
           fl.className = 'arena-flash';
           fl.style.setProperty('--ec', (ELEMENTS[elKey] && ELEMENTS[elKey].hex) || '#ffffff');
+          fl.style.setProperty('--fx', to.x + 'px'); fl.style.setProperty('--fy', to.y + 'px');
           arena.appendChild(fl);
           setTimeout(() => fl.remove(), 500);
         }
