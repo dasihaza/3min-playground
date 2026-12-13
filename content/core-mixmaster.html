@@ -2301,6 +2301,7 @@
     document.getElementById('fightBtn').hidden = true;
     document.getElementById('resultArea').innerHTML = '';
     document.getElementById('battleLog').innerHTML = '';
+    renderArena(); // 같은 몬스터와 다시 싸울 때 체력바를 가득 채운 상태로
     bs = { p, pHp: p.hp, wHp: wild.hp, cd: 0, heals: HEAL_USES, myTurn: true, over: false };
     battleLog(`⚔️ <b>${p.name}</b> vs <b>${wild.name}</b>! 기술을 골라 주세요.`);
     renderSkillBar();
@@ -2386,6 +2387,10 @@
         ${captureMsg}
         <button class="btn" id="continueBtn" style="margin-top:8px;">다음 스테이지로</button>
       `;
+      // 이겨도 같은 몬스터와 계속 싸울 수 있게 전투 버튼을 다시 켜요
+      const fb = document.getElementById('fightBtn');
+      fb.disabled = timeUp;
+      if (!timeUp) fb.textContent = '⚔️ 같은 몬스터와 다시 전투';
       document.getElementById('continueBtn').onclick = () => {
         stage += 1;
         wild = genWild(stage);
