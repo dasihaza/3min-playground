@@ -60,6 +60,8 @@ h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
 /* 게시판 */
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
 .board-head h2{margin:0;font-size:22px}
+.head-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .posts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .post{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
 .post-title{width:100%;display:flex;align-items:center;gap:12px;padding:16px 18px;background:none;border:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -122,7 +124,10 @@ h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400}
   <section class="hidden" id="board">
     <div class="board-head">
       <h2>📁 자료 목록</h2>
-      <button class="btn ghost" id="lockBtn" type="button">🔒 잠그기</button>
+      <div class="head-tools">
+        <a class="btn ghost" href="../stats.html" target="_blank" rel="noopener">📊 이용 통계</a>
+        <button class="btn ghost" id="lockBtn" type="button">🔒 잠그기</button>
+      </div>
     </div>
     <ul class="posts" id="posts"></ul>
   </section>
