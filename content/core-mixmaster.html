@@ -2440,7 +2440,7 @@
     img.alt = '';
     img.src = ART_CDN + sk.fx + '.png';
     img.style.width = img.style.height = size + 'px';
-    img.onerror = () => { img.replaceWith(Object.assign(document.createElement('span'), { className:'fx-sprite fx-emo', textContent: sk.icon })); };
+    img.onerror = () => { img.style.visibility = 'hidden'; }; // 그림을 못 불러오면 조용히 숨기고 별·번쩍 효과만 보여줘요
     return img;
   }
   // attWho가 sk 기술을 hits번 써요. 맞을 때마다 onHit(i), 끝나면 onDone()
