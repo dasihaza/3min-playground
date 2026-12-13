@@ -651,6 +651,62 @@
   }
   .btn.small{padding:8px 14px; font-size:13px; width:auto;}
 
+  /* ===== 선택하는 전투 ===== */
+  .matchup{ text-align:center; font-size:13px; margin:2px 0 8px; min-height:18px; color:var(--text-dim); }
+  .matchup b.good{ color:var(--good); } .matchup b.bad{ color:var(--bad); }
+  .skill-bar{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 10px; }
+  .skill-bar[hidden]{ display:none; }
+  #fightBtn[hidden]{ display:none; }
+  .skill-btn{
+    position:relative; border:2px solid var(--line); background:var(--surface-2); color:var(--text);
+    border-radius:14px; padding:10px 6px 9px; cursor:pointer; font-family:inherit; text-align:center;
+    transition:transform .1s, border-color .15s;
+  }
+  .skill-btn:hover:not(:disabled){ transform:translateY(-2px); border-color:var(--accent); }
+  .skill-btn:active:not(:disabled){ transform:translateY(1px); }
+  .skill-btn:disabled{ opacity:.45; cursor:default; }
+  .skill-btn .sk-icon{ font-size:24px; display:block; line-height:1.1; }
+  .skill-btn .sk-name{ font-weight:800; font-size:13.5px; display:block; margin-top:3px; }
+  .skill-btn .sk-desc{ font-size:11px; color:var(--text-dim); display:block; margin-top:2px; }
+  .skill-btn .sk-tag{ position:absolute; top:-9px; left:50%; transform:translateX(-50%); white-space:nowrap;
+    font-size:10.5px; font-weight:800; padding:1px 8px; border-radius:999px; }
+  .skill-btn .sk-tag.good{ background:var(--good); color:#0b2a1a; }
+  .skill-btn .sk-tag.bad{ background:var(--bad); color:#fff; }
+  .skill-btn.recommend{ border-color:var(--good); box-shadow:0 0 0 3px #5ed99b33; }
+  .auto-toggle{ display:flex; align-items:center; justify-content:center; gap:6px; margin-top:8px; font-size:12.5px; color:var(--text-dim); cursor:pointer; }
+  .fighter{ position:relative; }
+  .dmg-pop{ position:absolute; left:50%; top:22%; transform:translateX(-50%); z-index:5; pointer-events:none;
+    font-family:'Baloo 2',sans-serif; font-weight:800; font-size:26px; color:#fff;
+    -webkit-text-stroke:1.5px #0008; text-shadow:0 3px 8px #0008; animation:dmgPop .9s ease-out forwards; }
+  .dmg-pop.super{ color:#ffd54f; font-size:32px; }
+  .dmg-pop.weak{ color:#c9c9d6; font-size:22px; }
+  .dmg-pop.heal{ color:#5ed99b; }
+  @keyframes dmgPop{ 0%{ opacity:0; transform:translate(-50%,10px) scale(.6); } 20%{ opacity:1; transform:translate(-50%,0) scale(1.2); } 100%{ opacity:0; transform:translate(-50%,-46px) scale(1); } }
+
+  /* ===== 믹스 타이밍 미니게임 ===== */
+  .timing-card{ text-align:center; max-width:420px; }
+  .timing-title{ font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; margin:0 0 4px; font-size:24px; }
+  .timing-desc{ font-size:13px; margin:0 0 14px; }
+  .timing-track{ position:relative; height:46px; border-radius:999px; background:#2a1d45; border:2px solid var(--line); overflow:hidden; }
+  .tz{ position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); }
+  .tz-good{ width:var(--good-w, 34%); background:#5ed99b44; }
+  .tz-perfect{ width:var(--perfect-w, 12%); background:linear-gradient(180deg,#ffe066,#ffb300); box-shadow:0 0 14px #ffd54f; }
+  .timing-cursor{ position:absolute; top:50%; left:0; transform:translate(-50%,-50%); font-size:28px; filter:drop-shadow(0 0 6px #fff); }
+  .timing-legend{ display:flex; justify-content:center; gap:12px; margin:8px 0 12px; font-size:11.5px; }
+  .tl-good{ color:#9ff0c5; } .tl-perfect{ color:#ffd54f; font-weight:800; }
+  .timing-btn{ font-size:20px; padding:12px 28px; }
+  .timing-result{ min-height:34px; margin-top:10px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:24px; }
+  .timing-result.perfect{ color:#ffd54f; animation:tPop .5s; } .timing-result.good{ color:#5ed99b; animation:tPop .5s; } .timing-result.miss{ color:var(--text-dim); }
+  @keyframes tPop{ 0%{ transform:scale(.4); } 60%{ transform:scale(1.3); } 100%{ transform:scale(1); } }
+
+  /* ===== 행운 게이지 ===== */
+  .luck-gauge{ display:flex; align-items:center; justify-content:center; gap:8px; margin:2px 0 10px; padding:8px 12px; border-radius:12px;
+    background:#5ed99b14; border:1px dashed #5ed99b66; font-size:12.5px; color:var(--text-dim); flex-wrap:wrap; }
+  .luck-gauge .clovers{ font-size:20px; letter-spacing:2px; }
+  .luck-gauge .clovers .off{ filter:grayscale(1); opacity:.3; }
+  .luck-gauge.full{ background:linear-gradient(90deg,#5ed99b33,#ffd54f33); border-style:solid; border-color:#ffd54f; color:#fff; animation:luckGlow 1.2s ease-in-out infinite; }
+  @keyframes luckGlow{ 50%{ box-shadow:0 0 18px #ffd54f88; } }
+
   .log{
     background:#140b24;
     border:1px solid var(--line);
@@ -1034,9 +1090,12 @@
       <h2>⚔️ 야생 몬스터 조우 <span class="limit-badge" id="exploreLimitBadge"></span></h2>
       <div id="gameOverBanner"></div>
       <div class="arena" id="arena"></div>
+      <div class="matchup" id="matchupHint"></div>
+      <div class="skill-bar" id="skillBar" hidden></div>
       <div class="log" id="battleLog"></div>
       <div id="resultArea"></div>
       <button class="btn" id="fightBtn">전투 시작</button>
+      <label class="auto-toggle"><input type="checkbox" id="autoBattle"> ⚡ 자동 전투 (기술을 알아서 골라요)</label>
     </div>
     <div class="legend">
       상성:
@@ -1059,6 +1118,7 @@
         <div class="mix-plus">＋</div>
         <div class="mix-slot" id="mixSlotB">?</div>
       </div>
+      <div class="luck-gauge" id="luckGauge"></div>
       <div id="boostNote"></div>
       <div id="mixPreview"></div>
       <button class="btn" id="mixBtn" disabled>믹스할 코어 2개를 선택하세요</button>
@@ -1108,6 +1168,20 @@
 </div>
 
 <div class="screen-flash" id="screenFlash"></div>
+
+<div class="overlay" id="timingOverlay">
+  <div class="overlay-card timing-card">
+    <h2 class="timing-title">🧪 융합 타이밍!</h2>
+    <p class="muted timing-desc">움직이는 별이 가운데 <b style="color:#ffd54f">황금 구역</b>에 올 때 멈추면 성공 확률이 올라가요!</p>
+    <div class="timing-track" id="timingTrack">
+      <div class="tz tz-good"></div><div class="tz tz-perfect"></div>
+      <div class="timing-cursor" id="timingCursor">⭐</div>
+    </div>
+    <div class="timing-legend"><span class="tl-good">GOOD 성공률↑</span><span class="tl-perfect">PERFECT 성공률↑↑</span></div>
+    <button class="btn timing-btn" id="timingStopBtn">✋ 멈춰!</button>
+    <div class="timing-result" id="timingResult"></div>
+  </div>
+</div>
 
 <div class="overlay" id="mixOverlay">
   <div class="overlay-card">
@@ -1369,6 +1443,7 @@
     renderTimer();
     if (timeLeftMs() <= 0){
       timeUp = true;
+      if (bs && !bs.over) renderSkillBar(); // 싸우던 중이면 남은 전투는 자동으로 마무리
       renderRank();
       renderArena();
       renderMixGrid();
@@ -1655,9 +1730,13 @@
     activeCoreId = cores[0].id;
     wild = genWild(stage);
     battleBusy = false;
+    bs = null;
+    const sb = document.getElementById('skillBar'); if (sb){ sb.hidden = true; sb.innerHTML = ''; }
+    document.getElementById('fightBtn').hidden = false;
     mixBusy = false;
     boostActive = false;
     timeBought = 0;
+    luck = 0;
     score = 0;
     Rank.submitted = false;
     renderScore();
@@ -1746,6 +1825,11 @@
         <div class="hp-text" id="hpTextW">${wild.hp} / ${wild.maxHp}</div>
       </div>
     `;
+    renderMatchup();
+    if (bs && !bs.over){ // 전투 도중 화면이 다시 그려져도 체력은 그대로
+      setHp('p', Math.max(0, bs.pHp), bs.p.maxHp);
+      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
+    }
   }
 
   function setHp(who, cur, max){
@@ -1888,6 +1972,80 @@
     } catch(e){ /* noise layer is a bonus, ignore failures */ }
   }
 
+  // ===== 선택하는 전투: 내 차례마다 기술을 고르고, 상대는 자동으로 반격해요 =====
+  const ELEMENT_SKILLS = {
+    fire:     { name:'불꽃펀치',     icon:'🔥' },
+    water:    { name:'물방울 대포',  icon:'💧' },
+    grass:    { name:'잎사귀 커터',  icon:'🍃' },
+    electric: { name:'찌릿 번개',    icon:'⚡' },
+    earth:    { name:'몽돌 던지기',  icon:'🪨' },
+  };
+  const SKILL_COOLDOWN = 2;   // 속성 기술은 한 번 쓰면 다음 차례에 쉬어요
+  const HEAL_USES = 2;        // 응원하기는 전투마다 2번
+  let bs = null;              // 진행 중인 전투 상태
+
+  function calcDamage(atk, def, mult, power){
+    return Math.max(2, Math.round(atk * power * mult - def * 0.4 + (Math.random()*2 - 1)));
+  }
+  function popNumber(who, text, cls){
+    const host = document.getElementById(who === 'p' ? 'fighterP' : 'fighterW');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'dmg-pop ' + (cls || '');
+    el.textContent = text;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+  function battleLog(html){
+    const log = document.getElementById('battleLog');
+    const line = document.createElement('div');
+    line.innerHTML = html;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+  function renderMatchup(){
+    const el = document.getElementById('matchupHint');
+    const p = activeCore();
+    if (!el) return;
+    if (!p || !wild){ el.innerHTML = ''; return; }
+    const m = typeMultiplier(p.elementKey, wild.elementKey);
+    const pe = ELEMENTS[p.elementKey], we = ELEMENTS[wild.elementKey];
+    el.innerHTML = m > 1 ? `💡 ${pe.emoji}${pe.name} → ${we.emoji}${we.name}: <b class="good">상성 유리! 속성 기술이 아주 세요</b>`
+      : m < 1 ? `💡 ${pe.emoji}${pe.name} → ${we.emoji}${we.name}: <b class="bad">상성 불리… 몸통박치기가 나아요 (다른 코어로 바꿔도 돼요)</b>`
+      : `💡 ${pe.emoji}${pe.name} → ${we.emoji}${we.name}: 보통 상성`;
+  }
+  function bestSkill(){
+    if (!bs) return 'tackle';
+    const m = typeMultiplier(bs.p.elementKey, wild.elementKey);
+    if (bs.pHp <= bs.p.maxHp * 0.35 && bs.heals > 0) return 'heal';
+    if (bs.cd === 0 && m >= 1) return 'element';
+    return 'tackle';
+  }
+  function renderSkillBar(){
+    const bar = document.getElementById('skillBar');
+    if (!bs || bs.over){ bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    const p = bs.p;
+    const m = typeMultiplier(p.elementKey, wild.elementKey);
+    const es = ELEMENT_SKILLS[p.elementKey];
+    const tag = m > 1 ? '<span class="sk-tag good">효과 굉장!</span>' : (m < 1 ? '<span class="sk-tag bad">효과 별로</span>' : '');
+    const rec = bestSkill();
+    const lock = !bs.myTurn;
+    bar.innerHTML = `
+      <button type="button" class="skill-btn ${rec==='tackle'?'recommend':''}" data-sk="tackle" ${lock?'disabled':''}>
+        <span class="sk-icon">💥</span><span class="sk-name">몸통박치기</span><span class="sk-desc">상성 상관없이 보통 피해</span></button>
+      <button type="button" class="skill-btn ${rec==='element'?'recommend':''}" data-sk="element" ${lock || bs.cd>0 ?'disabled':''}>
+        ${tag}<span class="sk-icon">${es.icon}</span><span class="sk-name">${es.name}</span>
+        <span class="sk-desc">${bs.cd>0 ? `충전 중… ${bs.cd}턴` : '강한 속성 공격 (상성 영향)'}</span></button>
+      <button type="button" class="skill-btn ${rec==='heal'?'recommend':''}" data-sk="heal" ${lock || bs.heals<=0 || bs.pHp>=p.maxHp ?'disabled':''}>
+        <span class="sk-icon">📣</span><span class="sk-name">응원하기</span><span class="sk-desc">체력 회복 (${bs.heals}번 남음)</span></button>`;
+    bar.querySelectorAll('.skill-btn').forEach(b => b.onclick = () => playerMove(b.dataset.sk));
+    // 자동 전투이거나 시간이 끝났으면 알아서 진행
+    if (bs.myTurn && (document.getElementById('autoBattle').checked || timeUp)){
+      setTimeout(() => { if (bs && bs.myTurn && !bs.over) playerMove(bestSkill()); }, timeUp ? 200 : 450);
+    }
+  }
+
   function startBattle(){
     if (battleBusy) return;
     const p = activeCore();
@@ -1895,35 +2053,71 @@
     if (timeUp) return;
     battleBusy = true;
     document.getElementById('fightBtn').disabled = true;
+    document.getElementById('fightBtn').hidden = true;
     document.getElementById('resultArea').innerHTML = '';
-    const log = document.getElementById('battleLog');
-    log.innerHTML = '';
+    document.getElementById('battleLog').innerHTML = '';
+    bs = { p, pHp: p.hp, wHp: wild.hp, cd: 0, heals: HEAL_USES, myTurn: true, over: false };
+    battleLog(`⚔️ <b>${p.name}</b> vs <b>${wild.name}</b>! 기술을 골라 주세요.`);
+    renderSkillBar();
+  }
 
-    const result = simulateBattle(p, wild);
-    let i = 0;
-    function nextStep(){
-      if (i >= result.steps.length){
-        finishBattle(result.winner, p);
-        return;
-      }
-      const s = result.steps[i];
-      const actorName = s.actor === 'p' ? p.name : wild.name;
-      const targetWho = s.actor === 'p' ? 'w' : 'p';
-      shakeFighter(targetWho);
-      setHp(targetWho, s.hpAfter, s.actor === 'p' ? wild.maxHp : p.maxHp);
-      if (s.actor === 'p'){
-        playAttackSound(p.elementKey); // sound depends on MY monster's element
-      } else {
-        playHitSound(); // MY monster got hit - always the same sound
-      }
-      const line = document.createElement('div');
-      line.innerHTML = `<b>${actorName}</b>의 공격! <b style="color:var(--accent)">${s.dmg}</b>의 피해.${multLabel(s.mult)}`;
-      log.appendChild(line);
-      log.scrollTop = log.scrollHeight;
-      i++;
-      setTimeout(nextStep, 550);
+  function endBattle(winner){
+    if (!bs || bs.over) return;
+    bs.over = true;
+    renderSkillBar();
+    const p = bs.p;
+    document.getElementById('fightBtn').hidden = false;
+    setTimeout(() => { bs = null; finishBattle(winner, p); }, 450);
+  }
+
+  function playerMove(kind){
+    if (!bs || !bs.myTurn || bs.over) return;
+    const p = bs.p;
+    if (kind === 'element' && bs.cd > 0) kind = 'tackle';
+    if (kind === 'heal' && bs.heals <= 0) kind = 'tackle';
+    bs.myTurn = false;
+    if (bs.cd > 0) bs.cd -= 1;
+
+    if (kind === 'heal'){
+      const amt = Math.round(p.maxHp * 0.35);
+      bs.pHp = Math.min(p.maxHp, bs.pHp + amt);
+      bs.heals -= 1;
+      setHp('p', bs.pHp, p.maxHp);
+      popNumber('p', '+' + amt, 'heal');
+      playTone(520, 880, 0.25, 'sine', 0.14);
+      battleLog(`📣 <b>${p.name}</b>에게 응원! 체력 <b style="color:var(--good)">${amt}</b> 회복.`);
+    } else {
+      const isEl = kind === 'element';
+      const mult = isEl ? typeMultiplier(p.elementKey, wild.elementKey) : 1;
+      const dmg = calcDamage(p.atk, wild.def, mult, isEl ? 1.45 : 1);
+      if (isEl) bs.cd = SKILL_COOLDOWN;
+      bs.wHp -= dmg;
+      shakeFighter('w');
+      setHp('w', Math.max(0, bs.wHp), wild.maxHp);
+      popNumber('w', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
+      playAttackSound(p.elementKey);
+      const skName = isEl ? `${ELEMENT_SKILLS[p.elementKey].icon} ${ELEMENT_SKILLS[p.elementKey].name}` : '💥 몸통박치기';
+      battleLog(`<b>${p.name}</b>의 ${skName}! <b style="color:var(--accent)">${dmg}</b>의 피해.${multLabel(mult)}`);
+      if (bs.wHp <= 0){ endBattle('p'); return; }
     }
-    setTimeout(nextStep, 300);
+    renderSkillBar();
+    setTimeout(wildMove, 600);
+  }
+
+  function wildMove(){
+    if (!bs || bs.over) return;
+    const p = bs.p;
+    const mult = typeMultiplier(wild.elementKey, p.elementKey);
+    const dmg = calcDamage(wild.atk, p.def, mult, 1);
+    bs.pHp -= dmg;
+    shakeFighter('p');
+    setHp('p', Math.max(0, bs.pHp), p.maxHp);
+    popNumber('p', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
+    playHitSound();
+    battleLog(`<b>${wild.name}</b>의 공격! <b style="color:var(--accent)">${dmg}</b>의 피해.${multLabel(mult)}`);
+    if (bs.pHp <= 0){ endBattle('w'); return; }
+    bs.myTurn = true;
+    renderSkillBar();
   }
 
   function finishBattle(winner, p){
@@ -2069,6 +2263,7 @@
     }
     fillSlot(slotA, a);
     fillSlot(slotB, b);
+    renderLuckGauge();
     const bn = document.getElementById('boostNote');
     if (bn) bn.innerHTML = boostActive ? '<div class="boost-badge">🍀 강화 확률 증가권 적용 중 · 다음 믹스 성공 확률 +15%</div>' : '';
 
@@ -2343,10 +2538,87 @@
     renderLimitBadges();
     const pv = computeMixResult(a, b);
     const resultGrade = gradeForTier(pv.tier);
-    const usedBoost = boostActive;
-    const failRate = Math.max(0, mixFailRate(resultGrade) - (usedBoost ? BOOST_AMOUNT : 0));
-    boostActive = false; // 믹스 1회에 사용되고 사라짐
+    if (luck >= LUCK_MAX){
+      resolveMix(a, b, pv, resultGrade, 'lucky'); // 행운 게이지 MAX → 타이밍 게임 없이 무조건 성공
+    } else if (resultGrade <= 1){
+      resolveMix(a, b, pv, resultGrade, 'none');
+    } else {
+      playTimingGame(resultGrade, zone => resolveMix(a, b, pv, resultGrade, zone));
+    }
+  }
+
+  // ===== 믹스 타이밍 미니게임 =====
+  const TIMING_BONUS = { perfect: 0.25, good: 0.10, miss: 0 };
+  const TIMING_SPEED = { 2: 1500, 3: 1300, 4: 1100, 5: 950 }; // 한 번 왕복(ms): 높은 등급일수록 빨라요
+  function playTimingGame(grade, done){
+    const ov = document.getElementById('timingOverlay');
+    const cursor = document.getElementById('timingCursor');
+    const track = document.getElementById('timingTrack');
+    const btn = document.getElementById('timingStopBtn');
+    const res = document.getElementById('timingResult');
+    const perfectW = grade >= 5 ? 9 : 12, goodW = 34;
+    track.style.setProperty('--perfect-w', perfectW + '%');
+    track.style.setProperty('--good-w', goodW + '%');
+    res.textContent = ''; res.className = 'timing-result';
+    btn.disabled = false;
+    ov.classList.add('show');
+    const period = TIMING_SPEED[grade] || 1300;
+    const t0 = performance.now() + Math.random() * period; // 시작 위치를 매번 다르게
+    let pos = 0, raf = 0, stopped = false;
+    function frame(now){
+      const ph = ((now - t0) % period + period) % period / period; // 0~1
+      pos = ph < 0.5 ? ph * 2 : 2 - ph * 2;                        // 0→1→0
+      cursor.style.left = (pos * 100) + '%';
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    const autoMiss = setTimeout(() => stop(), 6000);
+    function stop(){
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(raf);
+      clearTimeout(autoMiss);
+      btn.disabled = true;
+      document.removeEventListener('keydown', onKey);
+      const dist = Math.abs(pos - 0.5) * 100; // 가운데에서 떨어진 거리(%)
+      const zone = dist <= perfectW / 2 ? 'perfect' : (dist <= goodW / 2 ? 'good' : 'miss');
+      res.textContent = zone === 'perfect' ? 'PERFECT! ✨' : (zone === 'good' ? 'GOOD! 👍' : 'MISS… 😅');
+      res.className = 'timing-result ' + zone;
+      if (zone === 'perfect') playTone(880, 1760, 0.25, 'triangle', 0.16);
+      else if (zone === 'good') playTone(660, 990, 0.18, 'triangle', 0.13);
+      else playTone(300, 180, 0.2, 'sine', 0.1);
+      setTimeout(() => { ov.classList.remove('show'); done(zone); }, 800);
+    }
+    function onKey(e){ if (e.code === 'Space' || e.key === 'Enter'){ e.preventDefault(); stop(); } }
+    btn.onclick = stop;
+    track.onclick = stop;
+    document.addEventListener('keydown', onKey);
+  }
+
+  // ===== 행운 게이지: 실패할 때마다 🍀 한 칸, 3칸이면 다음 믹스 무조건 성공 =====
+  const LUCK_MAX = 2; // 믹스가 한 판에 3번이라, 2번 실패하면 세 번째는 무조건 성공
+  let luck = 0;
+  function renderLuckGauge(){
+    const el = document.getElementById('luckGauge');
+    if (!el) return;
+    const full = luck >= LUCK_MAX;
+    let cl = '';
+    for (let i = 0; i < LUCK_MAX; i++) cl += `<span class="${i < luck ? '' : 'off'}">🍀</span>`;
+    el.classList.toggle('full', full);
+    el.innerHTML = `<span>행운 게이지</span><span class="clovers">${cl}</span><span>${full ? '<b>MAX! 다음 믹스는 무조건 성공!</b>' : '믹스에 실패하면 한 칸씩 차요'}</span>`;
+  }
+
+  function resolveMix(a, b, pv, resultGrade, zone){
+    const lucky = zone === 'lucky';
+    const usedBoost = !lucky && boostActive;
+    const timingBonus = TIMING_BONUS[zone] || 0;
+    const failRate = lucky ? 0 : Math.max(0, mixFailRate(resultGrade) - (usedBoost ? BOOST_AMOUNT : 0) - timingBonus);
+    if (usedBoost) boostActive = false; // 믹스 1회에 사용되고 사라짐 (행운 성공 때는 아껴 둠)
     const isFail = Math.random() < failRate;
+    luck = isFail ? Math.min(LUCK_MAX, luck + 1) : 0;
+    const extra = (lucky ? '<br><span style="color:#ffd54f">🍀 행운 게이지 MAX로 무조건 성공!</span>' : '')
+      + (zone === 'perfect' ? '<br><span style="color:#ffd54f">✨ PERFECT 타이밍 보너스!</span>' : (zone === 'good' ? '<br><span style="color:#9ff0c5">👍 GOOD 타이밍 보너스!</span>' : ''))
+      + (isFail ? `<br><span style="color:#9ff0c5">🍀 행운 게이지 +1 (${luck}/${LUCK_MAX})${luck >= LUCK_MAX ? ' · 다음 믹스는 무조건 성공!' : ''}</span>` : '');
 
     const overlay = document.getElementById('mixOverlay');
     const stageDiv = document.getElementById('mixingStage');
@@ -2364,11 +2636,11 @@
     setTimeout(() => {
       if (isFail){
         stageDiv.innerHTML = `<div class="mix-result-orb mix-fail">💥</div>`;
-        resultText.innerHTML = `<b style="color:var(--bad); font-size:14px;">믹스 실패...</b><br>코어가 불안정하게 반응해 재료 중 하나가 소멸했습니다.${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권이 사용되었어요</span>' : ''}`;
+        resultText.innerHTML = `<b style="color:var(--bad); font-size:14px;">믹스 실패...</b><br>코어가 불안정하게 반응해 재료 중 하나가 소멸했습니다.${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권이 사용되었어요</span>' : ''}${extra}`;
       } else {
         const pvRank = rankOf(pv.tier);
         stageDiv.innerHTML = `<div class="mix-result-orb">${gradeRingHtml(pv.tier, pv.elementKey, artOf(pv), 'big', 'ring-big')}</div>`;
-        resultText.innerHTML = `<b style="color:${pvRank.color}; font-size:14px;">${pvRank.name}</b> · <b style="color:var(--text); font-size:14px;">${pv.name}</b><br>새로운 코어가 탄생했습니다!${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권 효과!</span>' : ''}`;
+        resultText.innerHTML = `<b style="color:${pvRank.color}; font-size:14px;">${pvRank.name}</b> · <b style="color:var(--text); font-size:14px;">${pv.name}</b><br>새로운 코어가 탄생했습니다!${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권 효과!</span>' : ''}${extra}`;
         triggerScreenFlash(pvRank.color);
       }
       closeBtn.style.display = 'inline-flex';
@@ -2435,6 +2707,7 @@
   });
 
   document.getElementById('fightBtn').addEventListener('click', startBattle);
+  document.getElementById('autoBattle').addEventListener('change', () => { if (bs && !bs.over) renderSkillBar(); });
   document.getElementById('mixBtn').addEventListener('click', doMix);
   document.getElementById('prevStageBtn').addEventListener('click', goToPreviousStage);
   document.getElementById('resetGameBtn').addEventListener('click', openResetConfirm);
