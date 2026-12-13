@@ -1227,6 +1227,8 @@
   .skill-cutin .ci-tag{ font-size:13px; background:#fff; color:#6a3db0; border-radius:999px; padding:2px 10px; }
   @keyframes cutinL{ 0%{ transform:translateX(-110%) skewX(-12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(4%); opacity:1; } 100%{ transform:translateX(110%) skewX(-12deg); opacity:0; } }
   @keyframes cutinR{ 0%{ transform:translateX(110%) skewX(12deg); opacity:0; } 25%{ transform:none; opacity:1; } 75%{ transform:translateX(-4%); opacity:1; } 100%{ transform:translateX(-110%) skewX(12deg); opacity:0; } }
+  .arena-flash{ position:absolute; inset:0; z-index:6; pointer-events:none; background:radial-gradient(circle at 72% 60%, #fff 0%, var(--ec) 30%, transparent 70%); animation:arenaFlash .45s ease-out forwards; }
+  @keyframes arenaFlash{ 0%{ opacity:0; } 20%{ opacity:.75; } 100%{ opacity:0; } }
   .big-mon.powerup{ animation:powerUp .65s ease-in-out; }
   .big-mon.powerup img{ filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 22px var(--gc, #ffd54f)) brightness(1.15); }
   @keyframes powerUp{ 0%,100%{ transform:none; } 30%{ transform:scale(1.12) translateY(-6px); } 60%{ transform:scale(1.08) translateY(-3px) rotate(-3deg); } }
@@ -2475,7 +2477,13 @@
         if (sp.animate) sp.animate([{ transform:T(to.x, to.y, 1.05, 0), opacity:1 }, { transform:T(to.x, to.y, 1.7, 25*flip), opacity:0 }],
                                    { duration:420, easing:'ease-out', fill:'forwards' });
         setTimeout(() => sp.remove(), 440);
-        if (sk.sig) triggerScreenFlash((ELEMENTS[elKey] && ELEMENTS[elKey].hex) || '#ffffff');
+        if (sk.sig){ // 전투장 안에서만 속성 색으로 번쩍
+          const fl = document.createElement('div');
+          fl.className = 'arena-flash';
+          fl.style.setProperty('--ec', (ELEMENTS[elKey] && ELEMENTS[elKey].hex) || '#ffffff');
+          arena.appendChild(fl);
+          setTimeout(() => fl.remove(), 500);
+        }
         for (let i = 0; i < hits; i++){
           setTimeout(() => {
             if (!bs) return;
