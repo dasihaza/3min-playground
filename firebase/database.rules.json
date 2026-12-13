@@ -24,6 +24,28 @@
           }
         }
       }
+    },
+    "stats": {
+      "daily": {
+        ".read": true,
+        "$date": {
+          "$slug": {
+            ".write": "$date.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && $slug.matches(/^[a-z0-9-]{1,40}$/)",
+            "v": {
+              ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= 1 && newData.val() <= 1) || (data.exists() && newData.val() > data.val() && newData.val() <= data.val() + 1))"
+            },
+            "u": {
+              ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= 1 && newData.val() <= 1) || (data.exists() && newData.val() > data.val() && newData.val() <= data.val() + 1))"
+            },
+            "s": {
+              ".validate": "newData.isNumber() && ((!data.exists() && newData.val() >= 1 && newData.val() <= 120) || (data.exists() && newData.val() > data.val() && newData.val() <= data.val() + 120))"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
     }
   }
 }
