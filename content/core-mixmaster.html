@@ -1026,6 +1026,185 @@
     .hero h1{font-size:27px;}
     .orb.big{width:88px;height:88px;font-size:40px;}
   }
+
+  /* ======================================================================
+     v3 공원 테마: 시작 화면과 같은 밝은 공원 분위기로 게임 화면 통일
+     ====================================================================== */
+  :root{
+    --bg-1:#dff3ff; --bg-2:#eafbe9;
+    --surface:#ffffff; --surface-2:#f4f1ff; --surface-3:#ebe5ff;
+    --line: rgba(110,80,170,.16);
+    --text:#3d2a5c; --text-dim:#7a6b98;
+    --accent:#ff5fa8; --accent-dim:#ff5fa833;
+    --good:#22b573; --bad:#f0505a;
+  }
+  body{
+    background: linear-gradient(180deg,#bfe6ff 0%,#e3f6ff 38%,#e9fbe4 100%);
+    padding-bottom:120px;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:url('https://d8j0ntlcm91z4.cloudfront.net/user_3KgiFhRaUqykwJwMQgHPG02WtxT/hf_20261206_112242_bff78561-18c5-4634-acb6-4adfd3e20b0a.png') center bottom / cover no-repeat;
+    opacity:.28; filter:blur(6px) saturate(1.1);
+  }
+  .hero h1{
+    font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; font-size:40px;
+    background:none; -webkit-background-clip:initial; background-clip:initial;
+    color:#ff7a59; -webkit-text-stroke:5px #fff; paint-order:stroke fill;
+    text-shadow:0 4px 0 #f2b8d6, 0 8px 18px #7b2cbf33;
+  }
+  .hero-eyebrow{ color:#7b2cbf; }
+  .hero p{ color:#5d4b80; }
+  .stat-chip{ background:#ffffffe6; border:2px solid #fff; box-shadow:0 3px 0 #e2d7ff, 0 6px 14px #7b2cbf1a; color:var(--text); }
+  .stat-chip b{ color:#ff5fa8; }
+  .card{
+    background:#ffffffee; border:3px solid #fff; border-radius:24px;
+    box-shadow:0 6px 0 #e4dcf7, 0 12px 30px #6a4aa01f;
+  }
+  .card h2{ font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; font-size:20px; color:#6a3db0; }
+  .btn{ font-family:'Jua','Baloo 2',sans-serif; font-weight:400; font-size:17px; border-radius:999px;
+    background:linear-gradient(180deg,#ff8cc6,#ff5fa8); box-shadow:0 5px 0 #d9468c, 0 10px 18px #ff5fa840; }
+  .btn:hover{ box-shadow:0 6px 0 #d9468c, 0 12px 22px #ff5fa855; }
+  .btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #d9468c; }
+  .btn.ghost{ background:#fff; color:#6a3db0; border:2px solid #e2d7ff; box-shadow:0 3px 0 #e2d7ff; }
+  .btn:disabled{ box-shadow:none; }
+  .log{ background:#f7f4ff; color:#5d4b80; border:2px solid #ece6ff; }
+  .hpbar-track{ background:#ffffffcc; border:2px solid #fff; height:12px; }
+  .day-over-banner{ background:linear-gradient(135deg,#fff4fb,#f1ebff); border:2px solid #f2d9ff; color:#5d4b80; }
+  .boost-badge{ color:#178a57; } .boost-row span,.boost-row b{ color:#178a57 !important; }
+  .rank-msg.ok{ color:#178a57; }
+  .deed-title{ color:#b86e00; } .deed-btn{ color:#a35f00; } .deed-btn.done{ color:#178a57; }
+  .timing-track{ background:#eef0ff; }
+  .tl-good{ color:#178a57; } .tl-perfect{ color:#c98a00; }
+  .luck-gauge.full{ color:#7a5b00; }
+  .skill-btn{ background:#fff; border:3px solid #ece6ff; box-shadow:0 4px 0 #e4dcf7; }
+  .skill-btn .sk-name{ font-family:'Jua',sans-serif; font-weight:400; font-size:15px; }
+  .skill-btn.recommend{ border-color:#7fdcaa; box-shadow:0 4px 0 #7fdcaa, 0 0 0 4px #5ed99b33; }
+  .overlay-card{ border:4px solid #fff; border-radius:24px; box-shadow:0 20px 60px #0005; }
+  .core-card, .shop-item, .mix-slot, .preview-box, .fortune-row, .rank-board li, .score-table div{ border-color:#ece6ff; }
+  .tab-btn.active{ color:#fff; }
+
+  /* ---------- 공원 전투장 ---------- */
+  .arena.park-arena{
+    position:relative; display:block; height:clamp(270px, 62vw, 340px); margin:0 -6px 12px;
+    border-radius:20px; overflow:hidden; border:3px solid #fff;
+    background:#bfe6ff center 70% / cover no-repeat; box-shadow:inset 0 -30px 40px #0000000d, 0 6px 0 #e4dcf7;
+  }
+  .stage-tag{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:4; white-space:nowrap;
+    font-family:'Jua',sans-serif; font-size:13.5px; color:#6a3db0; background:#ffffffe6;
+    padding:4px 14px 3px; border-radius:999px; box-shadow:0 3px 0 #e2d7ff;
+  }
+  .park-arena .fighter{ position:absolute; bottom:6%; width:46%; text-align:center; z-index:2; }
+  .park-arena .fighter.me{ left:2%; }
+  .park-arena .fighter.foe{ right:2%; }
+  .plate{
+    position:absolute; left:50%; transform:translateX(-50%); top:auto; bottom:calc(100% + 6px); width:min(170px, 96%);
+    background:#ffffffe8; border-radius:14px; padding:5px 8px 6px; box-shadow:0 3px 0 #0000001a; z-index:3;
+  }
+  .plate .fighter-name{ margin:0; font-family:'Jua',sans-serif; font-weight:400; font-size:14px; color:#3d2a5c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .plate .plate-sub{ font-size:10.5px; color:#7a6b98; display:flex; justify-content:center; gap:6px; }
+  .plate .plate-sub b{ font-weight:800; }
+  .plate .hpbar-track{ margin-top:4px; height:10px; background:#eee8fb; border:none; }
+  .plate .hp-text{ margin-top:1px; font-size:10px; }
+  .park-arena .vs{
+    position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); z-index:3;
+    font-family:'Jua',sans-serif; font-size:26px; color:#fff; -webkit-text-stroke:5px #ff5fa8; paint-order:stroke fill;
+    text-shadow:0 3px 0 #c13b7f; animation:vsPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes vsPulse{ 50%{ transform:translate(-50%,-50%) scale(1.15) rotate(-4deg); } }
+  .mon-stage{ position:relative; display:inline-block; }
+  .mon-shadow{
+    position:absolute; left:50%; bottom:2px; width:70%; height:16px; transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, #3d2a5c40, transparent 70%); border-radius:50%;
+  }
+  .mon-shadow.glow{ background:radial-gradient(ellipse at center, var(--gc) 0%, transparent 70%); opacity:.75; height:22px; }
+  .big-mon{
+    position:relative; width:var(--sz,130px); height:var(--sz,130px); display:flex; align-items:flex-end; justify-content:center;
+    transform-origin:50% 100%; animation:monIdle 1.6s ease-in-out infinite;
+  }
+  .big-mon img{ width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 0 #ffffffaa) drop-shadow(0 6px 10px #0000002a); pointer-events:none; user-select:none; }
+  .big-mon .emo{ font-size:calc(var(--sz,130px) * .62); line-height:1; }
+  .big-mon.g3 img, .big-mon.g4 img, .big-mon.g5 img{ filter:drop-shadow(0 0 10px var(--gc)) drop-shadow(0 6px 10px #0000002a); }
+  .big-mon .spark{ font-size:16px; }
+  .big-mon .crown{ font-size:24px; top:-8px; }
+  .foe .big-mon{ animation-delay:-.8s; }
+  @keyframes monIdle{
+    0%,100%{ transform:translateY(0) scale(1,1); }
+    45%{ transform:translateY(-8px) scale(.97,1.04); }
+    60%{ transform:translateY(0) scale(1.05,.95); }
+  }
+  .big-mon.lunge-r{ animation:lungeR .38s cubic-bezier(.3,1.6,.5,1); }
+  .big-mon.lunge-l{ animation:lungeL .38s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes lungeR{ 0%{ transform:none; } 40%{ transform:translate(46%, -12%) rotate(10deg) scale(1.08); } 100%{ transform:none; } }
+  @keyframes lungeL{ 0%{ transform:none; } 40%{ transform:translate(-46%, -12%) rotate(-10deg) scale(1.08); } 100%{ transform:none; } }
+  .big-mon.hurt{ animation:hurt .45s; }
+  .big-mon.hurt img, .big-mon.hurt .emo{ filter:brightness(1.6) sepia(.6) hue-rotate(-30deg) saturate(3) drop-shadow(0 0 8px #ff4d4d); }
+  @keyframes hurt{
+    0%,100%{ transform:none; } 15%{ transform:translateX(-10px) rotate(-6deg) scale(.94,1.04); }
+    35%{ transform:translateX(9px) rotate(5deg); } 55%{ transform:translateX(-6px); } 75%{ transform:translateX(4px); }
+  }
+  .hit-star{
+    position:absolute; left:50%; top:45%; z-index:6; pointer-events:none; font-size:22px; color:#ffd54f;
+    text-shadow:0 0 6px #fff, 0 0 10px #ffb300; animation:starBurst .6s ease-out forwards;
+  }
+  @keyframes starBurst{
+    0%{ transform:translate(-50%,-50%) scale(.3) rotate(0); opacity:1; }
+    100%{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(160deg); opacity:0; }
+  }
+  .hit-ring{ position:absolute; left:50%; top:48%; width:20px; height:20px; border-radius:50%; z-index:5; pointer-events:none;
+    border:4px solid #fff; transform:translate(-50%,-50%); animation:ringOut .4s ease-out forwards; }
+  @keyframes ringOut{ to{ width:130px; height:130px; opacity:0; border-width:1px; } }
+  .shake-sm{ animation:shakeSm .3s; } .shake-lg{ animation:shakeLg .45s; }
+  @keyframes shakeSm{ 25%{ transform:translate(-3px,2px); } 50%{ transform:translate(3px,-2px); } 75%{ transform:translate(-2px,1px); } }
+  @keyframes shakeLg{ 15%{ transform:translate(-8px,4px) rotate(-.6deg); } 35%{ transform:translate(8px,-5px) rotate(.6deg); }
+    55%{ transform:translate(-6px,3px); } 75%{ transform:translate(4px,-2px); } }
+  .dmg-pop{ top:-4%; }
+
+  /* ---------- 진화 컷신 ---------- */
+  .mixing-stage{ height:auto; min-height:120px; }
+  .evo-wrap{ display:flex; flex-direction:column; align-items:center; }
+  .evo-scene{ position:relative; width:220px; height:220px; margin:0 auto; display:flex; align-items:center; justify-content:center; }
+  .evo-rays{
+    position:absolute; inset:-40px; border-radius:50%; opacity:0;
+    background:repeating-conic-gradient(from 0deg, var(--gc) 0 8deg, transparent 8deg 22deg);
+    -webkit-mask:radial-gradient(circle, #000 20%, transparent 68%); mask:radial-gradient(circle, #000 20%, transparent 68%);
+    animation:raysIn .5s .15s ease-out forwards, raysSpin 6s linear infinite;
+  }
+  @keyframes raysIn{ to{ opacity:.85; } }
+  @keyframes raysSpin{ to{ transform:rotate(360deg); } }
+  .evo-burst{ position:absolute; width:30px; height:30px; border-radius:50%; background:#fff; box-shadow:0 0 40px 20px #fff, 0 0 80px 40px var(--gc);
+    animation:burst .7s ease-out forwards; }
+  @keyframes burst{ 0%{ transform:scale(.2); opacity:1; } 60%{ transform:scale(6); opacity:.9; } 100%{ transform:scale(9); opacity:0; } }
+  .evo-mon{ position:relative; --sz:170px; opacity:0; animation:evoPop .6s .35s cubic-bezier(.3,1.7,.5,1) forwards; }
+  .evo-mon .big-mon{ animation:monIdle 1.6s 1s ease-in-out infinite; }
+  @keyframes evoPop{ 0%{ opacity:0; transform:scale(.1) rotate(-30deg); } 100%{ opacity:1; transform:none; } }
+  .evo-title{ font-family:'Jua',sans-serif; font-size:26px; color:#ff7a59; -webkit-text-stroke:4px #fff; paint-order:stroke fill;
+    text-shadow:0 3px 0 #f2b8d6; margin-top:4px; opacity:0; animation:evoPop .5s .7s forwards; }
+  .mix-swirl.charging{ animation:charge 1.3s ease-in forwards; }
+  @keyframes charge{ 0%{ transform:none; filter:none; } 70%{ transform:scale(1.1) rotate(200deg); filter:brightness(1.6); } 100%{ transform:scale(.2) rotate(540deg); filter:brightness(3); opacity:0; } }
+
+  /* ---------- 하단 아이콘 메뉴 ---------- */
+  .tabs{
+    position:fixed; left:50%; bottom:max(10px, env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:60;
+    width:min(620px, calc(100% - 16px)); margin:0; padding:7px; gap:6px;
+    background:#ffffffee; border:3px solid #fff; border-radius:24px; box-shadow:0 8px 28px #6a4aa040, 0 4px 0 #e4dcf7;
+    backdrop-filter:blur(6px);
+  }
+  .tab-btn{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    min-height:62px; padding:6px 2px; border-radius:18px; color:#7a6b98;
+    font-family:'Jua','Do Hyeon',sans-serif; font-weight:400; font-size:13px;
+  }
+  .tab-btn .ti{ font-size:26px; line-height:1; transition:transform .2s; }
+  .tab-btn.active{ background:linear-gradient(180deg,#ff8cc6,#ff5fa8); box-shadow:0 4px 0 #d9468c; }
+  .tab-btn.active .ti{ transform:translateY(-2px) scale(1.12); }
+  .tab-btn:not(.active):hover{ background:#f4f1ff; color:#6a3db0; }
+  .retreat-btn{ margin:10px auto 0; display:flex; }
+  @media (max-width:420px){ .tab-btn{ font-size:11.5px; min-height:56px; } .tab-btn .ti{ font-size:23px; } }
+  @media (prefers-reduced-motion: reduce){
+    .big-mon, .park-arena .vs, .evo-rays{ animation:none !important; }
+  }
 </style>
 <link rel="stylesheet" href="../assets/guide.css">
 </head>
@@ -1076,12 +1255,11 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="explore">⚔️ 탐험</button>
-    <button class="tab-btn" data-tab="mix">🧬 믹스 랩</button>
-    <button class="tab-btn" data-tab="inventory">📦 보유 코어</button>
-    <button class="tab-btn" data-tab="shop">🛒 상점</button>
-    <button class="tab-btn" data-tab="rank">🏆 랭킹</button>
-    <button class="tab-btn retreat-btn" id="prevStageBtn" title="한 단계 쉬운 스테이지로 돌아갑니다">⬅️ 이전 스테이지</button>
+    <button class="tab-btn active" data-tab="explore"><span class="ti">⚔️</span>탐험</button>
+    <button class="tab-btn" data-tab="mix"><span class="ti">🧪</span>믹스</button>
+    <button class="tab-btn" data-tab="inventory"><span class="ti">🎒</span>내 몬스터</button>
+    <button class="tab-btn" data-tab="shop"><span class="ti">🛒</span>상점</button>
+    <button class="tab-btn" data-tab="rank"><span class="ti">🏆</span>랭킹</button>
   </div>
 
   <!-- EXPLORE -->
@@ -1096,6 +1274,7 @@
       <div id="resultArea"></div>
       <button class="btn" id="fightBtn">전투 시작</button>
       <label class="auto-toggle"><input type="checkbox" id="autoBattle"> ⚡ 자동 전투 (기술을 알아서 골라요)</label>
+      <button class="btn ghost small retreat-btn" id="prevStageBtn" title="한 단계 쉬운 스테이지로 돌아갑니다">⬅️ 쉬운 스테이지로 돌아가기</button>
     </div>
     <div class="legend">
       상성:
@@ -1806,24 +1985,21 @@
     const wEl = ELEMENTS[wild.elementKey];
     const pRank = rankOf(p.tier);
     const wRank = rankOf(wild.tier);
+    const park = parkFor(stage);
+    arena.classList.add('park-arena');
+    arena.style.backgroundImage = `url('${ART_CDN}${park.img}.png')`;
+    const plate = (m, el, rank, who, lv) => `
+        <div class="plate">
+          <div class="fighter-name">${m.name}</div>
+          <div class="plate-sub"><span style="color:${el.hex}">${el.emoji} ${el.name}</span><b style="color:${rank.color === '#c6ccd6' ? '#8a93a8' : rank.color}">${rank.name}</b>${lv ? `<span>Lv.${lv}</span>` : ''}</div>
+          <div class="hpbar-track"><div class="hpbar-fill" id="hpFill${who}" style="width:100%"></div></div>
+          <div class="hp-text" id="hpText${who}">${who === 'P' ? p.hp : wild.hp} / ${m.maxHp}</div>
+        </div>`;
     arena.innerHTML = `
-      <div class="fighter" id="fighterP">
-        ${gradeRingHtml(p.tier, p.elementKey, artOf(p), 'big', 'ring-big')}
-        <div class="fighter-name">${p.name}</div>
-        <div class="fighter-el" style="color:${pEl.hex}">${pEl.emoji} ${pEl.name}속성</div>
-        <div class="grade-label" style="color:${pRank.color}">${pRank.name}</div>
-        <div class="hpbar-track"><div class="hpbar-fill" id="hpFillP" style="width:100%"></div></div>
-        <div class="hp-text" id="hpTextP">${p.hp} / ${p.maxHp}</div>
-      </div>
+      <div class="stage-tag">${park.name} · 스테이지 ${stage}</div>
+      <div class="fighter me" id="fighterP">${plate(p, pEl, pRank, 'P')}${bigMonHtml(p)}</div>
       <div class="vs">VS</div>
-      <div class="fighter" id="fighterW">
-        ${gradeRingHtml(wild.tier, wild.elementKey, artOf(wild), 'big', 'ring-big')}
-        <div class="fighter-name">${wild.name}</div>
-        <div class="fighter-el" style="color:${wEl.hex}">${wEl.emoji} ${wEl.name}속성 · Lv.${stage}</div>
-        <div class="grade-label" style="color:${wRank.color}">${wRank.name}</div>
-        <div class="hpbar-track"><div class="hpbar-fill" id="hpFillW" style="width:100%"></div></div>
-        <div class="hp-text" id="hpTextW">${wild.hp} / ${wild.maxHp}</div>
-      </div>
+      <div class="fighter foe" id="fighterW">${plate(wild, wEl, wRank, 'W', stage)}${bigMonHtml(wild)}</div>
     `;
     renderMatchup();
     if (bs && !bs.over){ // 전투 도중 화면이 다시 그려져도 체력은 그대로
@@ -1841,10 +2017,78 @@
     text.textContent = `${Math.max(0,cur)} / ${max}`;
   }
 
-  function shakeFighter(who){
-    const el = document.querySelector(`#fighter${who==='p'?'P':'W'} .orb`);
+  // ---------- 공원 전투장: 스테이지마다 장소가 바뀌어요 ----------
+  const PARK_STAGES = [
+    { name:'🌸 꽃잎 잔디밭', img:'hf_20261213_040442_11785d60-4a2e-45ca-b50a-ee3e6fddc6ab' },
+    { name:'💧 반짝 연못',   img:'hf_20261213_040441_e193269e-06ac-4d6f-8c8a-b36d5e7c7982' },
+    { name:'🛝 신나는 놀이터', img:'hf_20261213_040442_5c691865-9416-4ae7-9580-981cf6d08dc8' },
+    { name:'🌷 무지개 정원', img:'hf_20261213_040442_dd147fa6-6a81-4efd-b645-82e3ccd365aa' },
+    { name:'🌇 노을 언덕',   img:'hf_20261213_040441_d65970fa-c226-41e3-83b6-39f721029f68' },
+  ];
+  function parkFor(st){ return PARK_STAGES[(Math.max(1, st) - 1) % PARK_STAGES.length]; }
+
+  // 펫 그림을 큼직하게 (등급이 높을수록 조금 더 크고 반짝여요)
+  function bigMonHtml(m, extraClass){
+    const grade = gradeForTier(m.tier);
+    const rank = rankOf(m.tier);
+    const key = m.speciesId ? `${m.elementKey}-${m.speciesId}` : '';
+    const src = key ? artSrc(key) : '';
+    const art = src ? `<img src="${src}" alt="${m.name}" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'emo',textContent:'${m.emoji}'}))">`
+                    : `<span class="emo">${m.emoji || '❔'}</span>`;
+    const sparkleEmojis = ['✨','⭐','💫','🌟'];
+    let sparkles = '';
+    for (let i = 0; i < grade - 1; i++) sparkles += `<span class="spark spark${i+1}" style="color:${rank.color};">${sparkleEmojis[i % 4]}</span>`;
+    const crown = grade === 5 ? '<span class="crown">👑</span>' : '';
+    const sz = Math.round(128 + (grade - 1) * 9);
+    return `<div class="mon-stage"><div class="mon-shadow ${grade >= 3 ? 'glow' : ''}" style="--gc:${rank.color}"></div>
+      <div class="big-mon g${grade} ${extraClass || ''}" style="--gc:${rank.color}; --sz:clamp(${Math.round(sz*0.72)}px, 30vw, ${sz}px)">${art}${sparkles}${crown}</div></div>`;
+  }
+
+  function spawnHitFx(who, strong){
+    const host = document.getElementById(who === 'p' ? 'fighterP' : 'fighterW');
+    if (!host) return;
+    const ring = document.createElement('div');
+    ring.className = 'hit-ring';
+    host.appendChild(ring);
+    setTimeout(() => ring.remove(), 450);
+    const n = strong ? 8 : 5;
+    for (let i = 0; i < n; i++){
+      const st = document.createElement('span');
+      st.className = 'hit-star';
+      st.textContent = i % 2 ? '★' : '✦';
+      const ang = (Math.PI * 2 * i / n) + Math.random() * .5;
+      const dist = (strong ? 70 : 52) + Math.random() * 20;
+      st.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      st.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      if (strong) st.style.fontSize = '28px';
+      host.appendChild(st);
+      setTimeout(() => st.remove(), 650);
+    }
+  }
+  function shakeScreen(strong){
+    const el = strong ? document.querySelector('.wrap') : document.getElementById('arena');
     if (!el) return;
-    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    const c = strong ? 'shake-lg' : 'shake-sm';
+    el.classList.remove(c); void el.offsetWidth; el.classList.add(c);
+  }
+  // who = 맞는 쪽. 공격하는 쪽은 통통 달려들고, 맞는 쪽은 번쩍 + 별 + 화면 흔들림
+  function shakeFighter(who, mult){
+    const attacker = document.querySelector(`#fighter${who==='p'?'W':'P'} .big-mon`);
+    const target = document.querySelector(`#fighter${who==='p'?'P':'W'} .big-mon`);
+    const strong = (mult || 1) > 1;
+    if (attacker){
+      const c = who === 'p' ? 'lunge-l' : 'lunge-r';
+      attacker.classList.remove('lunge-l','lunge-r'); void attacker.offsetWidth; attacker.classList.add(c);
+      setTimeout(() => attacker.classList.remove(c), 400);
+    }
+    setTimeout(() => {
+      if (target){
+        target.classList.remove('hurt'); void target.offsetWidth; target.classList.add('hurt');
+        setTimeout(() => target.classList.remove('hurt'), 480);
+      }
+      spawnHitFx(who, strong);
+      shakeScreen(strong);
+    }, 150);
   }
 
   // ---------- battle ----------
@@ -2092,7 +2336,7 @@
       const dmg = calcDamage(p.atk, wild.def, mult, isEl ? 1.45 : 1);
       if (isEl) bs.cd = SKILL_COOLDOWN;
       bs.wHp -= dmg;
-      shakeFighter('w');
+      shakeFighter('w', mult);
       setHp('w', Math.max(0, bs.wHp), wild.maxHp);
       popNumber('w', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
       playAttackSound(p.elementKey);
@@ -2110,7 +2354,7 @@
     const mult = typeMultiplier(wild.elementKey, p.elementKey);
     const dmg = calcDamage(wild.atk, p.def, mult, 1);
     bs.pHp -= dmg;
-    shakeFighter('p');
+    shakeFighter('p', mult);
     setHp('p', Math.max(0, bs.pHp), p.maxHp);
     popNumber('p', '-' + dmg, mult > 1 ? 'super' : (mult < 1 ? 'weak' : ''));
     playHitSound();
@@ -2632,6 +2876,7 @@
       <div class="mix-swirl" style="animation-delay:.05s">${gradeRingHtml(b.tier, b.elementKey, artOf(b), 'small', 'ring-small')}</div>
     `;
     overlay.classList.add('show');
+    setTimeout(() => stageDiv.querySelectorAll('.mix-swirl').forEach(el => el.classList.add('charging')), 250);
 
     setTimeout(() => {
       if (isFail){
@@ -2639,12 +2884,18 @@
         resultText.innerHTML = `<b style="color:var(--bad); font-size:14px;">믹스 실패...</b><br>코어가 불안정하게 반응해 재료 중 하나가 소멸했습니다.${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권이 사용되었어요</span>' : ''}${extra}`;
       } else {
         const pvRank = rankOf(pv.tier);
-        stageDiv.innerHTML = `<div class="mix-result-orb">${gradeRingHtml(pv.tier, pv.elementKey, artOf(pv), 'big', 'ring-big')}</div>`;
+        // 진화 컷신: 빛이 터지고, 회전하는 빛줄기 속에서 새 몬스터가 짠!
+        stageDiv.innerHTML = `<div class="evo-wrap"><div class="evo-scene" style="--gc:${pvRank.color}">
+          <div class="evo-rays"></div><div class="evo-burst"></div>
+          <div class="evo-mon">${bigMonHtml(pv)}</div></div>
+          <div class="evo-title">✨ 진화 성공! ✨</div></div>`;
+        playTone(523, 1046, 0.35, 'triangle', 0.16);
+        setTimeout(() => playTone(784, 1568, 0.4, 'triangle', 0.14), 180);
         resultText.innerHTML = `<b style="color:${pvRank.color}; font-size:14px;">${pvRank.name}</b> · <b style="color:var(--text); font-size:14px;">${pv.name}</b><br>새로운 코어가 탄생했습니다!${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권 효과!</span>' : ''}${extra}`;
         triggerScreenFlash(pvRank.color);
       }
       closeBtn.style.display = 'inline-flex';
-    }, 950);
+    }, 1450);
 
     closeBtn.onclick = () => {
       const wasActiveParentA = a.id === activeCoreId;
