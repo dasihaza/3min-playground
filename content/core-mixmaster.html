@@ -802,7 +802,8 @@
     border:3px solid #d9c2ff; border-radius:999px; padding:9px 18px 8px; box-shadow:0 8px 24px #0006;
     transition:transform .35s cubic-bezier(.2,1.4,.4,1); pointer-events:none; white-space:nowrap;
   }
-  .dex-toast.show{ transform:translate(-50%, 0); }
+  .dex-toast.show{ transform:translate(-50%, 0); opacity:1; }
+  .dex-toast{ bottom:104px !important; opacity:0; transition:transform .35s cubic-bezier(.2,1.4,.4,1), opacity .2s; }
 
   .shop-grid{
     display:grid;
@@ -1351,7 +1352,7 @@
 <div class="overlay" id="timingOverlay">
   <div class="overlay-card timing-card">
     <h2 class="timing-title">🧪 융합 타이밍!</h2>
-    <p class="muted timing-desc">움직이는 별이 가운데 <b style="color:#ffd54f">황금 구역</b>에 올 때 멈추면 성공 확률이 올라가요!</p>
+    <p class="muted timing-desc">움직이는 별이 가운데 <b style="color:#c98a00">황금 구역</b>에 올 때 멈추면 성공 확률이 올라가요!</p>
     <div class="timing-track" id="timingTrack">
       <div class="tz tz-good"></div><div class="tz tz-perfect"></div>
       <div class="timing-cursor" id="timingCursor">⭐</div>
@@ -2860,9 +2861,9 @@
     if (usedBoost) boostActive = false; // 믹스 1회에 사용되고 사라짐 (행운 성공 때는 아껴 둠)
     const isFail = Math.random() < failRate;
     luck = isFail ? Math.min(LUCK_MAX, luck + 1) : 0;
-    const extra = (lucky ? '<br><span style="color:#ffd54f">🍀 행운 게이지 MAX로 무조건 성공!</span>' : '')
-      + (zone === 'perfect' ? '<br><span style="color:#ffd54f">✨ PERFECT 타이밍 보너스!</span>' : (zone === 'good' ? '<br><span style="color:#9ff0c5">👍 GOOD 타이밍 보너스!</span>' : ''))
-      + (isFail ? `<br><span style="color:#9ff0c5">🍀 행운 게이지 +1 (${luck}/${LUCK_MAX})${luck >= LUCK_MAX ? ' · 다음 믹스는 무조건 성공!' : ''}</span>` : '');
+    const extra = (lucky ? '<br><span style="color:#c98a00">🍀 행운 게이지 MAX로 무조건 성공!</span>' : '')
+      + (zone === 'perfect' ? '<br><span style="color:#c98a00">✨ PERFECT 타이밍 보너스!</span>' : (zone === 'good' ? '<br><span style="color:#178a57">👍 GOOD 타이밍 보너스!</span>' : ''))
+      + (isFail ? `<br><span style="color:#178a57">🍀 행운 게이지 +1 (${luck}/${LUCK_MAX})${luck >= LUCK_MAX ? ' · 다음 믹스는 무조건 성공!' : ''}</span>` : '');
 
     const overlay = document.getElementById('mixOverlay');
     const stageDiv = document.getElementById('mixingStage');
@@ -2881,7 +2882,7 @@
     setTimeout(() => {
       if (isFail){
         stageDiv.innerHTML = `<div class="mix-result-orb mix-fail">💥</div>`;
-        resultText.innerHTML = `<b style="color:var(--bad); font-size:14px;">믹스 실패...</b><br>코어가 불안정하게 반응해 재료 중 하나가 소멸했습니다.${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권이 사용되었어요</span>' : ''}${extra}`;
+        resultText.innerHTML = `<b style="color:var(--bad); font-size:14px;">믹스 실패...</b><br>코어가 불안정하게 반응해 재료 중 하나가 소멸했습니다.${usedBoost ? '<br><span style="color:#178a57">🍀 강화 확률 증가권이 사용되었어요</span>' : ''}${extra}`;
       } else {
         const pvRank = rankOf(pv.tier);
         // 진화 컷신: 빛이 터지고, 회전하는 빛줄기 속에서 새 몬스터가 짠!
@@ -2891,7 +2892,7 @@
           <div class="evo-title">✨ 진화 성공! ✨</div></div>`;
         playTone(523, 1046, 0.35, 'triangle', 0.16);
         setTimeout(() => playTone(784, 1568, 0.4, 'triangle', 0.14), 180);
-        resultText.innerHTML = `<b style="color:${pvRank.color}; font-size:14px;">${pvRank.name}</b> · <b style="color:var(--text); font-size:14px;">${pv.name}</b><br>새로운 코어가 탄생했습니다!${usedBoost ? '<br><span style="color:#9ff0c5">🍀 강화 확률 증가권 효과!</span>' : ''}${extra}`;
+        resultText.innerHTML = `<b style="color:${pvRank.color}; font-size:14px;">${pvRank.name}</b> · <b style="color:var(--text); font-size:14px;">${pv.name}</b><br>새로운 코어가 탄생했습니다!${usedBoost ? '<br><span style="color:#178a57">🍀 강화 확률 증가권 효과!</span>' : ''}${extra}`;
         triggerScreenFlash(pvRank.color);
       }
       closeBtn.style.display = 'inline-flex';
