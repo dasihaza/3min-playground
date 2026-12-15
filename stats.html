@@ -71,6 +71,8 @@
   .trend .axis{font-size:11px;fill:var(--text-secondary);}
   .tip{position:absolute;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:3;}
   .tip b{display:block;font-size:13px;}
+  .tip small{color:var(--text-secondary);}
+  .trend-note{font-size:12px;color:var(--text-secondary);margin:8px 0 0;}
 
   /* 표 */
   .table-wrap{overflow-x:auto;}
@@ -145,15 +147,16 @@
   </div>
 
   <section class="tiles" aria-label="요약">
-    <div class="tile"><div class="label">이용자</div><div class="value" id="tUsers">–</div><div class="sub">기기 기준, 하루 중복 제외</div></div>
-    <div class="tile"><div class="label">방문</div><div class="value" id="tVisits">–</div><div class="sub">페이지를 연 횟수</div></div>
+    <div class="tile"><div class="label" id="tUsersLabel">순 이용자</div><div class="value" id="tUsers">–</div><div class="sub" id="tUsersSub">콘텐츠를 여러 개 써도 1명</div></div>
+    <div class="tile"><div class="label">방문</div><div class="value" id="tVisits">–</div><div class="sub">30분 안에 다시 열면 1번</div></div>
     <div class="tile"><div class="label">총 이용 시간</div><div class="value" id="tTime">–</div><div class="sub">화면을 보고 있던 시간</div></div>
     <div class="tile"><div class="label">1회 평균 이용 시간</div><div class="value" id="tAvg">–</div><div class="sub">총 이용 시간 ÷ 방문</div></div>
   </section>
 
   <section class="card" id="trendCard">
-    <h2>날짜별 이용자</h2>
-    <div class="trend" id="trend"><svg id="trendSvg" role="img" aria-label="날짜별 이용자 수 막대그래프"></svg><div class="tip" id="tip"></div></div>
+    <h2>날짜별 순 이용자</h2>
+    <div class="trend" id="trend"><svg id="trendSvg" role="img" aria-label="날짜별 순 이용자 수 막대그래프"></svg><div class="tip" id="tip"></div></div>
+    <p class="trend-note" id="trendNote">흐린 막대는 순 이용자 집계 전 날짜로, 콘텐츠별 이용자를 더한 예전 기준이라 실제보다 큽니다.</p>
   </section>
 
   <section class="card">
@@ -180,7 +183,10 @@
     <button id="selfToggle"></button>
   </div>
   <ul class="help">
-    <li>숫자는 집계를 시작한 날부터 쌓입니다. 날짜는 한국 시각 기준입니다.</li>
+    <li>숫자는 집계를 시작한 날(2026-12-13)부터 쌓입니다. 날짜는 한국 시각 기준입니다.</li>
+    <li><b>순 이용자</b>는 같은 기기가 하루에 콘텐츠를 여러 개 써도 1명으로 셉니다(2026-12-15 오후부터 집계. 그날은 오후 숫자만 있음). 표의 <b>이용자</b>는 콘텐츠마다 따로 센 수라서, 모두 더하면 순 이용자보다 큽니다.</li>
+    <li><b>방문</b>은 같은 기기에서 30분 안에 다시 열면(새로고침, 다시하기 포함) 1번으로 셉니다(2026-12-15 오후부터). 검색 로봇과 미리 불러오기는 세지 않습니다.</li>
+    <li>시크릿 창, 다른 브라우저, 기록이 지워지는 학교 PC는 같은 사람이어도 다른 이용자로 셀 수 있습니다.</li>
     <li>이용 시간은 그 콘텐츠 화면이 실제로 보이는 동안만 셉니다(다른 탭에 가 있는 시간은 빼고, 한 번 열어 둔 화면은 최대 2시간까지).</li>
     <li>선생님 기기는 「이 기기 집계 제외」를 눌러 두면 숫자에 들어가지 않습니다.</li>
   </ul>
@@ -190,6 +196,7 @@
 (function(){
   'use strict';
   var DB = 'https://min-playground-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var STATS_START = '2026-12-13'; // 집계 시작일. 이보다 앞선 날짜는 기기 시계가 틀린 기록이라 보여 주지 않음
   var state = { range:'7', sortKey:'u', sortDir:-1, rows:[], titles:{} };
 
   function kstToday(){ return new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10); }
@@ -201,8 +208,9 @@
     var today = kstToday();
     if (range === 'today') return { from:today, to:today };
     if (range === 'yesterday'){ var y = addDays(today,-1); return { from:y, to:y }; }
-    if (range === 'all') return { from:null, to:today };
-    return { from:addDays(today, -(parseInt(range,10)-1)), to:today };
+    if (range === 'all') return { from:STATS_START, to:today, all:true };
+    var from = addDays(today, -(parseInt(range,10)-1));
+    return { from: from < STATS_START ? STATS_START : from, to:today };
   }
 
   function fmtNum(n){ return Math.round(n).toLocaleString('ko-KR'); }
@@ -226,8 +234,8 @@
     }).catch(function(){ state.titles[slug] = slug; return slug; });
   }
 
-  function fetchDays(from){
-    var url = DB + '/stats/daily.json';
+  function fetchDays(from, path){
+    var url = DB + '/' + (path || 'stats/daily') + '.json';
     if (from) url += '?orderBy=' + encodeURIComponent('"$key"') + '&startAt=' + encodeURIComponent('"' + from + '"');
     return fetch(url, { cache:'no-store' }).then(function(r){
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -237,16 +245,15 @@
 
   function load(){
     var rd = rangeDates(state.range);
-    document.getElementById('rangeLabel').textContent = rd.from
-      ? (rd.from === rd.to ? rd.from : rd.from + ' ~ ' + rd.to)
-      : '집계 시작 ~ ' + rd.to;
+    document.getElementById('rangeLabel').textContent = rd.from === rd.to ? rd.from : rd.from + ' ~ ' + rd.to;
     document.getElementById('rows').innerHTML = '<tr><td colspan="6" class="empty">불러오는 중…</td></tr>';
 
-    fetchDays(rd.from).then(function(days){
-      days = days || {};
+    Promise.all([fetchDays(rd.from), fetchDays(rd.from, 'stats/site')]).then(function(res){
+      var days = res[0] || {}, site = res[1] || {};
       var bySlug = {}, byDay = {};
+      // 오늘보다 뒤이거나 집계 시작 전인 날짜는 기기 시계가 틀린 기록이라 뺌
       Object.keys(days).forEach(function(date){
-        if (date > rd.to) return;
+        if (date > rd.to || date < rd.from) return;
         var dayU = 0;
         var day = days[date] || {};
         Object.keys(day).forEach(function(slug){
@@ -255,13 +262,17 @@
           o.u += r.u || 0; o.v += r.v || 0; o.s += r.s || 0;
           dayU += r.u || 0;
         });
-        byDay[date] = dayU;
+        byDay[date] = { sum: dayU, site: site[date] && typeof site[date].u === 'number' ? site[date].u : null };
+      });
+      Object.keys(site).forEach(function(date){
+        if (date > rd.to || date < rd.from || byDay[date]) return;
+        if (site[date] && typeof site[date].u === 'number') byDay[date] = { sum: 0, site: site[date].u };
       });
       var rows = Object.keys(bySlug).map(function(k){ var o = bySlug[k]; o.avg = o.v ? o.s / o.v : 0; return o; });
       return Promise.all(rows.map(function(o){ return loadTitle(o.slug).then(function(t){ o.title = t; }); }))
         .then(function(){
           state.rows = rows;
-          renderTiles(rows);
+          renderTiles(rows, byDay, rd);
           state.byDay = byDay; state.rd = rd;
           renderTrend(byDay, rd);
           renderTable();
@@ -272,10 +283,22 @@
     });
   }
 
-  function renderTiles(rows){
-    var u=0,v=0,s=0;
-    rows.forEach(function(o){ u+=o.u; v+=o.v; s+=o.s; });
-    document.getElementById('tUsers').textContent = fmtNum(u);
+  function renderTiles(rows, byDay, rd){
+    var v=0,s=0;
+    rows.forEach(function(o){ v+=o.v; s+=o.s; });
+    // 순 이용자: 사이트 전체 기준(같은 기기는 하루 1명). 여러 날이면 하루 평균
+    var siteDays = Object.keys(byDay).filter(function(d){ return byDay[d].site !== null; });
+    var siteSum = siteDays.reduce(function(a,d){ return a + byDay[d].site; }, 0);
+    var label = document.getElementById('tUsersLabel'), sub = document.getElementById('tUsersSub');
+    if (rd.from === rd.to){
+      label.textContent = '순 이용자';
+      document.getElementById('tUsers').textContent = siteDays.length ? fmtNum(siteSum) : '–';
+      sub.textContent = siteDays.length ? '콘텐츠를 여러 개 써도 1명' : '이날은 순 이용자 집계 전이에요';
+    } else {
+      label.textContent = '하루 평균 순 이용자';
+      document.getElementById('tUsers').textContent = siteDays.length ? fmtNum(siteSum / siteDays.length) : '–';
+      sub.textContent = siteDays.length ? siteDays.length + '일 평균 · 콘텐츠를 여러 개 써도 1명' : '2026-12-15 오후부터 집계해요';
+    }
     document.getElementById('tVisits').textContent = fmtNum(v);
     document.getElementById('tTime').textContent = fmtTime(s);
     document.getElementById('tAvg').textContent = v ? fmtTime(s/v) : '–';
@@ -284,14 +307,18 @@
   function renderTrend(byDay, rd){
     var card = document.getElementById('trendCard');
     var dates = [];
-    var start = rd.from || Object.keys(byDay).sort()[0];
-    if (!start || rd.from === rd.to){ card.style.display = 'none'; return; }
+    var start = rd.all ? (Object.keys(byDay).sort()[0] || rd.from) : rd.from;
+    if (rd.from === rd.to){ card.style.display = 'none'; return; }
     card.style.display = '';
     for (var d = start; d <= rd.to; d = addDays(d,1)) dates.push(d);
 
     var svg = document.getElementById('trendSvg');
     var W = svg.clientWidth || 900, H = 180, padL = 34, padB = 22, padT = 8;
-    var max = Math.max.apply(null, dates.map(function(d){ return byDay[d] || 0; }).concat([1]));
+    // 순 이용자 집계 전 날짜는 예전 기준(콘텐츠별 이용자 합)을 흐리게 보여 줌
+    function dayVal(d){ var b = byDay[d]; return !b ? 0 : (b.site !== null ? b.site : b.sum); }
+    var hasOld = dates.some(function(d){ return byDay[d] && byDay[d].site === null && byDay[d].sum > 0; });
+    document.getElementById('trendNote').style.display = hasOld ? '' : 'none';
+    var max = Math.max.apply(null, dates.map(dayVal).concat([1]));
     // 눈금 최댓값: 1·2·5 단위로 데이터보다 살짝 큰 값 (예: 115 → 120)
     var mag = Math.pow(10, Math.floor(Math.log10(max))) / 10, nice = 1;
     [1, 2, 5, 10, 20, 50].some(function(m){ var st = Math.max(1, mag * m); nice = Math.ceil(max / st) * st; return nice / st <= 12; });
@@ -316,7 +343,7 @@
     var labelEvery = Math.ceil(dates.length / Math.max(1, Math.floor(plotW / 48)));
     var tip = document.getElementById('tip'), wrap = document.getElementById('trend');
     dates.forEach(function(date, i){
-      var val = byDay[date] || 0;
+      var val = dayVal(date), old = byDay[date] && byDay[date].site === null;
       var h = plotH * val / nice;
       var x = padL + slot * i + (slot - bw) / 2;
       var y = padT + plotH - h;
@@ -325,6 +352,7 @@
         var p = document.createElementNS(ns,'path');
         p.setAttribute('d', 'M'+x+','+(padT+plotH)+' V'+(y+r)+' Q'+x+','+y+' '+(x+r)+','+y+' H'+(x+bw-r)+' Q'+(x+bw)+','+y+' '+(x+bw)+','+(y+r)+' V'+(padT+plotH)+' Z');
         p.setAttribute('fill','var(--series-1)');
+        if (old) p.setAttribute('fill-opacity','.35');
         svg.appendChild(p);
       }
       // 마우스를 올리기 쉬운 넓은 영역
@@ -332,7 +360,7 @@
       hit.setAttribute('x', padL + slot*i); hit.setAttribute('y', padT); hit.setAttribute('width', slot); hit.setAttribute('height', plotH);
       hit.setAttribute('fill','transparent');
       hit.addEventListener('mouseenter', function(){
-        tip.innerHTML = '<b>' + date + '</b>이용자 ' + fmtNum(val) + '명';
+        tip.innerHTML = '<b>' + date + '</b>' + (old ? '콘텐츠별 이용자 합 ' + fmtNum(val) + '명<br><small>순 이용자 집계 전(예전 기준)</small>' : '순 이용자 ' + fmtNum(val) + '명');
         tip.style.display = 'block';
         var px = (padL + slot*i + slot/2) / W * wrap.clientWidth;
         var left = Math.min(Math.max(px - tip.offsetWidth/2, 0), wrap.clientWidth - tip.offsetWidth);
