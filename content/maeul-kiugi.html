@@ -304,6 +304,8 @@ body.at-home{overflow:hidden}
   const KEY = 'maeul-kiugi-a-v1';
   const TC = { g: '#b3d68c', f: '#a2cb80', m: '#c9c3a6', w: '#8fcbe3', s: '#79b8d9', o: '#bdbb98', l: '#b0cf8e' };
   const IMG = (k, x, y, w, h, cls) => `<image href="../assets/maeul-kiugi/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"${cls ? ` class="${cls}"` : ''}/>`;
+  const UPG = new Set(['house', 'apt', 'farm', 'well', 'mine', 'lumber', 'oilwell', 'park', 'factory', 'cleaner']), UPG_POP = 1000;
+  const pic = b => UPG.has(b) && st && st.pop >= UPG_POP ? b + '-2' : b;
   const CATS = [
     ['주거', ['house', 'apt']], ['자원', ['farm', 'well', 'mine', 'lumber', 'oilwell']], ['생활', ['park', 'factory', 'cleaner']],
     ['화석연료 발전', ['coal', 'oilp', 'gas']], ['재생에너지 발전', ['solar', 'wind', 'hydro', 'bio', 'geo', 'ocean']],
@@ -354,7 +356,7 @@ body.at-home{overflow:hidden}
         const T = { f: 't-forest', m: 't-mtn', o: 't-ore', l: 't-oil' }[t.t];
         if (T) top += IMG(T, X - 1, Y - 3, 50, 50, t.t === 'f' && (x + y) % 3 === 0 ? 'sway' : '');
       } else {
-        top += IMG(t.b, X - 5, Y - 11, 58, 58, t.b === 'wind' ? 'sway' : '');
+        top += IMG(pic(t.b), X - 5, Y - 11, 58, 58, t.b === 'wind' ? 'sway' : '');
         if (B[t.b].kind === 'fossil') top += `<use href="#s-smoke" x="${X + 2}" y="${Y - 18}" width="48" height="48" opacity="${(0.45 + st.poll / 200).toFixed(2)}"/>`;
       }
     }
@@ -429,7 +431,7 @@ body.at-home{overflow:hidden}
       h += `<h3>${cat}</h3><div class="items">`;
       for (const b of list) {
         const lock = E.lockReason(st, b), money = !lock && E.costOf(st, b).total > st.money;
-        h += `<button class="item${ui.sel === b ? ' on' : ''}" type="button" data-b="${b}"${lock || money ? ' aria-disabled="true"' : ''}><img class="ic" src="../assets/maeul-kiugi/${b}.webp" alt="" loading="lazy"><span class="nm">${esc(B[b].n)}</span><span class="ct">${costTxt(b)}</span><span class="fx">${fx(b)}</span>${lock ? `<span class="lk">${esc(lock)}</span>` : money ? '<span class="lk">돈이 부족해요</span>' : ''}</button>`;
+        h += `<button class="item${ui.sel === b ? ' on' : ''}" type="button" data-b="${b}"${lock || money ? ' aria-disabled="true"' : ''}><img class="ic" src="../assets/maeul-kiugi/${pic(b)}.webp" alt="" loading="lazy"><span class="nm">${esc(B[b].n)}</span><span class="ct">${costTxt(b)}</span><span class="fx">${fx(b)}</span>${lock ? `<span class="lk">${esc(lock)}</span>` : money ? '<span class="lk">돈이 부족해요</span>' : ''}</button>`;
       }
       h += '</div>';
     }
@@ -539,7 +541,8 @@ body.at-home{overflow:hidden}
     endYear();
   });
   function endYear() {
-    const rep = E.endYear(st); if (!rep) return;
+    const pop0 = st.pop, rep = E.endYear(st); if (!rep) return;
+    if (pop0 < UPG_POP && st.pop >= UPG_POP) rep.news.unshift({ k: 'level', t: '마을이 발전했어요!', d: '인구 1,000명을 넘어 주택·자원·생활 건물이 한층 멋지게 업그레이드됐어요.' });
     ui.pick = null; render();
     const big = rep.news.filter(n => n.k !== 'info');
     const after = () => { closeModal(); if (st.over) showOver(); else if (st.choice === 'pending') openChoice(); };
