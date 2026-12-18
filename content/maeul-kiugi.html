@@ -800,7 +800,7 @@ body.at-home{overflow:hidden}
     }
     function toggle() { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) {} if (on) play(); else pause(400); paint(); }
     /* 효과음: 같은 소리 켜기/끄기를 따라요. 빠르게 연달아 지어도 겹쳐 들리도록 복제해서 재생 */
-    const SFX = { build: '../assets/maeul-kiugi/build.mp3', right: '../assets/maeul-kiugi/quiz-right.mp3', wrong: '../assets/maeul-kiugi/quiz-wrong.mp3' }, sfxEl = {};
+    const SFX = { build: '../assets/maeul-kiugi/build.mp3', right: '../assets/maeul-kiugi/quiz-right.mp3?v=6', wrong: '../assets/maeul-kiugi/quiz-wrong.mp3' }, sfxEl = {};
     function sfx(k) {
       if (!on || !SFX[k]) return;
       if (!sfxEl[k]) { sfxEl[k] = new Audio(SFX[k]); sfxEl[k].preload = 'auto'; }
