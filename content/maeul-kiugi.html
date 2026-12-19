@@ -305,7 +305,8 @@ body.at-home{overflow:hidden}
   const TC = { g: '#b3d68c', f: '#a2cb80', m: '#c9c3a6', w: '#8fcbe3', s: '#79b8d9', o: '#bdbb98', l: '#b0cf8e' };
   const IMG = (k, x, y, w, h, cls) => `<image href="../assets/maeul-kiugi/${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"${cls ? ` class="${cls}"` : ''}/>`;
   const UPG = new Set(['house', 'apt', 'farm', 'well', 'mine', 'lumber', 'oilwell', 'park', 'factory', 'cleaner']), UPG_POP = 1000;
-  const pic = b => UPG.has(b) && st && st.pop >= UPG_POP ? b + '-2' : b;
+  const CITY_POP = 2000;
+  const pic = b => !st || !B[b] ? b : st.pop >= CITY_POP ? b + '-3' : UPG.has(b) && st.pop >= UPG_POP ? b + '-2' : b;
   const CATS = [
     ['주거', ['house', 'apt']], ['자원', ['farm', 'well', 'mine', 'lumber', 'oilwell']], ['생활', ['park', 'factory', 'cleaner']],
     ['화석연료 발전', ['coal', 'oilp', 'gas']], ['재생에너지 발전', ['solar', 'wind', 'hydro', 'bio', 'geo', 'ocean']],
@@ -542,7 +543,8 @@ body.at-home{overflow:hidden}
   });
   function endYear() {
     const pop0 = st.pop, rep = E.endYear(st); if (!rep) return;
-    if (pop0 < UPG_POP && st.pop >= UPG_POP) rep.news.unshift({ k: 'level', t: '마을이 발전했어요!', d: '인구 1,000명을 넘어 주택·자원·생활 건물이 한층 멋지게 업그레이드됐어요.' });
+    if (pop0 < CITY_POP && st.pop >= CITY_POP) rep.news.unshift({ k: 'level', t: '마을이 도시가 되었어요!', d: '인구 2,000명을 넘어 모든 건물이 세련된 도시 모습으로 바뀌었어요.' });
+    else if (pop0 < UPG_POP && st.pop >= UPG_POP) rep.news.unshift({ k: 'level', t: '마을이 발전했어요!', d: '인구 1,000명을 넘어 주택·자원·생활 건물이 한층 멋지게 업그레이드됐어요.' });
     ui.pick = null; render();
     const big = rep.news.filter(n => n.k !== 'info');
     const after = () => { closeModal(); if (st.over) showOver(); else if (st.choice === 'pending') openChoice(); };
