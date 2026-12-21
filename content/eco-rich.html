@@ -2068,7 +2068,7 @@ function nightProcess(){
   else if(sat()>=100 && certLv()>=1){
     S.keep++;
     log.push(['🌏','탄소중립 마스터 유지 <b>'+S.keep+'/3일</b>'+(S.keep>=3?' — 해냈어요!':'')]);
-    if(S.keep>=3){ fin = 'clear'; S.cleared = true; }
+    if(S.keep>=3){ fin = 'clear'; S.cleared = true; S.clearDay = S.day-1; }
   } else if(S.keep>0){
     S.keep = 0; log.push(['⚠️','친환경 인증을 잃어 탄소중립 유지가 끊겼어요. 다시 3일을 지켜야 해요']);
   }
@@ -2344,14 +2344,21 @@ function calcScore(kind){
   }
   if(sc.penalty) parts.push(['⚠ 감점 (화학 농약·비료, 시든 작물)', -Math.round(sc.penalty)]);
   var total = 0; parts.forEach(function(x){ total += x[1]; });
-  return {parts:parts, total:Math.max(0,total), days:days};
+  return {parts:parts, total:Math.max(0,Math.round(total)), days:days, clearDay:(kind==='clear' ? (S.clearDay || days) : null)};
 }
 
 var RANK_COL = 'farm_rankings', RANK_DOC = 'eco_rich_top5_v2', TOP_N = 5, LOCAL_RANK = 'eco-rich-local-top5-v2';
 var fdb = null, topList = [], rankReady = false, rankShared = false, myKey = '';
 function escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function localRanks(){ try{ return JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')||[]; }catch(e){ return []; } }
-function useLocalRanks(){ if(rankShared) return; rankReady = true; topList = localRanks(); renderRanks(); }
+function localRanks(){ try{ return cleanRows(JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')||[]); }catch(e){ return []; } }
+var MAX_SCORE = 20000;   // 정상 플레이로 나올 수 있는 점수보다 넉넉한 상한
+function validRow(r){
+  if(!r) return false;
+  var sc = Number(r.score), d = Number(r.day);
+  return isFinite(sc) && Math.floor(sc) === sc && sc >= 0 && sc <= MAX_SCORE && isFinite(d) && d >= 1 && d <= MAX_DAY && typeof r.name === 'string' && r.name.length > 0 && r.name.length <= 8;
+}
+function cleanRows(arr){ return (arr || []).filter(validRow); }
+function useLocalRanks(){ if(rankShared) return; rankReady = true; topList = cleanRows(localRanks()); renderRanks(); }
 function initRanks(){
   try{
     if(window.firebase){
@@ -2365,7 +2372,7 @@ function initRanks(){
       });
       fdb = firebase.firestore();
       fdb.collection(RANK_COL).doc(RANK_DOC).onSnapshot(function(doc){
-        topList = (doc.exists && doc.data().top5) ? doc.data().top5 : [];
+        topList = cleanRows((doc.exists && doc.data().top5) ? doc.data().top5 : []);
         rankReady = true; rankShared = true; renderRanks();
       }, function(){ fdb = null; useLocalRanks(); });
     }
@@ -2389,15 +2396,16 @@ function renderRanks(){
   ['rankIntro','rankResult'].forEach(function(id){ var el = $(id); if(el) el.innerHTML = rankHtml(); });
   ['rankNoteIntro','rankNoteResult'].forEach(function(id){ var el = $(id); if(el) el.textContent = rankNote(); });
 }
-function makesTop(score){ if(score<=0) return false; if(topList.length < TOP_N) return true; return score > (Number(topList[Math.min(topList.length,TOP_N)-1].score)||0); }
+function makesTop(score){ if(score<=0 || !validRow({score:score, day:1, name:'x'})) return false; if(topList.length < TOP_N) return true; return score > (Number(topList[Math.min(topList.length,TOP_N)-1].score)||0); }
 function addRow(arr, row){ arr = arr.slice(); arr.push(row); arr.sort(function(a,b){ return (Number(b.score)||0)-(Number(a.score)||0); }); return arr.slice(0,TOP_N); }
 function saveRank(row){
+  if(!validRow(row)) return Promise.resolve('invalid');
   myKey = row.key;
   function local(){ var a = addRow(localRanks(), row); try{ localStorage.setItem(LOCAL_RANK, JSON.stringify(a)); }catch(e){} if(!rankShared){ topList = a; renderRanks(); } return 'local'; }
   if(!fdb || !rankShared) return Promise.resolve(local());
   var ref = fdb.collection(RANK_COL).doc(RANK_DOC);
   return ref.get().then(function(doc){
-    var arr = (doc.exists && doc.data().top5) ? doc.data().top5 : [];
+    var arr = cleanRows((doc.exists && doc.data().top5) ? doc.data().top5 : []);
     return ref.set({top5: addRow(arr, row)}).then(function(){ local(); return 'shared'; });
   }).catch(function(){ return local(); });
 }
@@ -2437,10 +2445,11 @@ function showResult(kind, sc){
   var nameSaved = ''; try{ nameSaved = localStorage.getItem('eco-rich-name')||''; }catch(e){}
   box.innerHTML = '<div class="card"><span class="tape y"></span>'+IM(clear?'i_house':'w_cloud','rimg')+
     '<h2>'+(clear?'🌏 탄소중립 마스터!':'⏳ '+MAX_DAY+'일이 지났어요')+'</h2>'+
-    '<p class="sub">'+(clear ? sc.days+'일 만에 초록 집을 완성하고 3일 동안 지켜 냈어요!' : '만족도 '+sat()+'까지 집을 꾸몄어요. 다음엔 더 빨리 도전해 봐요!')+'</p>'+
+    '<p class="sub">'+(clear ? sc.clearDay+'일 만에 초록 집을 완성하고 3일 동안 지켜 냈어요!'+(S.contMode?' 그리고 30일까지 보너스 농사를 지었어요.':'') : '만족도 '+sat()+'까지 집을 꾸몄어요. 다음엔 더 빨리 도전해 봐요!')+'</p>'+
     '<div class="score">'+sc.total.toLocaleString()+'<small>점</small></div>'+
     '<div class="brk">'+sc.parts.map(function(x){ return '<div><span>'+x[0]+'</span><b>'+(x[1]>=0?'+':'')+x[1].toLocaleString()+'</b></div>'; }).join('')+'</div>'+
     (canRank ? '<p style="margin:0 0 6px;font-weight:700;">🎉 TOP 5에 들었어요! 이름을 올려 볼까요?</p><div class="namebox"><input id="rankName" maxlength="8" placeholder="이름 (8글자까지)" value="'+escH(nameSaved)+'"><button class="btn sm" id="rankSave">올리기</button></div>'
+             : sc.total > MAX_SCORE ? '<p class="small" style="margin:0 0 12px;color:var(--red);">⚠ 정상적인 게임에서 나올 수 없는 점수라 순위표에 올릴 수 없어요</p>'
              : '<p class="small" style="margin:0 0 12px;">TOP 5에 들려면 '+(topList.length?(Number(topList[Math.min(topList.length,TOP_N)-1].score)||0).toLocaleString():'0')+'점보다 높아야 해요</p>')+
     '<h2 class="sec" style="justify-content:center;font-size:18px;">🏆 랭킹 TOP 5</h2><div class="rank-list" id="rankResult"></div><p class="rank-note" id="rankNoteResult"></p>'+
     '<div class="rbtns">'+(clear?'<button class="btn ghost" id="rReplay">🎬 엔딩 다시 보기</button>':'')+
@@ -2452,9 +2461,9 @@ function showResult(kind, sc){
     if(!nick){ toast('이름을 적어 주세요!'); inp.focus(); return; }
     if(window.Badwords && Badwords.has(nick)){ toast(Badwords.MESSAGE); inp.value=''; inp.focus(); return; }
     var btn = $('rankSave'); btn.disabled = true; btn.textContent = '올리는 중…';
-    saveRank({name:nick, score:sc.total, day:sc.days, clear:clear, key:Date.now()+'-'+Math.floor(Math.random()*10000), at:Date.now()}).then(function(where){
+    saveRank({name:nick, score:sc.total, day:(clear ? sc.clearDay : sc.days), clear:clear, key:Date.now()+'-'+Math.floor(Math.random()*10000), at:Date.now()}).then(function(where){
       try{ localStorage.setItem('eco-rich-name', nick); }catch(e){}
-      inp.parentNode.outerHTML = '<p style="font-weight:700;color:var(--leaf-d);margin:0 0 12px;">✔ 순위표에 올렸어요!'+(where==='local'?' (이 기기)':'')+'</p>';
+      inp.parentNode.outerHTML = (where==='invalid' ? '<p style="font-weight:700;color:var(--red);margin:0 0 12px;">⚠ 올바르지 않은 점수라 올리지 못했어요</p>' : '<p style="font-weight:700;color:var(--leaf-d);margin:0 0 12px;">✔ 순위표에 올렸어요!'+(where==='local'?' (이 기기)':'')+'</p>');
       renderRanks();
     });
   };
