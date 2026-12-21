@@ -889,8 +889,9 @@ function newGame(){
   return s;
 }
 function ensureForecast(){ if(S && !S.forecast) S.forecast = makeForecast(S.day); }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
-function load(){ try{ var d = localStorage.getItem(SAVE_KEY); if(d){ var o = JSON.parse(d); if(o && o.v===1){ SELLABLE.forEach(function(k){ if(!o.inv[k]) o.inv[k]={n:0,sp:0}; if(!o.prices[k]) o.prices[k]=1; }); o.bag=o.bag||{}; if(!o.forecast) o.forecast = makeForecast(o.day); if(o.keep==null) o.keep=0; if(!o.score) o.score={eco:0,harvest:0,challenge:0,penalty:(o.chemCount||0)*300}; if(!o.dayPts) o.dayPts={eco:0,harvest:0,challenge:0,penalty:0}; if(o.tempt==null) o.tempt=o.day+1; if(o.nextEv==null) o.nextEv=o.day+1; o.exLog=o.exLog||[]; o.exCount=o.exCount||0; return o; } } }catch(e){} return null; }
+function sigOf(txt){ var h = 0x811c9dc5; txt = txt + '|3min-eco-farm'; for(var i=0;i<txt.length;i++){ h ^= txt.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36); }
+function save(){ try{ var c = {}; for(var k in S){ if(k!=='sig') c[k] = S[k]; } var body = JSON.stringify(c); c.sig = sigOf(body); localStorage.setItem(SAVE_KEY, JSON.stringify(c)); }catch(e){} }
+function load(){ try{ var d = localStorage.getItem(SAVE_KEY); if(d){ var o = JSON.parse(d); if(o && o.v===1){ if(o.sig!=null){ var sg = o.sig; delete o.sig; if(sigOf(JSON.stringify(o)) !== sg) o.tampered = true; } SELLABLE.forEach(function(k){ if(!o.inv[k]) o.inv[k]={n:0,sp:0}; if(!o.prices[k]) o.prices[k]=1; }); o.bag=o.bag||{}; if(!o.forecast) o.forecast = makeForecast(o.day); if(o.keep==null) o.keep=0; if(!o.score) o.score={eco:0,harvest:0,challenge:0,penalty:(o.chemCount||0)*300}; if(!o.dayPts) o.dayPts={eco:0,harvest:0,challenge:0,penalty:0}; if(o.tempt==null) o.tempt=o.day+1; if(o.nextEv==null) o.nextEv=o.day+1; o.exLog=o.exLog||[]; o.exCount=o.exCount||0; return o; } } }catch(e){} return null; }
 
 /* ================= 계산 도우미 ================= */
 function $(id){ return document.getElementById(id); }
@@ -2351,11 +2352,21 @@ var RANK_COL = 'farm_rankings', RANK_DOC = 'eco_rich_top5_v2', TOP_N = 5, LOCAL_
 var fdb = null, topList = [], rankReady = false, rankShared = false, myKey = '';
 function escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function localRanks(){ try{ return cleanRows(JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')||[]); }catch(e){ return []; } }
+var MIN_CLEAR_DAY = 14;  // 정상 플레이로 이보다 빨리 탄소중립을 달성하기는 어려워요
+function assetsNow(){ var a = S.money + Math.max(0, S.land-6)*LAND_COST; ITEMS.forEach(function(it){ if(own(it.id)) a += it.cost; }); return a; }
+function assetsOk(){ return assetsNow() <= 150 + 700*Math.max(1, S.day); }   // 돈 장부: 그날까지 벌 수 있는 최대치
+function rankBlock(sc, clear){
+  if(S.tampered) return '저장된 게임 데이터가 바뀐 흔적이 있어 순위표에 올릴 수 없어요';
+  if(!assetsOk()) return '가진 돈과 물건이 '+Math.min(MAX_DAY, S.day)+'일 동안 벌 수 있는 돈보다 많아 순위표에 올릴 수 없어요';
+  if(clear && sc.clearDay < MIN_CLEAR_DAY) return MIN_CLEAR_DAY+'일보다 빨리 달성한 기록은 순위표에 올릴 수 없어요';
+  if(sc.total > MAX_SCORE) return '정상적인 게임에서 나올 수 없는 점수라 순위표에 올릴 수 없어요';
+  return '';
+}
 var MAX_SCORE = 20000;   // 정상 플레이로 나올 수 있는 점수보다 넉넉한 상한
 function validRow(r){
   if(!r) return false;
   var sc = Number(r.score), d = Number(r.day);
-  return isFinite(sc) && Math.floor(sc) === sc && sc >= 0 && sc <= MAX_SCORE && isFinite(d) && d >= 1 && d <= MAX_DAY && typeof r.name === 'string' && r.name.length > 0 && r.name.length <= 8;
+  return isFinite(sc) && Math.floor(sc) === sc && sc >= 0 && sc <= MAX_SCORE && isFinite(d) && d >= 1 && d <= MAX_DAY && (!r.clear || d >= MIN_CLEAR_DAY) && typeof r.name === 'string' && r.name.length > 0 && r.name.length <= 8;
 }
 function cleanRows(arr){ return (arr || []).filter(validRow); }
 function useLocalRanks(){ if(rankShared) return; rankReady = true; topList = cleanRows(localRanks()); renderRanks(); }
@@ -2441,7 +2452,7 @@ function playEnding(done){
 }
 function showResult(kind, sc){
   var clear = kind==='clear', box = $('result');
-  var canRank = makesTop(sc.total);
+  var block = rankBlock(sc, clear), canRank = !block && makesTop(sc.total);
   var nameSaved = ''; try{ nameSaved = localStorage.getItem('eco-rich-name')||''; }catch(e){}
   box.innerHTML = '<div class="card"><span class="tape y"></span>'+IM(clear?'i_house':'w_cloud','rimg')+
     '<h2>'+(clear?'🌏 탄소중립 마스터!':'⏳ '+MAX_DAY+'일이 지났어요')+'</h2>'+
@@ -2449,7 +2460,7 @@ function showResult(kind, sc){
     '<div class="score">'+sc.total.toLocaleString()+'<small>점</small></div>'+
     '<div class="brk">'+sc.parts.map(function(x){ return '<div><span>'+x[0]+'</span><b>'+(x[1]>=0?'+':'')+x[1].toLocaleString()+'</b></div>'; }).join('')+'</div>'+
     (canRank ? '<p style="margin:0 0 6px;font-weight:700;">🎉 TOP 5에 들었어요! 이름을 올려 볼까요?</p><div class="namebox"><input id="rankName" maxlength="8" placeholder="이름 (8글자까지)" value="'+escH(nameSaved)+'"><button class="btn sm" id="rankSave">올리기</button></div>'
-             : sc.total > MAX_SCORE ? '<p class="small" style="margin:0 0 12px;color:var(--red);">⚠ 정상적인 게임에서 나올 수 없는 점수라 순위표에 올릴 수 없어요</p>'
+             : block ? '<p class="small" style="margin:0 0 12px;color:var(--red);">⚠ '+block+'</p>'
              : '<p class="small" style="margin:0 0 12px;">TOP 5에 들려면 '+(topList.length?(Number(topList[Math.min(topList.length,TOP_N)-1].score)||0).toLocaleString():'0')+'점보다 높아야 해요</p>')+
     '<h2 class="sec" style="justify-content:center;font-size:18px;">🏆 랭킹 TOP 5</h2><div class="rank-list" id="rankResult"></div><p class="rank-note" id="rankNoteResult"></p>'+
     '<div class="rbtns">'+(clear?'<button class="btn ghost" id="rReplay">🎬 엔딩 다시 보기</button>':'')+
