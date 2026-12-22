@@ -1,0 +1,61 @@
+rules_version = '2';
+
+// 3분 놀이터 Firestore 보안 규칙
+// 파이어베이스 콘솔 > Firestore Database > 규칙 탭에 그대로 붙여 넣고 '게시'를 눌러 주세요.
+//
+// - 순위표는 누구나 읽을 수 있어요.
+// - 학생들이 게임을 끝내고 기록을 올리는 저장은 지금처럼 로그인 없이 돼요.
+// - 순위표를 비우거나 한꺼번에 줄이는 것은 선생님 구글 계정으로 로그인했을 때만 돼요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'dasihaza@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // 게임마다 순위 목록 칸 이름이 top, top5, top3 중 하나예요
+    function board(d) {
+      return d.get('top', d.get('top5', d.get('top3', [])));
+    }
+
+    // 기록 올리기: 목록이 비면 안 되고, 예전보다 3줄 이상 줄어들 수 없어요
+    // (게임이 잘못된 기록이나 같은 이름을 정리하면서 한두 줄 줄어드는 것은 괜찮아요)
+    function isRankingSave() {
+      let next = board(request.resource.data);
+      return next is list
+        && next.size() >= 1
+        && next.size() <= 60
+        && (resource == null || next.size() + 2 >= board(resource.data).size());
+    }
+
+    // 전체 초기화 표시: 선생님만 쓸 수 있어요
+    match /farm_rankings/score_reset {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 웹게임 순위표
+    match /farm_rankings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || (docId != 'score_reset' && isRankingSave());
+      allow delete: if isAdmin();
+    }
+
+    // 세계 국기 짝 맞추기 순위표
+    match /flag_rankings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isRankingSave();
+      allow delete: if isAdmin();
+    }
+
+    // 애들아 모여라 (실시간 교실): 지금처럼 열어 둬요
+    match /rooms/{roomId} {
+      allow read, write: if true;
+      match /students/{studentId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}

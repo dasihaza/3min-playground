@@ -1880,21 +1880,17 @@ function submitRank(){
 }
 
 /* ===== 관리자용 순위 초기화 (페이지 맨 아래 전구) ===== */
-var ADMIN_PW = "3min";
+/* 관리자 확인은 구글 로그인으로 해요 (assets/admin-auth.js) */
 function adminReset(){
-  var bulb = $("bulb");
-  var pw = prompt("관리자 비밀번호를 입력하세요.");
-  if(pw === null) return;
-  if(pw !== ADMIN_PW){ alert("비밀번호가 달라요."); return; }
-  if(!confirm("'갯벌을 지키자!' 순위(쉬움·보통 모두)를 지울까요?\n지우면 되돌릴 수 없어요.")) return;
   if(!fdb){ alert("순위 서버에 연결되어 있지 않아요."); return; }
-  if(bulb) bulb.classList.add("on");
-  Promise.all(["easy", "normal"].map(function(m){ return fdb.collection(RANK_COL).doc(RANK_DOCS[m]).set({ top5: [] }); })).then(function(){
-    myRowKey = "";
-    alert("✅ 순위를 초기화했어요.");
-  }).catch(function(e){
-    alert("초기화하지 못했어요.\n" + (e && e.message ? e.message : ""));
-  }).then(function(){ if(bulb) bulb.classList.remove("on"); });
+  SambunAdmin.run({
+    bulb: $("bulb"),
+    ask: function(){ return confirm("'갯벌을 지키자!' 순위(쉬움·보통 모두)를 지울까요?\n지우면 되돌릴 수 없어요."); },
+    action: function(){
+      return Promise.all(["easy", "normal"].map(function(m){ return fdb.collection(RANK_COL).doc(RANK_DOCS[m]).set({ top5: [] }); }))
+        .then(function(){ myRowKey = ""; });
+    }
+  });
 }
 
 listenRanks();
@@ -1955,5 +1951,6 @@ listenRanks();
 <!-- 활용 안내 끝 -->
 <script src="../assets/score-reset.js"></script>
 <script src="../assets/usage-stats.js" defer></script>
+<script src="../assets/admin-auth.js"></script>
 </body>
 </html>

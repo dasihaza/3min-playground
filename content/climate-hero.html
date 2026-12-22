@@ -3253,9 +3253,9 @@ $('titleEarth').innerHTML=`<div class="titleEarth">${earthSVG(1)}</div>`;
 $('titleEarth').querySelector('svg').style.width='100%';
 titleArt();
 goTitle();
-if(FB.init()){ $('bulbWrap').hidden=false; $('bulb').onclick=()=>{ const pw=prompt('관리자 비밀번호를 입력하세요.'); if(pw===null) return; if(pw!=='3min'){ alert('비밀번호가 달라요.'); return; }
-  if(!confirm("'기후 히어로' 순위를 지울까요?\n지우면 되돌릴 수 없어요.")) return; const b=$('bulb'); b.classList.add('on');
-  FB.ref.set({top:[]}).then(()=>alert('✅ 순위를 초기화했어요.')).catch(e=>alert('초기화하지 못했어요.\n'+(e&&e.message||''))).then(()=>b.classList.remove('on')); }; }
+// 관리자 확인은 구글 로그인으로 해요 (assets/admin-auth.js)
+if(FB.init()){ $('bulbWrap').hidden=false; $('bulb').onclick=()=>SambunAdmin.run({ bulb:$('bulb'),
+  ask:()=>confirm("'기후 히어로' 순위를 지울까요?\n지우면 되돌릴 수 없어요."), action:()=>FB.ref.set({top:[]}) }); }
 
 // ======================= LOOP =======================
 let last=performance.now();
@@ -3264,4 +3264,5 @@ requestAnimationFrame(frame);
 </script>
 <script src="../assets/score-reset.js"></script>
 <script src="../assets/usage-stats.js" defer></script>
+<script src="../assets/admin-auth.js"></script>
 </body></html>

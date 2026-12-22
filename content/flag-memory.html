@@ -663,37 +663,28 @@ listenTop3();
 newGame();
 
 /* ===== 관리자용 랭킹 초기화 =====
-   ▼ 비밀번호는 이 줄만 고치면 바뀝니다. */
-const ADMIN_PW = "3min";
-
-async function adminReset(){
-  const bulb = document.getElementById('bulb');
-  const pw = prompt("관리자 비밀번호를 입력하세요.");
-  if(pw === null) return;
-  if(pw !== ADMIN_PW){ alert("비밀번호가 달라요."); return; }
-
-  const which = prompt(
-    "어떤 랭킹을 초기화할까요?\n\n" +
-    "1 = 쉬움(8쌍)\n2 = 보통(15쌍)\n3 = 어려움(25쌍)\n4 = 전체\n\n번호를 입력하세요.");
-  if(which === null) return;
-
+   관리자 확인은 구글 로그인으로 해요 (assets/admin-auth.js) */
+function adminReset(){
   const map = { "1":[8], "2":[15], "3":[25], "4":[8,15,25] };
-  const targets = map[String(which).trim()];
-  if(!targets){ alert("1~4 중에서 골라 주세요."); return; }
-
-  const label = targets.length > 1 ? "전체 난이도" : targets[0] + "쌍";
-  if(!confirm(label + " 랭킹을 모두 지울까요?\n지우면 되돌릴 수 없어요.")) return;
-
-  if(bulb) bulb.classList.add('on');
-  try{
-    for(let i=0;i<targets.length;i++){
-      await db.collection('flag_rankings').doc('diff_' + targets[i]).set({ top3: [] });
-    }
-    alert("\u2705 " + label + " 랭킹을 초기화했어요.");
-  }catch(e){
-    alert("초기화하지 못했어요.\n" + (e && e.message ? e.message : ""));
-  }
-  if(bulb) bulb.classList.remove('on');
+  SambunAdmin.run({
+    bulb: document.getElementById('bulb'),
+    ask: () => {
+      const which = prompt(
+        "어떤 랭킹을 초기화할까요?\n\n" +
+        "1 = 쉬움(8쌍)\n2 = 보통(15쌍)\n3 = 어려움(25쌍)\n4 = 전체\n\n번호를 입력하세요.");
+      if(which === null) return null;
+      const targets = map[String(which).trim()];
+      if(!targets){ alert("1~4 중에서 골라 주세요."); return null; }
+      const label = targets.length > 1 ? "전체 난이도" : targets[0] + "쌍";
+      return confirm(label + " 랭킹을 모두 지울까요?\n지우면 되돌릴 수 없어요.") ? targets : null;
+    },
+    action: async targets => {
+      for(let i=0;i<targets.length;i++){
+        await db.collection('flag_rankings').doc('diff_' + targets[i]).set({ top3: [] });
+      }
+    },
+    done: "\u2705 랭킹을 초기화했어요."
+  });
 }
 </script>
 <div class="bulb-wrap">
@@ -706,5 +697,6 @@ async function adminReset(){
 </div>
 
 <script src="../assets/usage-stats.js" defer></script>
+<script src="../assets/admin-auth.js"></script>
 </body>
 </html>

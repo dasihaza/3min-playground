@@ -9,7 +9,6 @@
   var DOCS_URL = "https://firestore.googleapis.com/v1/" + BASE;
   var MARK = "farm_rankings/score_reset";
   var SEEN_KEY = "sambun-score-reset";
-  var ADMIN_PW = "3min";
 
   /* 지울 순위표 : [문서 경로, 순위 목록 칸 이름] */
   var BOARDS = [
@@ -30,8 +29,9 @@
     ["flag_rankings/diff_25", "top3"]
   ];
 
-  /* 이 기기에 남은 점수 : 최고 기록은 지우고, 진행 기록은 열린 단계만 남겨요 */
-  var BEST_KEYS = ["getbeol-best", "getbeol-best-easy", "climateHeroSave", "climateHeroRank", "clinicBest", "clinicRank", "eco-rich-local-top5-v2", "monjoun-best"];
+  /* 이 기기에 남은 점수 : 최고 기록은 지우고, 진행 기록은 열린 단계만 남겨요
+     (기후 히어로 이어 하기 기록 climateHeroSave는 긴 게임이라 지우지 않아요) */
+  var BEST_KEYS = ["getbeol-best", "getbeol-best-easy", "climateHeroRank", "clinicBest", "clinicRank", "eco-rich-local-top5-v2", "monjoun-best"];
   var PROGRESS_KEYS = ["bubble-prince-v1", "gas-hero-v1", "sound-post-progress", "winter-home-progress", "baramgil"];
 
   function clearLocal(){
@@ -74,7 +74,7 @@
   }
 
   /* 관리자 전구 : 모든 순위표와 초기화 표시를 한 번에 써요 (하나라도 실패하면 아무것도 안 바뀌어요) */
-  function resetAll(){
+  function resetAll(idToken){
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     var writes = BOARDS.map(function(b){
       var fields = {}; fields[b[1]] = { arrayValue: {} };
@@ -86,7 +86,8 @@
     } } });
     return fetch(DOCS_URL.slice(0, -1) + ":commit?key=" + API_KEY, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // 선생님 계정 로그인 표(토큰)를 함께 보내야 보안 규칙이 초기화를 허락해요
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + idToken },
       body: JSON.stringify({ writes: writes })
     }).then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error("HTTP " + r.status + " " + t.slice(0, 200)); });
@@ -94,18 +95,14 @@
     });
   }
 
+  /* 관리자 확인은 구글 로그인으로 해요 (assets/admin-auth.js) */
   function adminResetAll(){
-    var bulb = document.getElementById("resetBulb");
-    var pw = prompt("관리자 비밀번호를 입력하세요.");
-    if(pw === null) return;
-    if(pw !== ADMIN_PW){ alert("비밀번호가 달라요."); return; }
-    if(!confirm("모든 웹게임의 순위를 지울까요?\n학생들 기기에 저장된 최고 기록과 점수도 다음에 접속할 때 함께 지워져요.\n지우면 되돌릴 수 없어요.")) return;
-    if(bulb) bulb.classList.add("on");
-    resetAll().then(function(){
-      alert("✅ 모든 웹게임 순위를 초기화했어요.");
-    }).catch(function(e){
-      alert("초기화하지 못했어요.\n" + (e && e.message ? e.message : ""));
-    }).then(function(){ if(bulb) bulb.classList.remove("on"); });
+    SambunAdmin.run({
+      bulb: document.getElementById("resetBulb"),
+      ask: function(){ return confirm("모든 웹게임의 순위를 지울까요?\n학생들 기기에 저장된 최고 기록과 점수도 다음에 접속할 때 함께 지워져요.\n지우면 되돌릴 수 없어요."); },
+      action: function(_, idToken){ return resetAll(idToken); },
+      done: "✅ 모든 웹게임 순위를 초기화했어요."
+    });
   }
 
   var bulb = document.getElementById("resetBulb");
