@@ -926,16 +926,11 @@ button:disabled { opacity: .5; cursor: default; }
     };
     // 관리자용 순위 초기화 (맨 아래 전구), 사이트의 다른 게임과 같아요
     $("bulbWrap").hidden = false;
-    $("bulb").onclick = () => {
-      const pw = prompt("관리자 비밀번호를 입력하세요.");
-      if (pw === null) return;
-      if (pw !== "3min") { alert("비밀번호가 달라요."); return; }
-      if (!confirm("'우리 집 겨울나기' 순위를 지울까요?\n지우면 되돌릴 수 없어요.")) return;
-      $("bulb").classList.add("on");
-      ref.set({ top: [] }).then(() => alert("✅ 순위를 초기화했어요."))
-        .catch(e => alert("초기화하지 못했어요.\n" + (e && e.message ? e.message : "")))
-        .then(() => $("bulb").classList.remove("on"));
-    };
+    $("bulb").onclick = () => SambunAdmin.run({
+      bulb: $("bulb"),
+      ask: () => confirm("'우리 집 겨울나기' 순위를 지울까요?\n지우면 되돌릴 수 없어요."),
+      action: () => ref.set({ top: [] })
+    });
     ref.onSnapshot(doc => {
       Rank.rows = ((doc.exists && doc.data().top) || []).map(r => ({ id: r.key, nick: r.name, score: r.score, at: r.at }));
       Rank.status = "ready"; renderRank();
@@ -1010,5 +1005,6 @@ button:disabled { opacity: .5; cursor: default; }
 <!-- 활용 안내 끝 -->
 <script src="../assets/score-reset.js"></script>
 <script src="../assets/usage-stats.js" defer></script>
+<script src="../assets/admin-auth.js"></script>
 </body>
 </html>

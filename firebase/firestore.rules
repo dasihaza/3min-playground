@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// 3분 놀이터 Firestore 보안 규칙
+// 파이어베이스 콘솔 > Firestore Database > 규칙 탭에 그대로 붙여 넣고 '게시'를 눌러 주세요.
+//
+// - 순위표는 누구나 읽을 수 있어요.
+// - 학생들이 게임을 끝내고 기록을 올리는 저장은 지금처럼 로그인 없이 돼요.
+// - 순위표를 비우거나 한꺼번에 줄이는 것은 선생님 구글 계정으로 로그인했을 때만 돼요.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───── 선생님(관리자) 확인 ─────
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'dasihaza@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // ───── 순위표 지우기 막기 ─────
+    // 게임마다 순위 목록 칸 이름이 top, top5, top3 중 하나예요
+    function board(d) {
+      return d.get('top', d.get('top5', d.get('top3', [])));
+    }
+    // 기록 올리기: 목록이 비면 안 되고, 예전보다 3줄 이상 줄어들 수 없어요
+    // (게임이 잘못된 기록이나 같은 이름을 정리하면서 한두 줄 줄어드는 것은 괜찮아요)
+    function isRankingSave() {
+      let next = board(request.resource.data);
+      return next is list
+        && next.size() >= 1
+        && next.size() <= 60
+        && (resource == null || next.size() + 2 >= board(resource.data).size());
+    }
+
+    // ───── 친환경 농부 순위표 검사 ─────
+    // 한 줄: 이름 1~24자(게임은 8자로 제한), 점수 0~20000 정수, 날짜 1~30 정수, 달성 여부 참/거짓,
+    //        달성했다면 14일 이후
+    function validEcoRow(r) {
+      return r is map
+        && r.keys().hasAll(['name', 'score', 'day', 'clear'])
+        && r.name is string && r.name.size() >= 1 && r.name.size() <= 24
+        && r.score is int && r.score >= 0 && r.score <= 20000
+        && r.day is int && r.day >= 1 && r.day <= 30
+        && r.clear is bool
+        && (r.clear == false || r.day >= 14);   // 14일보다 빠른 달성은 거부
+    }
+    // TOP 5 목록 전체(최대 5줄)
+    function validEcoTop(l) {
+      return l is list && l.size() <= 5
+        && (l.size() < 1 || validEcoRow(l[0]))
+        && (l.size() < 2 || validEcoRow(l[1]))
+        && (l.size() < 3 || validEcoRow(l[2]))
+        && (l.size() < 4 || validEcoRow(l[3]))
+        && (l.size() < 5 || validEcoRow(l[4]));
+    }
+    function isEcoSave() {
+      return request.resource.data.keys().hasOnly(['top5'])
+        && validEcoTop(request.resource.data.top5);
+    }
+
+    // ───── 게임 순위표 (여러 게임이 함께 씀) ─────
+    // 갯벌·바람길·딱 맞게 부풀려라·기체 히어로·소리 우체국·기후 히어로·병원놀이·
+    // 겨울나기·마을 키우기·몬조운·친환경 농부, 그리고 전체 초기화 표시(score_reset)
+    match /farm_rankings/{docId} {
+      allow read: if true;
+      // 선생님은 무엇이든(초기화 포함), 학생 기록은 순위표가 비거나 크게 줄지 않을 때만.
+      // 친환경 농부 순위표는 기존 검사도 함께 통과해야 하고, 전체 초기화 표시는 선생님만 써요.
+      allow create, update: if isAdmin()
+        || (docId != 'score_reset'
+            && isRankingSave()
+            && (docId != 'eco_rich_top5_v2' || isEcoSave()));
+      allow delete: if isAdmin();
+    }
+
+    // 세계 국기 짝 맞추기 순위표
+    match /flag_rankings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() || isRankingSave();
+      allow delete: if isAdmin();
+    }
+
+    // 기후 히어로 등 개별 기록 순위표 (지금처럼 열어 둬요)
+    match /ranking/{docId} {
+      allow read, write: if true;
+    }
+
+    // 애들아 모여라: 방과 학생 글
+    match /rooms/{roomId} {
+      allow read, write: if true;
+      match /students/{studentId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}

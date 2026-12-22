@@ -1940,16 +1940,13 @@ kbd { font-family: var(--f-display); font-size: 12px; border-radius: 6px; paddin
       Rank.status = "ready"; renderRank();
     }, () => { Rank.status = "off"; renderRank(); });
   }
-  const ADMIN_PW = "3min";
+  // 관리자 확인은 구글 로그인으로 해요 (assets/admin-auth.js)
   function adminReset(clear) {
-    const pw = prompt("관리자 비밀번호를 입력하세요.");
-    if (pw === null) return;
-    if (pw !== ADMIN_PW) { alert("비밀번호가 달라요."); return; }
-    if (!confirm("'기체 히어로 출동!' 순위를 지울까요?\n지우면 되돌릴 수 없어요.")) return;
-    const bulb = $("bulb"); bulb.classList.add("on");
-    clear().then(() => alert("✅ 순위를 초기화했어요."))
-      .catch(e => alert("초기화하지 못했어요.\n" + (e && e.message ? e.message : "")))
-      .then(() => bulb.classList.remove("on"));
+    SambunAdmin.run({
+      bulb: $("bulb"),
+      ask: () => confirm("'기체 히어로 출동!' 순위를 지울까요?\n지우면 되돌릴 수 없어요."),
+      action: () => clear()
+    });
   }
   (async () => {
     renderRank();
@@ -2051,5 +2048,6 @@ kbd { font-family: var(--f-display); font-size: 12px; border-radius: 6px; paddin
 <!-- 활용 안내 끝 -->
 <script src="../assets/score-reset.js"></script>
 <script src="../assets/usage-stats.js" defer></script>
+<script src="../assets/admin-auth.js"></script>
 </body>
 </html>
