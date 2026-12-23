@@ -730,6 +730,8 @@ var CROPS = {
 };
 var RICE = {name:'쌀', emoji:'🍚', seed:15, days:8, yield:18, price:22, use:20};
 var SELLABLE = ['lettuce','tomato','potato','melon','berry','broc','bean','rice'];
+// 수확 점수: 작물 값에 맞춰 줘요 (상추 1개 = 1점 기준). 비싼 작물은 개수가 적어도 손해 보지 않아요
+function harvestPts(c, n, sp){ return Math.round(((n-sp) + sp*3) * c.price / CROPS.lettuce.price); }
 
 var PESTS = {
   aphid: {name:'진딧물', emoji:'🟢', fix:'님오일 · 마늘 추출액 · 무당벌레'},
@@ -1677,7 +1679,7 @@ function harvest(p, el, idx){
   if(nbee){ if(p.dmg<=1) sp = p.soil>=55 ? y : p.soil>=35 ? Math.ceil(y*0.7) : Math.ceil(y/3); if(sp) why.push('🐝 토종벌 특품'); }
   else if(p.dmg===0) sp = p.soil>=75 ? y : p.soil>=60 ? Math.ceil(y/2) : 0;
   S.inv[p.crop].n += y; S.inv[p.crop].sp += sp;
-  addPts('harvest', (y-sp) + sp*3); if(hs.length>=2) addPts('challenge', 10);
+  addPts('harvest', harvestPts(c, y, sp)); if(hs.length>=2) addPts('challenge', 10);
   p.nut = clamp(p.nut - c.use*DECAY, 0, 100);
   if(c.fix){ p.nut = clamp(p.nut+25,0,100); p.soil = clamp(p.soil+6,0,100); note('legume'); }
   else p.soil = clamp(p.soil-3*DECAY,0,100);
@@ -1696,7 +1698,7 @@ function tapPaddy(el){
     y = Math.max(1, Math.round(y));
     var sp = pd.dmg===0 && pd.soil>=60 ? Math.ceil(y/2) : 0;
     S.inv.rice.n += y; S.inv.rice.sp += sp;
-    addPts('harvest', (y-sp) + sp*3);
+    addPts('harvest', harvestPts(RICE, y, sp));
     pd.nut = clamp(pd.nut - RICE.use*DECAY, 0, 100);
     pd.crop=null; pd.g=0; pd.dmg=0; pd.helper=null; pd.probs=[];
     fly(el,'🍚 +'+y,''); toast('🍚 쌀 '+y+'개 수확!'+(sp?' (특품 '+sp+'개 ✨)':''));
@@ -2336,7 +2338,7 @@ function liveScore(){ var sc = S.score; return Math.max(0, Math.round(sc.eco + s
 function calcScore(kind){
   var days = Math.min(MAX_DAY, S.day-1), sc = S.score, parts = [];
   parts.push(['🌱 생태 점수 (매일 생물다양성'+(S.contMode?', 보너스 농사 2배':'')+')', Math.round(sc.eco)]);
-  parts.push(['🧺 수확 점수 (일반 +1 · 특품 +3)', Math.round(sc.harvest)]);
+  parts.push(['🧺 수확 점수 (작물 값만큼 · 특품 3배)', Math.round(sc.harvest)]);
   parts.push(['✨ 도전 점수 (콤보·예찰·대비·생물)', Math.round(sc.challenge)]);
   parts.push(['🏡 초록 집 (만족도 '+sat()+' × 10)', sat()*10]);
   if(kind==='clear'){
@@ -2354,7 +2356,10 @@ function escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g
 function localRanks(){ try{ return cleanRows(JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')||[]); }catch(e){ return []; } }
 var MIN_CLEAR_DAY = 14;  // 정상 플레이로 이보다 빨리 탄소중립을 달성하기는 어려워요
 function assetsNow(){ var a = S.money + Math.max(0, S.land-6)*LAND_COST; ITEMS.forEach(function(it){ if(own(it.id)) a += it.cost; }); return a; }
-function assetsOk(){ return assetsNow() <= 150 + 700*Math.max(1, S.day); }   // 돈 장부: 그날까지 벌 수 있는 최대치
+// 돈 장부: 그날까지 벌 수 있는 최대치. 밭 12칸을 가장 비싸게 팔 때(시세·인증·특품·전기차·후기 보너스 모두)
+// 하루 약 6,000원 안팎까지 벌 수 있어서, 정상 플레이는 막지 않고 돈을 크게 바꾼 판만 걸러요
+var DAILY_EARN_MAX = 8000;   // 여유를 두고 8,000원
+function assetsOk(){ return assetsNow() <= 150 + DAILY_EARN_MAX*Math.max(1, S.day); }
 function rankBlock(sc, clear){
   if(S.tampered) return '저장된 게임 데이터가 바뀐 흔적이 있어 순위표에 올릴 수 없어요';
   if(!assetsOk()) return '가진 돈과 물건이 '+Math.min(MAX_DAY, S.day)+'일 동안 벌 수 있는 돈보다 많아 순위표에 올릴 수 없어요';
@@ -2362,7 +2367,7 @@ function rankBlock(sc, clear){
   if(sc.total > MAX_SCORE) return '정상적인 게임에서 나올 수 없는 점수라 순위표에 올릴 수 없어요';
   return '';
 }
-var MAX_SCORE = 20000;   // 정상 플레이로 나올 수 있는 점수보다 넉넉한 상한
+var MAX_SCORE = 30000;   // 정상 플레이로 나올 수 있는 점수보다 넉넉한 상한 (수확 점수를 작물 값으로 바꾸며 올렸어요)
 function validRow(r){
   if(!r) return false;
   var sc = Number(r.score), d = Number(r.day);
