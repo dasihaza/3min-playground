@@ -2354,7 +2354,9 @@ var RANK_COL = 'farm_rankings', RANK_DOC = 'eco_rich_top5_v2', TOP_N = 5, LOCAL_
 var fdb = null, topList = [], rankReady = false, rankShared = false, myKey = '';
 function escH(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function localRanks(){ try{ return cleanRows(JSON.parse(localStorage.getItem(LOCAL_RANK)||'[]')||[]); }catch(e){ return []; } }
-var MIN_CLEAR_DAY = 14;  // 정상 플레이로 이보다 빨리 탄소중립을 달성하기는 어려워요
+// 초록 집을 채우려면 물건값 약 6,000원이 필요한데, 첫 수확은 빨라야 3일째라
+// 7일보다 빨리 달성할 수는 없어요. 이보다 빠른 기록은 조작으로 보고 막아요
+var MIN_CLEAR_DAY = 7;
 function assetsNow(){ var a = S.money + Math.max(0, S.land-6)*LAND_COST; ITEMS.forEach(function(it){ if(own(it.id)) a += it.cost; }); return a; }
 // 돈 장부: 그날까지 벌 수 있는 최대치. 밭 12칸을 가장 비싸게 팔 때(시세·인증·특품·전기차·후기 보너스 모두)
 // 하루 약 6,000원 안팎까지 벌 수 있어서, 정상 플레이는 막지 않고 돈을 크게 바꾼 판만 걸러요
