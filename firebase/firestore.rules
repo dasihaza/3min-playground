@@ -33,7 +33,7 @@ service cloud.firestore {
 
     // ───── 친환경 농부 순위표 검사 ─────
     // 한 줄: 이름 1~24자(게임은 8자로 제한), 점수 0~30000 정수, 날짜 1~30 정수, 달성 여부 참/거짓,
-    //        달성했다면 14일 이후
+    //        달성했다면 7일 이후
     function validEcoRow(r) {
       return r is map
         && r.keys().hasAll(['name', 'score', 'day', 'clear'])
@@ -41,7 +41,7 @@ service cloud.firestore {
         && r.score is int && r.score >= 0 && r.score <= 30000
         && r.day is int && r.day >= 1 && r.day <= 30
         && r.clear is bool
-        && (r.clear == false || r.day >= 14);   // 14일보다 빠른 달성은 거부
+        && (r.clear == false || r.day >= 7);    // 7일보다 빠른 달성은 거부
     }
     // TOP 5 목록 전체(최대 5줄)
     function validEcoTop(l) {
