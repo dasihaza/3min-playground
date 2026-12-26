@@ -24,6 +24,10 @@
     ["farm_rankings/eco_rich_top5_v2", "top5"],     // 친환경 농부
     ["farm_rankings/maeul_kiugi_top", "top"],       // 마을 키우기
     ["farm_rankings/monjoun_top", "top"],           // 몬조운
+    ["farm_rankings/monsudi_top_3", "top"],         // 몬수디 3학년
+    ["farm_rankings/monsudi_top_4", "top"],         // 몬수디 4학년
+    ["farm_rankings/monsudi_top_5", "top"],         // 몬수디 5학년
+    ["farm_rankings/monsudi_top_6", "top"],         // 몬수디 6학년
     ["flag_rankings/diff_8", "top3"],               // 세계 국기 짝 맞추기
     ["flag_rankings/diff_15", "top3"],
     ["flag_rankings/diff_25", "top3"]
