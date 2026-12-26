@@ -14,6 +14,7 @@ const ROOMS = {
     page: 'playground.html', accent: '#ff7a59',
     desc: '웹게임, 타자 게임, 상식 퀴즈까지! 3분이면 끝나는 놀이',
     programs: [
+      { emoji: '🏰', title: '몬수디', desc: '학년에 맞는 연산 문제를 풀어 골드를 모으고, 몬조운 몬스터를 뽑고 조합해 성을 지키는 수학 디펜스', tag: '수학 게임 10분', href: 'content/monsudi.html', isNew: true },
       { emoji: '🧑‍🚀', title: '미래직업체험', desc: '룰렛을 돌려 중학생부터 60세까지! 미래 사회 문제를 과학으로 해결하며 48가지 직업 중 나의 꿈을 찾는 인생 게임', tag: '인생 게임', href: 'content/future-job.html', isNew: true },
       { emoji: '👾', title: '몬조운', desc: '5분 동안 귀여운 펫 몬스터를 모으고 믹스해 몬스터 도감을 채우고 랭킹과 오늘의 운세에 도전해요', tag: '웹게임 5분', href: 'content/core-mixmaster.html', isUpdate: true },
       { emoji: '🏡', title: '마을 키우기', desc: '촌장이 되어 자원과 재생에너지로 마을을 키우고, 에너지 퀴즈를 풀어 최우수 마을을 만들어요', tag: '경영 게임', href: 'content/maeul-kiugi.html', isNew: true },
