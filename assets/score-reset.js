@@ -28,6 +28,7 @@
     ["farm_rankings/monsudi_top_4", "top"],         // 몬수디 4학년
     ["farm_rankings/monsudi_top_5", "top"],         // 몬수디 5학년
     ["farm_rankings/monsudi_top_6", "top"],         // 몬수디 6학년
+    ["farm_rankings/imjin_war_top", "top"],         // 임진왜란: 난중일기
     ["flag_rankings/diff_8", "top3"],               // 세계 국기 짝 맞추기
     ["flag_rankings/diff_15", "top3"],
     ["flag_rankings/diff_25", "top3"]
@@ -36,7 +37,7 @@
   /* 이 기기에 남은 점수 : 최고 기록은 지우고, 진행 기록은 열린 단계만 남겨요
      (기후 히어로 이어 하기 기록 climateHeroSave는 긴 게임이라 지우지 않아요) */
   var BEST_KEYS = ["getbeol-best", "getbeol-best-easy", "climateHeroRank", "clinicBest", "clinicRank", "eco-rich-local-top5-v2", "monjoun-best"];
-  var PROGRESS_KEYS = ["bubble-prince-v1", "gas-hero-v1", "sound-post-progress", "winter-home-progress", "baramgil"];
+  var PROGRESS_KEYS = ["bubble-prince-v1", "gas-hero-v1", "sound-post-progress", "winter-home-progress", "baramgil", "imjin-save-1"];
 
   function clearLocal(){
     var changed = false;
