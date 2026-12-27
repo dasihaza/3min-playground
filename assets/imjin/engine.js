@@ -3,7 +3,7 @@
  */
 (function () {
   'use strict';
-  const D = window.IJ_DATA, AT = window.IJ_ATLAS;
+  const D = window.IJ_DATA, AT = window.IJ_ATLAS, MO = window.IJ_MOTION || {};
   const T = 40;                                   // 한 칸의 크기(px)
   const LAND = 0, WATER = 1, MTN = 2, FORD = 3, SWAMP = 4;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -14,6 +14,7 @@
   const SWING = { chop: 1.05, build: .62, farm: 1.5, mine: 1.2 };          // 한 번 내려찍는 데 걸리는 시간(초)
   const WH = 72;                                                             // 일하는 백성 그림 한 칸의 높이
   const WROW = { chop: 0, build: 1, farm: 2, mine: 3 };                       // worker.webp 의 줄 (칸: 0 들기, 1 가운데, 2 찍기)
+  const MH = {}; for (const k in D.units) { const d = D.units[k]; if (MO[d.spr] && !MH[d.spr]) MH[d.spr] = d.h; }   // 같은 그림을 더 크게 쓰는 부대(왜군 이름난 장수)를 위한 기준 키
   class GameMap {
     constructor(w, h, base, seed) {
       this.w = w; this.h = h; this.t = new Uint8Array(w * h).fill(base || 0); this.rand = rng(seed || 1); this.res = [];
@@ -65,6 +66,7 @@
       this.ents = []; this.byId = new Map(); this.shots = []; this.fx = []; this.spots = [];
       this.rsc = [def.res.slice(), [600, 600, 300]]; this.tech = [{}, {}];
       this.stats = { gath: [0, 0, 0], routed: {}, lost: 0, bldLost: 0, heroLost: 0, skill: {}, made: 0 };
+      this.stats.abil = {}; this.warns = [];                                  // warns: 곧 올 적의 공격
       this.vars = { kill: 0 }; this.timers = []; this.whens = []; this.goalStage = 0; this.waves = 0;
       this.pathQ = 0; this.sel = []; this.groups = {};
       this.seen = new Uint8Array(N); this.vis = new Uint8Array(N); this.visT = 0;
@@ -118,6 +120,27 @@
       }
       this.waves++; this.hook('alarm', x, y); return out;
     }
+    /* 예고가 있는 공격. spots: [x, y, 이름, 목표x, 목표y] 가운데 하나(때로는 둘)에서 옵니다. 부대 수는 그대로 두고 구성만 조금 바뀝니다.
+       봉수대가 있으면 18초 전에 부대 구성까지, 없으면 10초 전(어려움은 6초)에 방향만 알 수 있습니다. */
+    plan(t, types, spots, o) {
+      o = o || {};
+      this.at(Math.max(this.t, t - 18), () => {
+        const u = o.keep ? Object.assign({}, types) : this._mix(types), n = Object.values(u).reduce((a, b) => a + b, 0), i = Math.random() * spots.length | 0, two = spots.length > 1 && !o.keep && n >= 9 && Math.random() < .3;
+        const at = two ? [spots[i], spots[(i + 1) % spots.length]] : [spots[i]], sea = !!this.def.noBuild, eye = sea || this.n('beacon') > 0;
+        const w = { at: t, show: t - (eye && !sea ? 18 : this.opt.diff === 2 ? 6 : 10), spots: at.map(s => [s[0], s[1]]), label: at.map(s => s[2]).join(', '), units: eye ? u : null }; this.warns.push(w);
+        this.at(t, () => {
+          this.warns = this.warns.filter(v => v !== w); const out = [], half = {}, rest = {};
+          if (two) for (const k in u) { half[k] = Math.ceil(u[k] / 2); rest[k] = u[k] - half[k]; }
+          at.forEach((s, j) => { const g = two ? (j ? rest : half) : u; if (Object.values(g).some(v => v > 0)) out.push(...this.wave(g, s[0], s[1], s[3], s[4])); });
+          if (o.then) o.then(out);
+        });
+      });
+    }
+    _mix(types) {
+      const u = Object.assign({}, types), move = (a, b, n) => { n = Math.min(n, (u[a] || 0) - 1); if (n > 0) { u[a] -= n; u[b] = (u[b] || 0) + n; } }, k = Math.random();
+      if (!u.jspear) return u; if (k < .25) move('jspear', 'jarcher', 2); else if (k < .5 && u.jgun) move('jgun', 'jspear', 2); else if (k < .7 && u.jgun) move('jspear', 'jgun', 1); else if (k < .85 && u.jgun > 3) move('jgun', 'jcav', 2);
+      return u;
+    }
     reinforce(types, x, y, toX) {                  // toX 를 주면 그쪽으로 스스로 다가옵니다
       let i = 0; for (const k in types) for (let c = 0; c < types[k]; c++, i++) { const sea = D.units[k].dom === 'sea', e = this.add(k, 0, x + (i % (sea ? 2 : 4)) * (sea ? 2.8 : 1), y + Math.floor(i / (sea ? 2 : 4)) * (sea ? 2.8 : 1)); if (toX) this.go(e, toX + (i % 2) * 2.8, y - 2 + Math.floor(i / 2) * 3, true); }
       this.toast('지원군이 도착했습니다!'); this.hook('sound', 'horn'); this.ping(x, y, '#2c5c8a');
@@ -129,11 +152,11 @@
     add(type, team, x, y, o) {
       const h = D.heroes[type], d = h || D.units[type], sea = d.dom === 'sea';
       const p = this.nearFree(x, y, sea, !!d.big), diff = this.opt.diff;
-      let hp = d.hp * (team ? [.72, 1, 1.25][diff] : 1 + this.opt.merit * .01);
+      let hp = d.hp * (team ? [.72, 1.06, 1.33][diff] : 1 + this.opt.merit * .01);
       if (!team && sea && this.tech[0].hull) hp *= 1.2;
       const e = {
         id: UID++, type, d, team, sea, big: !!d.big, hero: h ? type : null, x: p[0], y: p[1], hp, max: hp, face: team ? -1 : 1, rad: sea ? (d.big ? 1.15 : .75) : (d.tag === 'cav' || type === 'hwacha' || type === 'mingcannon' || type === 'refugee' ? .48 : .36),
-        cd: Math.random(), ord: 'idle', path: null, pi: 0, tgt: null, think: Math.random() * .4, mv: 0, atkT: 0, hurt: 0, buffs: [], stun: 0, home: [p[0], p[1]], carry: 0, ctype: 0, cds: h ? h.skills.map(() => 0) : null, ph: Math.random() * 6
+        cd: Math.random(), ord: 'idle', path: null, pi: 0, tgt: null, think: Math.random() * .4, mv: 0, atkT: 0, hurt: 0, buffs: [], stun: 0, home: [p[0], p[1]], carry: 0, ctype: 0, cds: d.skills ? d.skills.map((_, i) => team ? 4 + i * 7 : 0) : null, acd: 0, dash: 0, cast: null, ph: Math.random() * 6
       };
       if (o) Object.assign(e, o);
       this.ents.push(e); this.byId.set(e.id, e); return e;
@@ -231,6 +254,7 @@
     go(e, x, y, atk) { e.ord = atk ? 'amove' : 'move'; e.dst = [x, y]; e.tgt = null; e.job = null; e.path = null; e.want = [x, y]; e.home = [x, y]; e.stuck = 0; }
     order(list, kind, x, y, tgt) {                  // kind: smart | amove | move
       const us = list.filter(e => !e.bld && !e.out && e.team === 0 && !e.auto); if (!us.length) return;
+      for (const e of us) { e.hold = false; if (e.dash > 0) this._calm(e); }
       if (kind === 'smart' && tgt) {
         for (const e of us) {
           if (tgt.node) { if ((e.d.work && tgt.kind !== 'fish') || (e.d.fish && tgt.kind === 'fish')) { this.clear(e); e.ord = 'gather'; e.job = tgt.id; e.ctype = tgt.kind === 'tree' ? 1 : tgt.kind === 'ore' ? 2 : 0; } else this.go(e, x, y); }
@@ -270,12 +294,56 @@
       for (const o of this.ents) { if (o.out) continue; const d = hyp(o.x - e.x, o.y - e.y); if (d > (s.rad || 0)) continue;
         if (s.kind === 'buff' && o.team === e.team && !o.bld && (!s.dom || (o.sea ? 'sea' : 'land') === s.dom)) { o.buffs = o.buffs.filter(b => b.id !== id); o.buffs.push({ id, t: s.dur, s }); }
         else if (s.kind === 'heal' && o.team === e.team && !o.bld) { o.hp = Math.min(o.max, o.hp + s.amt); this.fx.push({ k: 'heal', x: o.x, y: o.y, t: 0, d: 1 }); }
-        else if (s.kind === 'stun' && o.team !== e.team && !o.bld) o.stun = s.dur * (o.d.boss ? .5 : 1);
+        else if (s.kind === 'stun' && o.team !== e.team && !o.bld) this.stagger(o, s.dur);
         else if (s.kind === 'volley' && o.team !== e.team) foes.push(o); }
-      if (s.kind === 'volley') { if (!foes.length) { this.toast('사거리 안에 적이 없습니다'); return false; } for (let k = 0; k < s.n; k++) { const o = foes[k % foes.length]; this.shoot(e, o, { dmg: s.dmg, area: s.area, proj: s.proj, delay: k * .09, spread: .5 }); } }
+      if (s.kind === 'volley') { if (!foes.length) { if (!e.team) this.toast('사거리 안에 적이 없습니다'); else e.cds[i] = 5; return false; } for (let k = 0; k < s.n; k++) { const o = foes[k % foes.length]; this.shoot(e, o, { dmg: s.dmg, area: s.area, proj: s.proj, delay: k * .09, spread: .5 }); } }
       if (s.kind === 'summon') for (let k = 0; k < s.n; k++) this.add(s.unit, e.team, e.x + 1 + k, e.y + 1);
-      e.cds[i] = s.cd; this.stats.skill[id] = (this.stats.skill[id] || 0) + 1;
-      this.fx.push({ k: 'skill', x: e.x, y: e.y, t: 0, d: 1.5, r: s.rad || 3, txt: s.name }); this.hook('sound', 'drum'); return true;
+      e.cds[i] = s.cd; if (!e.team) this.stats.skill[id] = (this.stats.skill[id] || 0) + 1;
+      this.fx.push({ k: 'skill', x: e.x, y: e.y, t: 0, d: 1.5, r: s.rad || 3, txt: s.name, foe: e.team }); this.hook('sound', 'drum'); return true;
+    }
+
+    /* ── 부대 기술 ── 고른 부대 가운데 type 부대가 함께 씀. 쓴 부대 수를 돌려줌 */
+    ability(list, type) {
+      const id = D.units[type].ab, s = D.abils[id]; let n = 0, x = 0, y = 0;
+      for (const e of list) if (e.type === type && !e.out && !e.team && !(e.acd > 0) && !(e.stun > 0) && this._abil(e, id, s)) { e.acd = s.cd; n++; x += e.x; y += e.y; }
+      if (!n) return 0; this.stats.abil[id] = (this.stats.abil[id] || 0) + 1;
+      this.fx.push({ k: 'skill', x: x / n, y: y / n, t: 0, d: 1.3, r: 1.6, txt: s.name, sm: true }); this.hook('sound', s.kind === 'charge' ? 'horn' : 'drum'); return n;
+    }
+    _abil(e, id, s) {
+      const buff = () => { e.buffs = e.buffs.filter(b => b.id !== id); e.buffs.push({ id, t: s.dur, s }); };
+      if (s.kind === 'buff') { buff(); return true; }
+      if (s.kind === 'heal') { if (e.hp >= e.max) return false; e.hp = Math.min(e.max, e.hp + s.amt); this.fx.push({ k: 'heal', x: e.x, y: e.y, t: 0, d: 1 }); return true; }
+      if (s.kind === 'burst') {
+        const r = this.range(e), o = e.tgt && !e.tgt.out && this.edge(e, e.tgt) <= r ? e.tgt : this.near(e, r); if (!o) return false; const d = e.d, dmg = this._power(e) * (s.k || 1); e.face = o.x >= e.x ? 1 : -1; e.atkT = .28;
+        for (let k = 0; k < s.n; k++) this.shoot(e, o, { dmg, area: d.area, proj: d.proj, delay: k * .1, spread: s.n > 2 ? .5 : .15 }); this.puff(e.x + e.face * (e.sea ? 1 : .5), e.y - .4, e.sea ? 1.1 : .5); this.hook('shot', d.proj, e); return true;
+      }
+      const o = e.tgt && !e.tgt.out && !e.tgt.bld && this.edge(e, e.tgt) <= s.reach ? e.tgt : this.near(e, s.reach); if (!o || o.bld) return false;
+      this.clear(e); e.hold = false; e.ord = 'attack'; e.tgt = o; e.dash = s.dur; buff(); return true;
+    }
+    _power(e) { let v = this.mod(e, 'dmg', e.d.dmg); if (!e.team && (e.d.proj === 'shell' || e.d.proj === 'ball' || e.d.proj === 'rocket') && this.tech[0].chongtong) v *= 1.25; return v; }
+    /* 돌격이 끝나면 보통 때로 */
+    _calm(e) { e.dash = 0; const id = e.d.ab; e.buffs = e.buffs.filter(b => b.id !== id); }
+    near(e, rad) { let b = null, bs = 1e9; for (const o of this.ents) { if (o.out || o.team === e.team || o.d.wall || !this.visible(o) || !this.canHit(e, o)) continue; const d = this.edge(e, o); if (d > rad) continue; const s = d + (o.bld ? 20 : 0); if (s < bs) { bs = s; b = o; } } return b; }
+    _impact(e) {
+      const s = D.abils[e.d.ab]; this._calm(e); const hit = [];
+      for (const o of this.ents) if (!o.out && o.team !== e.team && !o.bld && o.sea === e.sea && this.edge(e, o) <= s.rad) hit.push(o);
+      for (const o of hit) { this.hitDmg(e, o, s.n ? s.hit * .5 : s.hit); if (!o.out) this.stagger(o, s.stun); }
+      if (s.n) { const L = this.ents.filter(o => !o.out && o.team !== e.team && this.edge(e, o) <= this.range(e) + 1); for (let k = 0; k < s.n && L.length; k++) this.shoot(e, L[k % L.length], { dmg: s.hit, area: .5, proj: 'shell', delay: k * .06, spread: .3 }); this.hook('shot', 'shell', e); }
+      for (let i = 0; i < (e.sea ? 7 : 3); i++) this.puff(e.x + (Math.random() - .5) * 2, e.y + (Math.random() - .5), e.sea ? 1 : .4, 1); if (!e.sea) this.hook('shot', 'clash', e); this.clear(e);
+    }
+    /* 혼란. 기술을 준비하던 적 장수는 명령이 끊깁니다 */
+    stagger(o, t) { o.stun = Math.max(o.stun, t * (o.d.boss ? .5 : 1)); if (o.cast) { o.cds[o.cast.i] = o.cast.s.cd * .5; o.cast = null; this.toast(o.d.name + '의 명령을 끊었습니다!'); this.hook('sound', 'done'); } }
+    /* 이름 있는 적 장수의 판단 */
+    _boss(e, dt, think) {
+      if (!e.met && this.visible(e)) { e.met = true; if (e.d.line) this.say(e.d.face, e.d.name, e.d.line); }
+      if (e.cast) { e.cast.t -= dt; if (e.cast.t <= 0) { const i = e.cast.i; e.cast = null; this.skill(e, i); } return true; }
+      if (!think || e.guard && !e.tgt && !e.hurt) return false;
+      for (let i = 0; i < e.cds.length; i++) if (e.cds[i] <= 0) {
+        const s = D.skills[e.d.skills[i]], R = s.kind === 'volley' ? s.rad - .5 : 8; let ok = false;
+        for (const o of this.ents) { if (o.out || o.bld || o.type === 'target') continue; const q = hyp(o.x - e.x, o.y - e.y); if (s.kind === 'heal' ? o.team === e.team && q < s.rad && o.hp < o.max * .6 : o.team !== e.team && q < R) { ok = true; break; } }
+        if (ok) { e.cast = { i, t: s.cast, d: s.cast, s }; e.path = null; return true; }
+      }
+      return false;
     }
 
     /* ── 싸움 ── */
@@ -313,7 +381,7 @@
       }
       o.gone = o.sea ? 4 : 2.6; const s = by ? by : { x: o.x - o.face, y: o.y }, L = hyp(o.x - s.x, o.y - s.y) || 1; o.fl = [(o.x - s.x) / L, (o.y - s.y) / L]; if (o.fl[0]) o.face = o.fl[0] > 0 ? 1 : -1;
       this.stats.routed[o.type] = (this.stats.routed[o.type] || 0) + 1;
-      if (o.team) this.vars.kill++; else {
+      if (o.team) { this.vars.kill++; if (o.d.named) { this.toast(o.d.name + ' 부대가 물러납니다! 적의 기세가 꺾였습니다.'); this.hook('sound', 'horn'); for (const q of this.ents) if (!q.out && !q.bld && q.team && hyp(q.x - o.x, q.y - o.y) < 8) this.stagger(q, 3); } } else {
         if (o.onRout) o.onRout(o);
         if (o.vital) this.vars.vitalLost = true;
         if (o.hero) { this.stats.heroLost++; const hq = this.ents.find(b => b.bld && !b.out && !b.team && b.d.drop && b.type === 'hq'); this.toast(o.d.name + (hq ? ' 장수가 본영으로 물러나 쉽니다 (40초)' : ' 물러났습니다')); if (hq) this.after(40, () => { if (!hq.out) { const n = this.add(o.type, 0, hq.x, hq.y + 3); n.vital = o.vital; this.toast(o.d.name + ' 장수가 돌아왔습니다!'); this.hook('sel'); } }); }
@@ -364,13 +432,15 @@
     _unit(e, dt) {
       e.work = 0;
       if (e.out) { e.outT += dt; if (e.fl) { const s = e.sea ? .8 : 2.4; const nx = e.x + e.fl[0] * s * dt, ny = e.y + e.fl[1] * s * dt; if (e.sea ? this.map.at(nx, ny) === WATER : true) { e.x = clamp(nx, 0, this.w); e.y = clamp(ny, 0, this.h); } e.mv = 1; } return; }
-      const d = e.d; e.cd -= dt; e.atkT = Math.max(0, e.atkT - dt); e.hurt = Math.max(0, e.hurt - dt); e.mv = 0;
+      const d = e.d; e.cd -= dt; if (e.acd > 0) e.acd -= dt; e.atkT = Math.max(0, e.atkT - dt); e.hurt = Math.max(0, e.hurt - dt); e.mv = 0;
       if (e.cds) for (let i = 0; i < e.cds.length; i++) e.cds[i] = Math.max(0, e.cds[i] - dt);
       if (e.buffs.length) { for (const b of e.buffs) b.t -= dt; e.buffs = e.buffs.filter(b => b.t > 0); }
       const rg = d.regen || (e.hero && e.hurt <= 0 ? 4 : 0); if (rg && e.hp < e.max) e.hp = Math.min(e.max, e.hp + rg * dt);
       if (this.current && e.sea) this._drift(e, dt);
       if (e.stun > 0) { e.stun -= dt; return; }
       e.think -= dt; const think = e.think <= 0; if (think) e.think = .3 + Math.random() * .15;
+      if (d.named && this._boss(e, dt, think)) { this._sep(e, dt); return; }
+      if (e.dash > 0) { e.dash -= dt; const o = e.tgt; if (!o || o.out || e.dash <= 0) { this._calm(e); this.clear(e); } else if (this.edge(e, o) <= (e.sea ? 2.1 : 1.3)) { this._impact(e); return; } else if (Math.random() < dt * 9) this.puff(e.x - e.face * (e.sea ? 1.2 : .5), e.y, e.sea ? .6 : .3, .6); }
       if (d.heal) return this._medic(e, dt, think);
       if (e.ord === 'gather') return this._gather(e, dt);
       if (e.ord === 'build') return this._build(e, dt);
@@ -385,11 +455,11 @@
       if (think && e.tgt && e.ord !== 'attack' && !e.tgt.bld === false && auto) { const o = this.find(e, rng + 1); if (o) { e.tgt = o; e.path = null; } }
       if (e.tgt) {
         const o = e.tgt, dist = this.edge(e, o);
-        if (dist <= rng && this.canHit(e, o)) {
+        if (dist <= rng && this.canHit(e, o) && !(e.dash > 0)) {
           e.path = null; e.face = o.x >= e.x ? 1 : -1;
           if (e.cd <= 0) {
-            let dmg = this.mod(e, 'dmg', d.dmg); if (!e.team && (d.proj === 'shell' || d.proj === 'ball' || d.proj === 'rocket') && this.tech[0].chongtong) dmg *= 1.25;
-            e.cd = d.cd * (.92 + Math.random() * .16) / (e.drum || 1); e.atkT = .28;
+            const dmg = this._power(e);
+            e.cd = d.cd * (.92 + Math.random() * .16) / (e.drum || 1) / this.mod(e, 'rate', 1); e.atkT = .28;
             if (d.proj) {
               const n = d.proj === 'rocket' ? 5 : d.proj === 'shell' && e.sea ? 2 : 1;
               for (let k = 0; k < n; k++) this.shoot(e, o, { dmg: n > 1 && d.proj === 'shell' ? dmg / n : dmg, area: d.area, proj: d.proj, delay: k * .12, spread: n > 1 ? .45 : 0 });
@@ -549,8 +619,17 @@
       const a = this.ai, k = [.6, 1, 1.35][this.opt.diff]; if (a.nx == null) { a.nx = a.first; a.n = 0; a.pool = 0; if (a.navy) { a.navy.nx = a.navy.first; a.navy.n = 0; } }
       const camps = this.ents.filter(e => e.bld && !e.out && e.team === 1 && e.type === 'jcamp'), dock = this.ents.find(e => e.bld && !e.out && e.type === 'jdock');
       const go = (b, types, n, tx, ty) => { for (let i = 0; i < n; i++) { const e = this.spawn(b, types[i % types.length]); e.raid = [tx, ty]; this.go(e, tx, ty, true); } this.hook('alarm', b.x, b.y); };
-      if (this.t > a.nx) { a.nx += a.every / Math.sqrt(k); a.n++; if (camps.length) { const n = Math.round(Math.min(a.max, a.size + a.n * a.grow) * k); camps.forEach((c, i) => go(c, a.types, Math.ceil(n / camps.length), a.tx, a.ty)); } }
-      const v = a.navy; if (v && this.t > v.nx) { v.nx += v.every / Math.sqrt(k); v.n++; if (dock) go(dock, v.types, Math.min(6, Math.ceil((1 + v.n * .7) * k)), v.tx, v.ty); }
+      const eye = this.n('beacon') > 0, lead = eye ? 18 : this.opt.diff === 2 ? 6 : 10, tell = (o, L, label, types, n) => { const u = {}; for (const c of L) for (let i = 0; i < Math.ceil(n / L.length); i++) { const k = types[i % types.length]; u[k] = (u[k] || 0) + 1; } this.warns.push(o.w = { at: o.nx, show: o.nx - lead, spots: L.map(c => [c.x, c.y]), label, units: eye ? u : null }); };
+      const drop = o => { this.warns = this.warns.filter(w => w !== o.w); o.w = null; };
+      /* 공격할 때마다 부대 구성과 노리는 곳이 달라짐. 처음 두 번은 정해진 대로 */
+      const cnt = () => Math.round(Math.min(a.max, a.size + (a.n + 1) * a.grow) * k);
+      if (camps.length && !a.w && this.t > a.nx - lead) {
+        const S = [a.types, ['jspear', 'jspear', 'jgun', 'jarcher'], ['jgun', 'jspear', 'jgun', 'jarcher'], ['jcav', 'jspear', 'jgun', 'jspear']]; a.mix = a.n < 2 ? a.types : S[Math.random() * S.length | 0];
+        const B = this.ents.filter(b => b.bld && !b.out && !b.team && b.prog >= 1 && !b.d.wall && !b.d.shore), b = a.n < 2 || Math.random() < .5 ? null : B[Math.random() * B.length | 0]; a.to = b ? [b.x, b.y + b.h / 2 + .6] : [a.tx, a.ty]; tell(a, camps, '왜군 막사', a.mix, cnt());
+      }
+      if (this.t > a.nx) { if (camps.length) { const n = cnt(); camps.forEach(c => go(c, a.mix || a.types, Math.ceil(n / camps.length), ...(a.to || [a.tx, a.ty]))); } drop(a); a.nx += a.every / Math.sqrt(k); a.n++; }
+      const v = a.navy, vn = () => Math.min(6, Math.ceil((1 + (v.n + 1) * .7) * k)); if (v && dock && !v.w && this.t > v.nx - lead) tell(v, [dock], '왜군 선착장', v.types, vn());
+      if (v && this.t > v.nx) { if (dock) go(dock, v.types, vn(), v.tx, v.ty); drop(v); v.nx += v.every / Math.sqrt(k); v.n++; }
       for (const e of this.ents) if (e.team === 1 && e.d.work && e.ord === 'idle' && !e.out) { e.ctype = 1; e.ord = 'gather'; e.job = 0; }
     }
     _fog(first) {
@@ -671,30 +750,64 @@
       const k = 'w' + kind + fr + flip; let s = this.cache[k]; if (s) return s; const im = this.im.worker, cw = im.width / 3, ch = im.height / 4, H = WH, W = H * cw / ch, q = Math.min(cw / W, 1.5 * this.dpr);
       s = document.createElement('canvas'); s.width = Math.round(W * q); s.height = Math.round(H * q); const c = s.getContext('2d'); c.imageSmoothingQuality = 'high'; if (flip) { c.translate(s.width, 0); c.scale(-1, 1); } c.drawImage(im, fr * cw, WROW[kind] * ch, cw, ch, 0, 0, s.width, s.height); s.dw = W; s.dh = H; return this.cache[k] = s;
     }
+    /* 동작 그림 한 칸 (motion.webp) */
+    mspr(name, fr, flip) {
+      const k = 'm' + name + fr + flip; let s = this.cache[k]; if (s) return s; const [y, cw, ch, ax, by] = MO[name], q = Math.min(1, 1.5 * this.dpr / MO.q);
+      s = document.createElement('canvas'); s.width = Math.round(cw * q); s.height = Math.round(ch * q); const c = s.getContext('2d'); c.imageSmoothingQuality = 'high'; if (flip) { c.translate(s.width, 0); c.scale(-1, 1); } c.drawImage(this.im.motion, fr * cw, y, cw, ch, 0, 0, s.width, s.height);
+      s.dw = cw / MO.q; s.dh = ch / MO.q; s.ax = (flip ? cw - ax : ax) / MO.q; s.ay = by / MO.q; return this.cache[k] = s;
+    }
+    /* 화면에서만 쓰는 움직임 값: 부드러운 위치, 걸은 거리, 돌아서기, 움찔. 전투 계산에는 영향을 주지 않음 */
+    anim(g, e) {
+      let m = e.an; const dt = m ? g.t - m.t : 0;
+      if (!m || dt > .6 || dt < 0 || hyp(e.x - m.x, e.y - m.y) > 2) return e.an = { t: g.t, x: e.x, y: e.y, v: 0, d: e.ph / 6, f: e.face, hp: e.hp, hit: 0, since: 9, at: e.atkT };
+      if (!dt) return m; m.t = g.t;
+      const k = 1 - Math.exp(-dt * (e.sea ? 7 : 15)), ox = m.x, oy = m.y; m.x += (e.x - m.x) * k; m.y += (e.y - m.y) * k;
+      const L = hyp(m.x - ox, m.y - oy), cyc = e.d.tag === 'cav' ? 1.75 : 1.05, was = m.d; m.v += (L / dt - m.v) * (1 - Math.exp(-dt * 12)); m.go = m.v > (m.go ? .22 : .4); if (m.go) m.d += L / cyc;
+      m.f = clamp(m.f + Math.sign(e.face - m.f) * dt * (e.sea ? 4 : 13), -1, 1);
+      m.since += dt; if (e.atkT > m.at + .01) m.since = 0; m.at = e.atkT;
+      m.hit = Math.max(0, m.hit - dt); if (e.hp < m.hp - .5 && !m.hit) m.hit = .4; m.hp = e.hp;
+      if (m.go && !e.sea && Math.floor(m.d * 2) !== Math.floor(was * 2) && g.fx.length < 180 && g.map.at(e.x, e.y) === LAND) { const h = e.d.tag === 'cav'; if (h || e.id % 2) g.puff(m.x - e.face * (h ? .45 : .15), m.y + .02, h ? .17 : .09, h ? .5 : .35); }
+      return m;
+    }
     unit(g, e, ui, now) {
       /* 나무나 돌 바로 옆에 서서 일하는 것처럼 조금 당겨 그림 */
       const wk = e.work && !e.sea && e.wk; let tx = 0, ty = 0; if (wk === 'chop' || wk === 'mine') { const sp = (e.id % 3 - 1) * .13; tx = clamp(e.wx - e.face * (.74 + sp) - e.x, -.95, .95); ty = clamp(e.wy + (wk === 'chop' ? .5 : .25) + sp - e.y, -.9, 1.3); }
       e.ox = (e.ox || 0) + (tx - (e.ox || 0)) * .16; e.oy = (e.oy || 0) + (ty - (e.oy || 0)) * .16;
-      const c = this.c, d = e.d, X = (e.x + e.ox) * T, Y = (e.y + e.oy) * T, a = AT[d.spr], w = d.w || Math.round(d.h * a[2] / a[3]), s0 = this.spr(d.spr, w, e.face < 0), sel = ui.sel(e), col = e.team ? '#a5342b' : e.d.civ ? '#6f8f4e' : '#2c5c8a';
-      let s = s0, bob = 0, tilt = 0, lx = 0; const mv = e.mv && !g.paused;
-      if (e.sea) { bob = Math.sin(now * 1.6 + e.ph) * 1.8; tilt = Math.sin(now * 1.1 + e.ph) * .018; } else if (mv) { bob = -Math.abs(Math.sin(now * 9 + e.ph)) * 3.2; tilt = Math.sin(now * 9 + e.ph) * .045; } else if (wk) {
+      const c = this.c, d = e.d, m = this.anim(g, e), X = (m.x + e.ox) * T, Y = (m.y + e.oy) * T, left = m.f < 0, a = AT[d.spr], w = d.w || Math.round(d.h * a[2] / a[3]), s0 = this.spr(d.spr, w, left), sel = ui.sel(e), col = e.team ? '#a5342b' : e.d.civ ? '#6f8f4e' : '#2c5c8a';
+      let s = s0, bob = 0, tilt = 0, lx = 0, sy = 1, chop = 0, big = 1; const mv = m.go, mo = !e.sea && MO[d.spr] && this.im.motion && !(wk && d.spr === 'villager'), p = (m.d % 1) * 4, aim = !mv && !e.out && e.tgt && !e.tgt.out && !e.path && !e.dash && e.stun <= 0 ? e.cd : 9;
+      if (e.sea) { bob = Math.sin(now * 1.6 + e.ph) * 1.8; tilt = Math.sin(now * 1.1 + e.ph) * .018; } else if (mv) {
+        if (d.tag === 'cav') { bob = -2.2 * (1 - Math.cos(Math.PI / 2 * (p - .5))); tilt = Math.sin(Math.PI / 2 * p) * .035 * e.face; }
+        else { const up = (1 - Math.cos(Math.PI * (p - .5))) / 2; bob = -(mo ? 1.7 : 3) * up; tilt = mo ? .025 * e.face : Math.sin(Math.PI / 2 * p) * .05 + .02 * e.face; }
+      } else if (!wk) sy = 1 + Math.sin(now * 2.1 + e.ph) * .011; if (wk && !e.sea && !mv) {
         const u = e.wt / SWING[wk] % 1, fr = u < .36 ? 0 : u < .48 ? 1 : u < .76 ? 2 : u < .88 ? 1 : 0;      // 천천히 들고, 빠르게 찍고, 잠깐 멈춤
         tilt = e.face * (u < .36 ? -.07 * u / .36 : u < .5 ? -.07 + .15 * (u - .36) / .14 : .08 * (1 - (u - .5) / .5));
-        if (d.spr === 'villager') s = this.wspr(wk, fr, e.face < 0); else tilt *= 2;
+        if (d.spr === 'villager') s = this.wspr(wk, fr, left); else if (mo) chop = [5, 7, 6][fr]; else tilt *= 2;
       }
-      if (e.atkT > 0) { const k = Math.sin(e.atkT / .28 * Math.PI); lx = (d.proj ? -2.5 : 6) * k * e.face; }
+      /* 공격: 준비 동작 → 찌르기(쏘기) → 거두기. 실제 공격 순간(e.cd 가 0)에 맞춤 */
+      const q = m.since;
+      if (mo) {
+        const bow = d.proj === 'arrow', gun = d.proj === 'ball', o = e.pat, cure = d.heal && o && !o.out && o.hp < o.max && hyp(o.x - e.x, o.y - e.y) < d.r, u = (now * .7 + e.ph) % 3;
+        const fr = mv ? p | 0 : chop || (cure ? (u < 1 ? 5 : u < 2.3 ? 6 : 7) : bow ? (q < .34 ? 7 : aim < .44 ? 6 : aim < .8 ? 5 : 4) : gun ? (q < .4 ? 7 : aim < .7 ? 6 : aim < 9 && q < 9 ? 5 : 4) : q < .2 ? 6 : q < .4 ? 7 : aim < .3 ? 5 : 4);   // 총은 쏜 뒤 장전하고 다시 겨눔
+        s = this.mspr(d.spr, fr, left); big = d.h / MH[d.spr]; if (gun && !mv && q < .3) lx = -3.5 * Math.sin(Math.sqrt(q / .3) * Math.PI) * e.face; else if (!mv && !bow && !gun && !chop && !d.heal) lx = (q < .2 ? 4 * Math.sin(Math.min(1, q / .1) * Math.PI / 2) : aim < .3 ? -2 * (1 - aim / .3) : 0) * e.face;
+      } else if (!mv && !wk) {
+        if (q < .3) lx = (d.proj ? (d.proj === 'arrow' ? -2 : -5) : 7) * Math.sin(Math.sqrt(q / .3) * Math.PI) * e.face; else if (aim < .25 && !e.sea) { const k = 1 - Math.max(0, aim) / .25; lx = -2.5 * k * e.face; if (!d.proj) tilt = -.07 * k * e.face; }
+      }
+      if (e.sea && q < .9 && d.proj) tilt -= e.face * .05 * Math.sin(q * 9) * (1 - q / .9);      // 포를 쏜 배는 잠깐 흔들림
+      if (m.hit > .22) { const k = Math.sin((.4 - m.hit) / .18 * Math.PI); lx -= 2.6 * k * e.face; tilt -= .05 * k * e.face; }
       let al = 1; if (e.out) al = clamp(1 - (e.outT - e.gone * .35) / (e.gone * .65), 0, 1);
       c.globalAlpha = al; const rx = e.sea ? w * .43 : e.rad * T * 1.05, ry = e.sea ? w * .13 : e.rad * T * .55, fy = e.sea ? Y + 6 : Y;
       if (e.sea) { if (mv) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2.2; for (let i = 0; i < 2; i++) { const k = (now * 1.2 + i * .5) % 1; c.globalAlpha = al * (1 - k) * .7; c.beginPath(); c.ellipse(X - e.face * (w * .2 + k * w * .35), fy + 3, w * (.2 + k * .2), 4 + k * 7, 0, 0, 7); c.stroke(); } c.globalAlpha = al; } c.fillStyle = 'rgba(30,48,60,.26)'; c.beginPath(); c.ellipse(X, fy + 2, rx, ry, 0, 0, 7); c.fill(); }
       else { c.fillStyle = 'rgba(48,40,30,.2)'; c.beginPath(); c.ellipse(X, Y, rx, ry, 0, 0, 7); c.fill(); }
       if (!e.out) { c.globalAlpha = al * (sel ? 1 : .62); this.ring(X, fy, rx + (sel ? 4 : 1), ry + (sel ? 3 : 1), sel ? (e.team ? '#d8463a' : '#2f86cf') : col, sel ? 2.8 : 1.7); c.globalAlpha = al; }
       if (e.buffs.length) { c.globalAlpha = .35 + .2 * Math.sin(now * 5); this.ring(X, fy, rx + 8, ry + 6, '#c9962c', 2.5); c.globalAlpha = al; }
-      c.save(); c.translate(X + lx, (e.sea ? Y + 16 : Y + 3) + bob); c.rotate(tilt); c.drawImage(s, -s.dw / 2, -s.dh, s.dw, s.dh); c.restore();
+      c.save(); c.translate(X + lx, (e.sea ? Y + 16 : Y + 3) + bob); c.rotate(tilt); c.scale(Math.max(.55, Math.abs(m.f)) * big, sy * big); c.drawImage(s, s.ax ? -s.ax : -s.dw / 2, s.ax ? -s.ay : -s.dh, s.dw, s.dh); c.restore();
+      if (e.sea && mv && !e.out) { c.strokeStyle = 'rgba(250,252,250,.85)'; c.lineWidth = 1.8; for (let i = 0; i < 4; i++) { const k = (m.d * 1.1 + i * .06) % 1; if (k > .6) continue; c.globalAlpha = al * (1 - k / .6); c.beginPath(); c.ellipse(X + (i - 1.5) * w * .15 - e.face * k * 11, Y + 11, 2.5 + k * 8, 1.2 + k * 3, 0, 0, 7); c.stroke(); } c.globalAlpha = al; }   // 노 젓는 물보라
       const top = Y - s0.dh + bob + (e.sea ? 12 : 0);
       if (e.out && !e.calm) { this.flag(X, Y - s.dh * .45, '#fbfaf5', 30, now); if (e.sea && Math.random() < .12) g.puff(e.x + (Math.random() - .5), e.y - .6, .7, 1.2); }
-      else if (e.sea) this.flag(X - e.face * w * .36, Y - s.dh * .3 + bob, col, e.hero ? 30 : 20, now);
+      else if (e.sea) this.flag(X - m.f * w * .36, Y - s.dh * .3 + bob, col, e.hero ? 30 : 20, now);
       c.globalAlpha = 1; if (e.out) return;
-      if (e.hero) { c.font = '700 12px "Gowun Batang",serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.strokeStyle = 'rgba(250,246,234,.92)'; c.strokeText(d.name, X, top - 9); c.fillStyle = '#1f3f60'; c.fillText(d.name, X, top - 9); }
+      if (e.cast) { const k = 1 - e.cast.t / e.cast.d, R = e.cast.s.rad * T; c.globalAlpha = .1; c.fillStyle = '#b8392f'; c.beginPath(); c.ellipse(X, fy, R * k, R * .8 * k, 0, 0, 7); c.fill(); c.globalAlpha = .85; c.setLineDash([10, 7]); this.ring(X, fy, R, R * .8, '#b8392f', 3); c.setLineDash([]); c.globalAlpha = 1; c.font = '700 17px "Gowun Batang",serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(250,246,234,.95)'; const q = e.cast.s.name + ' 준비!'; c.strokeText(q, X, top - 27); c.fillStyle = '#a5342b'; c.fillText(q, X, top - 27); }
+      if (e.hero || d.named) { c.font = '700 12px "Gowun Batang",serif'; c.textAlign = 'center'; c.lineWidth = 3.5; c.strokeStyle = 'rgba(250,246,234,.92)'; c.strokeText(d.name, X, top - 9); c.fillStyle = e.team ? '#8c2f22' : '#1f3f60'; c.fillText(d.name, X, top - 9); }
       if (sel || e.hurt > 0 || e.hero || d.boss) this.bar(X, top - 5, e.sea ? 46 : e.hero ? 38 : 26, e.hp / e.max, e.team ? '#b8392f' : '#3f8f5a');
       if (e.stun > 0) { c.fillStyle = '#7a4f9a'; c.font = '700 15px serif'; c.textAlign = 'center'; c.fillText('?', X + Math.sin(now * 6) * 6, top - 10); }
       if (e.carry > 2 && !e.sea) { c.fillStyle = ['#d8b13e', '#7a5a35', '#4a5058'][e.ctype]; c.strokeStyle = '#2e261c'; c.lineWidth = 1; c.beginPath(); c.arc(X - e.face * 12, Y - 27 + bob, 4.4, 0, 7); c.fill(); c.stroke(); }
@@ -713,7 +826,7 @@
         else if (f.k === 'splash') { c.globalAlpha = (1 - k) * .8; c.strokeStyle = '#f4f8f8'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(X, Y, 8 + k * 20, 4 + k * 9, 0, 0, 7); c.stroke(); }
         else if (f.k === 'ping') { c.globalAlpha = 1 - k; const r = 10 + ((k * 3) % 1) * 26; this.ring(X, Y, r, r * .6, f.c || '#2f7d4f', 3); }
         else if (f.k === 'heal') { c.globalAlpha = 1 - k; c.fillStyle = '#3f8f5a'; c.font = '700 16px serif'; c.textAlign = 'center'; c.fillText('✚', X, Y - 40 - k * 16); }
-        else if (f.k === 'skill') { c.globalAlpha = (1 - k) * .8; this.ring(X, Y, f.r * T * Math.min(1, k * 2.2), f.r * T * .8 * Math.min(1, k * 2.2), '#b5811f', 5); c.globalAlpha = 1 - k * k; c.font = '700 30px "Gowun Batang",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(250,246,234,.95)'; c.strokeText(f.txt, X, Y - 70 - k * 18); c.fillStyle = '#8c2f22'; c.fillText(f.txt, X, Y - 70 - k * 18); }
+        else if (f.k === 'skill') { c.globalAlpha = (1 - k) * .8; this.ring(X, Y, f.r * T * Math.min(1, k * 2.2), f.r * T * .8 * Math.min(1, k * 2.2), f.foe ? '#b8392f' : '#b5811f', f.sm ? 3 : 5); c.globalAlpha = 1 - k * k; c.font = (f.sm ? '700 20px' : '700 30px') + ' "Gowun Batang",serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(250,246,234,.95)'; c.strokeText(f.txt, X, Y - 70 - k * 18); c.fillStyle = '#8c2f22'; c.fillText(f.txt, X, Y - 70 - k * 18); }
         c.globalAlpha = 1;
       }
     }
@@ -725,6 +838,7 @@
       c.drawImage(this.fog, ox, oy, g.w * k, g.h * k);
       for (const e of g.ents) { if (e.out || !g.visible(e)) continue; c.fillStyle = e.team ? '#b8392f' : e.d.civ ? '#6f8f4e' : '#1f5f9c'; if (e.bld) c.fillRect(ox + e.tx * k, oy + e.ty * k, Math.max(2, e.w * k), Math.max(2, e.h * k)); else { const r = e.hero ? 3.6 : e.sea ? 3 : 2.1; c.beginPath(); c.arc(ox + e.x * k, oy + e.y * k, r, 0, 7); c.fill(); if (e.hero) { c.strokeStyle = '#f7e9b8'; c.lineWidth = 1.4; c.stroke(); } } }
       for (const s of g.spots) if (!s.done) { c.fillStyle = '#d99a1c'; c.beginPath(); c.arc(ox + s.x * k, oy + s.y * k, 3.6, 0, 7); c.fill(); }
+      if (g.t * 2 % 1 < .65) for (const w of g.warns) if (g.t >= w.show) for (const [x, y] of w.spots) { const X = ox + clamp(x, 1, g.w - 1) * k, Y = oy + clamp(y, 1, g.h - 1) * k, r = 11; c.fillStyle = '#d3281c'; c.strokeStyle = '#fff6e4'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(X, Y - r); c.lineTo(X + r, Y + r * .8); c.lineTo(X - r, Y + r * .8); c.closePath(); c.fill(); c.stroke(); }
       c.strokeStyle = '#1d1a16'; c.lineWidth = 1.6; const vw = this.W / g.zoom / T, vh = this.H / g.zoom / T; c.strokeRect(ox + (g.camX / T - vw / 2) * k, oy + (g.camY / T - vh / 2) * k, vw * k, vh * k);
     }
   }

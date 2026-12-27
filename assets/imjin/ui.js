@@ -23,7 +23,7 @@
 
   /* ── 소리: 파일 없이 바로 만들어 냄 ── */
   const snd = {
-    ac: null, last: {}, next: 0, step: 0,
+    ac: null, last: {}, next: 0, step: 0, mood: 0,
     init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.ac = new C(); this.m = this.ac.createGain(); this.m.gain.value = save.mute ? 0 : .5; this.m.connect(this.ac.destination); const n = this.ac.sampleRate, b = this.nb = this.ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; setInterval(() => this.bgm(), 200); },
     tone(f, d, v, type, t, f2) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); t = t || a.currentTime; o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(this.m); o.start(t); o.stop(t + d + .02); },
     noise(d, v, fq, t) { const a = this.ac, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); t = t || a.currentTime; s.buffer = this.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(fq, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, fq * .2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(this.m); s.start(t, Math.random() * .4); s.stop(t + d); },
@@ -38,11 +38,17 @@
       else if (k === 'farm') { const p = .85 + Math.random() * .3; this.tone(125 * p, .09, .16, 'sine', n, 70); this.band(.24, .2, 620 * p, .8, n + .02, .06); this.band(.12, .05, 2600, .7, n + .05, .04); }     // 호미: 푹, 사각
       else if (k === 'mine') { const p = .94 + Math.random() * .12; [1720, 2790, 4130].forEach((f, i) => this.tone(f * p, .34 - i * .08, [.07, .045, .025][i], 'sine', n)); this.band(.04, .3, 3600, 1); this.tone(170, .07, .14, 'triangle', n, 90); }  // 곡괭이: 깡
       else if (k === 'wave') [[0, 1.9, .34, 760], [1.35, 2.3, .26, 620]].forEach(([t, d, v, f]) => { this.band(d, v, f, .5, n + t, d * .38); this.band(d * .8, v * .28, 2600, .5, n + t + .25, d * .4); });                      // 파도: 쏴아, 철썩
+      else if (k === 'warn') [0, .3].forEach(d => { this.tone(147, .24, .22, 'sawtooth', n + d); this.tone(220, .24, .07, 'triangle', n + d); });
       else if (k === 'click') this.tone(520, .06, .06, 'triangle'); else if (k === 'order') this.tone(330, .09, .07, 'triangle'); else if (k === 'no') this.tone(150, .16, .09, 'square'); else if (k === 'alarm') { this.tone(240, .25, .16, 'square', n); this.tone(200, .35, .16, 'square', n + .27); } else if (k === 'page') this.noise(.18, .07, 3000);
       else if (k === 'win') [392, 440, 523, 659, 784].forEach((f, i) => this.tone(f, .9, .16, 'triangle', n + i * .17)); else if (k === 'lose') [330, 294, 220].forEach((f, i) => this.tone(f, .9, .14, 'triangle', n + i * .28));
     },
     bgm() { // 다섯 음(황·태·중·임·남)으로 느릿하게 뜯는 가락
       const a = this.ac; if (!a || !save.bgm || save.mute || document.hidden) { this.next = 0; return; } if (!this.next) this.next = a.currentTime + .2; const S = [196, 220, 262, 294, 330, 392, 440];
+      if (this.mood) { // 싸울 때: 자진모리처럼 빠른 북 장단에 짧은 가락
+        const BUK = [.42, 0, 0, .26, 0, .14, .34, 0, .14, .28, 0, .18], RIFF = [[220, 0, 262, 294, 0, 262, 220, 0, 196, 220, 0, 0], [294, 0, 330, 392, 0, 330, 294, 0, 262, 294, 0, 0], [220, 0, 220, 330, 0, 294, 262, 0, 220, 196, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+        while (this.next < a.currentTime + .4) { const n = this.step++, b = n % 12, v = BUK[b], r = RIFF[[0, 3, 1, 3, 2, 3, 0, 1][Math.floor(n / 12) % 8]][b]; if (v) { this.tone(b % 6 ? 120 : 92, .26, v * .42, 'sine', this.next, 46); this.noise(.05, v * .1, 900, this.next); } if (b % 3 === 2) this.band(.03, .05, 3200, 2, this.next); if (r) this.tone(r, .42, .055, 'triangle', this.next, r * .985); this.next += .158; }
+        return;
+      }
       while (this.next < a.currentTime + .6) { const b = this.step++ % 12, f = S[(Math.random() * S.length) | 0]; if (b % 3 === 0 || Math.random() < .34) { this.tone(f, 1.5, .05, 'triangle', this.next, f * .985); this.tone(f * 2, .6, .012, 'sine', this.next); } if (b === 0) this.tone(82, .7, .13, 'sine', this.next, 48); if (b === 7) this.tone(110, .3, .05, 'sine', this.next, 60); this.next += .36; }
     }
   };
@@ -94,15 +100,15 @@
   const cv = $('#cv'), mini = $('#mini');
 
   function startGame(def) {
-    snd.init(); $('#notes').innerHTML = ''; $('#toasts').innerHTML = ''; sayQ = []; sayT = 0; $('#say').hidden = true; mode = null; menu = null; ui.ghost = null; ui.box = null; $('#mission').textContent = def.free ? '자유 대전' : def.id + '장 ' + def.name;
+    snd.init(); $('#notes').innerHTML = ''; $('#toasts').innerHTML = ''; $('#warn').hidden = true; warnSig = ''; heat = 0; snd.mood = 0; sayQ = []; sayT = 0; $('#say').hidden = true; mode = null; menu = null; ui.ghost = null; ui.box = null; $('#mission').textContent = def.free ? '자유 대전' : def.id + '장 ' + def.name;
     $('#load').hidden = false; show('game'); document.body.classList.add('playing');
     setTimeout(() => {
       g = new Game(def, { diff: save.diff, merit: merit(), on: {
-        say: (f, n, t) => sayQ.push([f, n, t]), note: addNote, toast, goals: () => { dirty = true; drawGoals(); }, sel: () => dirty = true, trained: u => { dirty = true; if (u && u.sea) snd.play('wave'); }, built: () => dirty = true, res: () => dirty = true,
+        say: (f, n, t) => sayQ.push([f, n, t]), note: addNote, toast: t => toast(t), goals: () => { dirty = true; drawGoals(); }, sel: () => dirty = true, trained: u => { dirty = true; if (u && u.sea) snd.play('wave'); }, built: () => dirty = true, res: () => dirty = true,
         tech: id => { toast('연구를 마쳤습니다: ' + D.techs[id].name); addNote(D.techs[id].name, D.techs[id].hist); snd.play('done'); dirty = true; },
         work: (k, e) => { if (Math.abs(e.x * T - g.camX) < view.W / g.zoom * .55 && Math.abs(e.y * T - g.camY) < view.H / g.zoom * .55) snd.play(k); },
         sound: k => snd.play(k), shot: (k, e) => { if (Math.abs(e.x * T - g.camX) < view.W / g.zoom * .6 && Math.abs(e.y * T - g.camY) < view.H / g.zoom * .6) snd.play(k); },
-        alarm: (x, y) => { lastAlarm = [x, y]; if (g && g.t > 1) { snd.play('alarm'); } }, hit: o => { if (g && g.t - (g.lastHit || -9) > 9 && (Math.abs(o.x * T - g.camX) > view.W / g.zoom * .55 || Math.abs(o.y * T - g.camY) > view.H / g.zoom * .55)) { g.lastHit = g.t; lastAlarm = [o.x, o.y]; toast('아군이 공격받고 있습니다! (스페이스 키로 이동)'); snd.play('alarm'); } },
+        alarm: (x, y) => { lastAlarm = [x, y]; if (g && g.t > 1) { snd.play('alarm'); } }, hit: o => { if (g && g.t - (g.lastHit || -9) > 9 && (Math.abs(o.x * T - g.camX) > view.W / g.zoom * .55 || Math.abs(o.y * T - g.camY) > view.H / g.zoom * .55)) { g.lastHit = g.t; lastAlarm = [o.x, o.y]; toast('아군이 공격받고 있습니다! 여기를 누르면 그곳으로 갑니다.', [o.x, o.y]); snd.play('alarm'); } },
         end: finish } });
       window.IJ.game = g; g.zoom = innerWidth < 800 ? .75 : 1; view = new View(cv, img); window.IJ.view = view; view.resize(); view.bake(g); $('#build').hidden = !!def.noBuild; $('#game').classList.toggle('nob', !!def.noBuild);
       sizeMini(); drawGoals(); dirty = true; $('#load').hidden = true; setPause(false); $('#speed').textContent = '1배속'; lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -111,7 +117,7 @@
   }
   function sizeMini() { const r = mini.getBoundingClientRect(); mini.width = Math.round(r.width * 2); mini.height = Math.round(r.height * 2); }
   function setPause(p, menuOn) { if (!g) return; g.paused = p; $('#pausebtn').textContent = p ? '계속' : '멈춤'; $('#pausebtn').setAttribute('aria-pressed', p); $('#paused').hidden = !(p && !menuOn); }
-  function quit() { cancelAnimationFrame(raf); raf = 0; g = null; document.body.classList.remove('playing'); }
+  function quit() { cancelAnimationFrame(raf); raf = 0; g = null; snd.mood = 0; document.body.classList.remove('playing'); }
 
   function loop(now) {
     if (!g) return; raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; frame(dt, now / 1000);
@@ -123,17 +129,48 @@
   }
   function pan(dt) {
     const v = 900 * dt / g.zoom; let x = 0, y = 0; if (keys.ArrowLeft) x--; if (keys.ArrowRight) x++; if (keys.ArrowUp) y--; if (keys.ArrowDown) y++;
-    if (mouse.in && !ui.box && !mouse.touch) { if (mouse.x < 10) x--; if (mouse.x > innerWidth - 10) x++; if (mouse.y < 6) y--; if (mouse.y > innerHeight - 6) y++; } g.camX += x * v; g.camY += y * v;
+    const [ex, ey] = edge(dt); x += ex; y += ey; if (!mode) cv.style.cursor = ex || ey ? (ey < 0 ? 'n' : ey > 0 ? 's' : '') + (ex < 0 ? 'w' : ex > 0 ? 'e' : '') + '-resize' : '';
+    if (!x && !y) return; g.camX += x * v; g.camY += y * v; if (mode && mode.k === 'build' && mouse.on) ghostAt(mouse.x, mouse.y);
   }
-  function toast(t) { const b = $('#toasts'), e = el('div', 'toast', t); b.append(e); while (b.children.length > 4) b.firstChild.remove(); setTimeout(() => e.remove(), 4200); }
+  /* 마우스가 전장 가장자리(위 막대 아래, 아래 판 위, 양 옆)에 머물면 그쪽으로 움직임. 끝에 가까울수록 빠르고, 창 밖으로 나가도 잠시 이어짐 */
+  const EDGE = 56; let edgeT = 0;
+  function edge(dt) {
+    if (mouse.touch || ui.box || (down && down.moved) || md || $('dialog[open]')) { edgeT = 0; return [0, 0]; }
+    if (!mouse.in) { if (!(mouse.out > 0)) return [0, 0]; mouse.out -= dt; return mouse.dir; }
+    const W = innerWidth, H = innerHeight, k = d => d >= EDGE ? 0 : .3 + .7 * Math.min(1, (EDGE - d) / (EDGE - 12)); let x = 0, y = 0;
+    if (mouse.on) { x = k(W - 1 - mouse.x) - k(mouse.x); y = k($('#bot').offsetTop - mouse.y) - k(mouse.y - $('#top').offsetHeight); }
+    if (mouse.x < 8) x = -1; else if (mouse.x > W - 9) x = 1; if (mouse.y < 6) y = -1; else if (mouse.y > H - 7) y = 1;
+    if (!x && !y) { edgeT = 0; return [0, 0]; } edgeT += dt; return edgeT < .15 ? [0, 0] : [x, y];          // 단추로 지나가는 길에는 움직이지 않게
+  }
+  function toast(t, at) { const b = $('#toasts'), e = el(at ? 'button' : 'div', at ? 'toast go' : 'toast', t); if (at) e.onclick = () => { if (g) g.cam(...at); e.remove(); }; b.append(e); while (b.children.length > 4) b.firstChild.remove(); setTimeout(() => e.remove(), 4200); }
   function addNote(title, text) {
     if (!save.notes.some(n => n[0] === title)) { save.notes.push([title, text]); store(); }
     const e = el('div', 'note', `<button aria-label="쪽지 닫기">✕</button><span class="lab">역사 쪽지</span><b>${title}</b><p>${text}</p>`), b = $('#notes'); e.querySelector('button').onclick = () => e.remove(); b.append(e); while (b.children.length > 2) b.firstChild.remove(); setTimeout(() => e.classList.add('bye'), 19000); setTimeout(() => e.remove(), 20000); snd.play('page');
   }
   function drawGoals() { if (!g || !g.goals) return; $('#goals').innerHTML = g.goals.filter(o => o.shown && (!o.done || o.g.stage === g.goalStage)).map(o => `<li class="${o.done ? 'ok' : ''}${o.g.opt ? ' opt' : ''}">${o.g.opt ? '<em>추가</em> ' : ''}${o.g.text}${o.done ? ' ✓' : o.g.max > 1 ? ` <b>${o.g.time ? fmt(Math.max(0, o.g.max - o.cur)) + ' 남음' : Math.floor(o.cur) + '/' + o.g.max}</b>` : ''}</li>`).join(''); }
 
+  /* ── 적의 공격 예고 ── 누르면 적이 올 곳을 보여 줌 */
+  let warnSig = '', heat = 0;
+  function drawWarn() {
+    const w = g.warns.filter(w => g.t >= w.show && g.t < w.at).sort((a, b) => a.at - b.at)[0], b = $('#warn'); if (!w || g.over) { b.hidden = true; warnSig = ''; return; }
+    const sig = w.at + w.label; if (sig !== warnSig) {
+      warnSig = sig; b.innerHTML = `<b><i></i>초 뒤</b><span>${w.label}에서 적이 옵니다</span>`; if (w.units) { const u = el('span', 'us'); Object.keys(w.units).forEach(k => { if (w.units[k] < 1) return; const x = el('span', D.units[k].named ? 'nm' : '', `${D.units[k].named ? D.units[k].name : w.units[k]}`); x.title = D.units[k].name; x.prepend(icon(D.units[k].spr, 12)); u.append(x); }); b.append(u); }
+      b.setAttribute('aria-label', w.label + '에서 적이 옵니다. 누르면 그곳을 봅니다'); b.onclick = () => { const s = w.spots[0]; g.cam(Math.max(4, Math.min(g.w - 4, s[0])), Math.max(4, Math.min(g.h - 4, s[1]))); }; b.hidden = false; snd.play('warn');
+    }
+    b.querySelector('i').textContent = Math.max(1, Math.ceil(w.at - g.t));
+  }
+  /* ── 부대 번호 ── 빈 번호를 누르면 묶고, 묶은 번호를 누르면 고르고, 길게 누르면 다시 묶음 */
+  function drawGroups() {
+    $$('#groups button').forEach(b => { const n = b.dataset.n, L = (g.groups[n] || []).filter(u => !u.out), s = L.length ? L.length : '+'; b.querySelector('small').textContent = s; b.classList.toggle('has', L.length > 0); b.classList.toggle('on', L.length > 0 && L.length === g.sel.length && L.every(u => g.sel.includes(u))); b.setAttribute('aria-label', L.length ? n + '번 부대 ' + L.length + ' 고르기, 길게 누르면 다시 묶기' : '고른 부대를 ' + n + '번으로 묶기'); });
+  }
+  function setGroup(n) { const L = g.sel.filter(u => !u.team && !u.node && !u.bld); if (!L.length) { toast('먼저 묶을 부대를 고르세요'); snd.play('no'); return; } g.groups[n] = L; toast(n + '번 부대로 묶었습니다'); snd.play('click'); drawGroups(); }
+  function useGroup(n) { const L = (g.groups[n] || []).filter(u => !u.out); if (!L.length) return false; if (L.every(u => g.sel.includes(u)) && g.sel.length === L.length) g.cam(L[0].x, L[0].y); g.sel = L; menu = null; hudT = 0; snd.play('click'); return true; }
+
   /* ── 아래쪽 정보판 ── */
   function hud() {
+    drawWarn(); drawGroups();
+    if (g.ents.some(e => !e.out && e.hurt > 3 && e.type !== 'target')) heat = 7; else heat -= .15; const md = heat > 0 && !g.paused && !g.over ? 1 : 0; if (md !== snd.mood) { snd.mood = md; snd.step = 0; }
+
     const r = g.rsc[0]; ['#r0', '#r1', '#r2'].forEach((s, i) => { $(s).textContent = Math.floor(r[i]); }); const p = g.pop(0), pc = g.popCap(0); $('#rp').textContent = p + '/' + pc; $('#rp').classList.toggle('full', p >= pc); $('#time').textContent = fmt(g.t);
     g.sel = g.sel.filter(e => !e.out && (e.node ? e.amt > 0 : true)); const idle = g.ents.filter(e => !e.team && e.d.work && !e.out && e.ord === 'idle').length; $('#idle').hidden = !idle; $('#idle b').textContent = idle;
     const sig = g.sel.map(e => e.id + (e.prog < 1 ? 'b' : '') + (e.q ? e.q.length : '')).join() + '|' + menu + '|' + (mode && mode.k) + Object.keys(g.tech[0]).length; if (sig !== hud.sig || dirty) { hud.sig = sig; dirty = false; drawSel(); drawCmds(); drawHeroes(); } liveSel();
@@ -142,7 +179,7 @@
   function liveSel() {
     $$('#heroes .hbtn').forEach(b => { b.querySelector('i').style.width = Math.max(0, b.h.hp / b.h.max * 100) + '%'; });
     const s = g.sel[0]; if (s && g.sel.length === 1) { const f = $('#sel .hp i'); if (f) { f.style.width = (s.node ? s.amt / s.max : s.hp / s.max) * 100 + '%'; $('#sel .hp span').textContent = s.node ? '남은 양 ' + Math.ceil(s.amt) : '사기 ' + Math.min(Math.round(s.max), Math.ceil(s.hp)) + ' / ' + Math.round(s.max); } const q = $('#sel .q i'); if (q) { const k = s.prog < 1 ? s.prog : s.q[0] ? s.q[0].t / s.q[0].d : 0; q.style.width = k * 100 + '%'; } }
-    $$('#cmds button').forEach(b => { const c = b.c; if (!c) return; if (c.cd) { const [h, i] = c.cd, k = h.cds[i]; b.classList.toggle('off', k > 0); b.querySelector('.cdt').textContent = k > 0 ? Math.ceil(k) : ''; } else if (c.cost) b.classList.toggle('off', !g.afford(0, c.cost) || !!c.lock); });
+    $$('#cmds button').forEach(b => { const c = b.c; if (!c) return; if (c.cd) { const k = typeof c.cd === 'function' ? c.cd() : c.cd[0].cds[c.cd[1]]; b.classList.toggle('off', k > 0); b.querySelector('.cdt').textContent = k > 0 ? Math.ceil(k) : ''; } else if (c.cost) b.classList.toggle('off', !g.afford(0, c.cost) || !!c.lock); });
   }
   function drawSel() {
     const b = $('#sel'); b.innerHTML = ''; const L = g.sel;
@@ -165,11 +202,17 @@
       if (L.length === 1 && f.prog >= 1) { (f.d.train || []).forEach(id => { const d = D.units[id]; cmds.push({ name: d.name, key: d.key, spr: d.spr, cost: d.cost, pop: d.pop, desc: d.desc, lock: g.lockOf(id, 0), fn: () => say1(g.train(f, id)) }); }); (f.d.techs || []).forEach((id, i) => { const d = D.techs[id]; if (!g.tech[0][id]) cmds.push({ name: d.name, key: ['Z', 'X', 'V', 'N'][i], txt: d.icon, tech: true, cost: d.cost, desc: d.desc + ' ' + d.hist, fn: () => say1(g.research(f, id)) }); }); }
     } else {
       const M = L.filter(e => !e.bld); const hs = M.filter(e => e.hero); if (hs.length) { const h = hs[0]; h.d.skills.forEach((id, i) => { const s = D.skills[id]; cmds.push({ name: s.name, key: 'ZX'[i], txt: s.icon, skill: true, cd: [h, i], desc: s.desc + ` (다시 쓰기까지 ${s.cd}초)`, fn: () => { if (h.cds[i] > 0) { snd.play('no'); return; } g.skill(h, i); } }); }); }
+      Object.keys(D.abils).filter(id => M.some(e => e.d.ab === id)).slice(0, 6).forEach((id, i) => {
+        const s = D.abils[id], T0 = [...new Set(M.filter(e => e.d.ab === id).map(e => e.type))], us = () => M.filter(e => !e.out && e.d.ab === id), left = () => Math.max(0, us().reduce((a, e) => Math.min(a, e.acd), 99));
+        cmds.push({ name: s.name, key: 'QWERTY'[i], txt: s.icon, abil: true, cd: left, desc: T0.map(t => D.units[t].name).join('·') + ' 기술. ' + s.desc + ` (다시 쓰기까지 ${s.cd}초)`, fn: () => {
+          if (!us().length || left() > 0) { snd.play('no'); return; } const n = T0.reduce((a, t) => a + g.ability(M, t), 0);
+          if (!n) { toast(s.kind === 'heal' ? '사기가 이미 가득합니다' : s.kind === 'charge' ? '돌격할 만한 가까운 적이 없습니다' : '사거리 안에 적이 없습니다'); snd.play('no'); } } });
+      });
       if (M.some(e => e.d.work) && !g.def.noBuild) cmds.push({ name: '건물 짓기', key: 'B', txt: '築', desc: '지을 건물을 고릅니다.', fn: () => { menu = 'build'; } });
       cmds.push({ name: '공격하며 이동', key: 'A', txt: '攻', desc: '가는 길에 만나는 적과 싸웁니다.', fn: () => { mode = { k: 'amove' }; cv.style.cursor = 'crosshair'; } }, { name: '멈추기', key: 'S', txt: '止', desc: '하던 일을 멈춥니다.', fn: () => g.stop(M) }, { name: '자리 지키기', key: 'H', txt: '守', desc: '움직이지 않고 사거리 안의 적만 공격합니다.', fn: () => { g.stop(M, true); toast('자리를 지킵니다'); } });
     }
     cmds.forEach(c => {
-      const x = el('button', (c.skill ? 'sk ' : '') + (c.tech ? 'tc ' : '') + (c.lock ? 'off' : ''), (c.txt ? `<span class="han">${c.txt}</span>` : '') + `<small>${c.name}</small>${c.key && c.key !== 'Esc' ? `<kbd>${c.key}</kbd>` : ''}<span class="cdt"></span>`); if (c.spr) x.prepend(icon(c.spr, 21)); x.c = c; x.setAttribute('aria-label', c.name);
+      const x = el('button', (c.skill ? 'sk ' : '') + (c.abil ? 'ab ' : '') + (c.tech ? 'tc ' : '') + (c.lock ? 'off' : ''), (c.txt ? `<span class="han">${c.txt}</span>` : '') + `<small>${c.name}</small>${c.key && c.key !== 'Esc' ? `<kbd>${c.key}</kbd>` : ''}<span class="cdt"></span>`); if (c.spr) x.prepend(icon(c.spr, 21)); x.c = c; x.setAttribute('aria-label', c.name);
       const over = () => { $('#tip').innerHTML = tipOf(c); $('#tip').hidden = false; }; x.onmouseenter = over; x.onfocus = over; x.onmouseleave = x.onblur = () => $('#tip').hidden = true; x.onclick = () => run(c); b.append(x);
     });
   }
@@ -219,7 +262,7 @@
     if (d.tch && !dbl) { const own = g.sel.filter(u => !u.team && !u.node && !u.bld), [wx, wy] = view.toWorld(g, x, y), t = g.pick(wx, wy), mine = t && !t.node && !t.team; if (own.length && !(mine && !(t.bld && own.some(u => u.d.work) && (t.prog < 1 || t.hp < t.max || t.d.farm)))) { command(x, y); return; } } select(x, y, e.shiftKey, dbl);
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  document.addEventListener('mouseleave', () => mouse.in = false); document.addEventListener('mousemove', e => { mouse.in = true; if (g && e.target !== cv) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.touch = false; } });
+  document.addEventListener('mouseleave', e => { mouse.in = false; const x = e.clientX, y = e.clientY; mouse.dir = [x <= 4 ? -1 : x >= innerWidth - 5 ? 1 : 0, y <= 4 ? -1 : y >= innerHeight - 5 ? 1 : 0]; mouse.out = g && !mouse.touch ? 3 : 0; }); document.addEventListener('mousemove', e => { mouse.in = true; mouse.on = e.target === cv; if (g && e.target !== cv) { mouse.x = e.clientX; mouse.y = e.clientY; mouse.touch = false; } });
   cv.addEventListener('wheel', e => { if (!g) return; e.preventDefault(); const [x, y] = xy(e), a = view.toWorld(g, x, y); g.zoom = Math.max(.5, Math.min(1.7, g.zoom * (e.deltaY < 0 ? 1.1 : .91))); const b = view.toWorld(g, x, y); g.camX += (a[0] - b[0]) * T; g.camY += (a[1] - b[1]) * T; }, { passive: false });
   const mm = e => { if (!g) return; const r = mini.getBoundingClientRect(), k = mini.width / r.width, x = ((e.clientX - r.left) * k - mini.ox) / mini.k, y = ((e.clientY - r.top) * k - mini.oy) / mini.k; return [x, y]; }; let md = false;
   mini.addEventListener('contextmenu', e => e.preventDefault());
@@ -230,13 +273,14 @@
     if (!g || !$('#game').classList.contains('on') || g.over) return; if ($('dialog[open]')) return; keys[e.key] = true; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
     if (e.key === 'Escape') { if (mode || menu) cancelMode(); else if (g.sel.length) { g.sel = []; hudT = 0; } else openMenu(); return; }
     if (e.key === ' ') { if (e.target.tagName === 'BUTTON') e.target.blur(); const a = lastAlarm || (g.sel[0] && [g.sel[0].x, g.sel[0].y]); if (a) g.cam(...a); return; } if (e.code === 'KeyP') return setPause(!g.paused); if (e.key === 'F2') { e.preventDefault(); return army(); } if (e.key === 'Tab') { e.preventDefault(); return idleOne(); }
-    const n = /^Digit([1-9])$/.exec(e.code); if (n) { e.preventDefault(); if (e.ctrlKey || e.metaKey) { g.groups[n[1]] = g.sel.filter(u => !u.team && !u.node); toast(n[1] + '번 부대로 묶었습니다'); } else if (g.groups[n[1]]) { const L = g.groups[n[1]].filter(u => !u.out); if (L.length && L.every(u => g.sel.includes(u)) && g.sel.length === L.length) g.cam(L[0].x, L[0].y); g.sel = L; menu = null; hudT = 0; } return; }
+    const n = /^Digit([1-9])$/.exec(e.code); if (n) { e.preventDefault(); if (e.ctrlKey || e.metaKey) { g.groups[n[1]] = g.sel.filter(u => !u.team && !u.node); toast(n[1] + '번 부대로 묶었습니다'); drawGroups(); } else if (g.groups[n[1]]) { const L = g.groups[n[1]].filter(u => !u.out); if (L.length && L.every(u => g.sel.includes(u)) && g.sel.length === L.length) g.cam(L[0].x, L[0].y); g.sel = L; menu = null; hudT = 0; } return; }
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return; const k = /^Key([A-Z])$/.exec(e.code); if (k) { const c = cmds.find(c => c.key === k[1]); if (c) { e.preventDefault(); run(c); } }
-  }); addEventListener('keyup', e => { keys[e.key] = false; }); addEventListener('blur', () => { keys = {}; mouse.in = false; });
+  }); addEventListener('keyup', e => { keys[e.key] = false; }); addEventListener('blur', () => { keys = {}; mouse.in = false; mouse.out = 0; });
   document.addEventListener('visibilitychange', () => { if (document.hidden && g && !g.over) setPause(true); }); addEventListener('resize', () => { if (g && view) { view.resize(); view.cache = {}; sizeMini(); } });
   function army() { const L = g.ents.filter(e => !e.out && !e.team && !e.bld && !e.d.work && !e.auto && !e.d.fish); g.sel = L; menu = null; hudT = 0; }
   let ii = 0; function idleOne() { const L = g.ents.filter(e => !e.out && !e.team && e.d.work && e.ord === 'idle'); if (!L.length) return; const e = L[ii++ % L.length]; g.sel = [e]; g.cam(e.x, e.y); menu = null; hudT = 0; }
   function setBox(v) { boxMode = v; $('#boxb').classList.toggle('on', v); $('#boxb').setAttribute('aria-pressed', v); }
+  $$('#groups button').forEach(b => { const n = b.dataset.n; let tm = 0, held = false; b.oncontextmenu = e => e.preventDefault(); b.onpointerdown = () => { held = false; tm = setTimeout(() => { held = true; if (g) setGroup(n); }, 550); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(tm); b.onclick = () => { if (held) { held = false; return; } if (g && !useGroup(n)) setGroup(n); }; });
   $('#idle').onclick = idleOne; $('#army').onclick = army; $('#boxb').onclick = () => setBox(!boxMode); $('#pausebtn').onclick = () => setPause(!g.paused); $('#paused').onclick = () => setPause(false);
   $('#speed').onclick = () => { g.speed = g.speed === 1 ? 1.5 : g.speed === 1.5 ? 2 : 1; $('#speed').textContent = g.speed + '배속'; }; $('#say').onclick = () => { sayT = .01; };
   function openMenu() { if (!g) return; setPause(true, true); $('#mdlg').showModal(); } $('#menub').onclick = openMenu; $('#mdlg').addEventListener('close', () => { const v = $('#mdlg').returnValue; $('#mdlg').returnValue = ''; if (!g) return; if (v === 'quit') { const id = g.def.id; quit(); campaign(id); } else if (v === 'retry') { const d = g.def; quit(); startGame(d); } else setPause(false); });
@@ -306,7 +350,7 @@
     const b = $('#cxb'); b.innerHTML = ''; b.className = 'cx-' + tab; $$('#cxt button').forEach(x => { x.classList.toggle('on', x.dataset.t === tab); x.setAttribute('aria-selected', x.dataset.t === tab); });
     const card = (spr, d, extra) => { const c = el('article', 'cxc', `<div><h3>${d.name}</h3>${extra || ''}<p>${d.desc || ''}</p>${d.hist ? `<p class="hist">${d.hist}</p>` : ''}</div>`); if (spr) c.prepend(icon(spr, 44)); return c; };
     if (tab === 'hero') { Object.entries(D.heroes).forEach(([k, h]) => { if (k === 'yiship') return; b.append(el('article', 'cxc', `<span class="face big" style="${faceStyle(h.face)}"></span><div><h3>${h.name.replace(' 함대', '')}</h3><small>${h.title}</small><p class="hist">${h.hist}</p></div>`)); }); [[8, '고니시 유키나가', '일본군 1군 장수', '부산에 가장 먼저 상륙했고 평양까지 올라갔습니다. 전쟁을 끝내는 회담에도 나섰습니다.'], [9, '와키자카 야스하루', '일본 수군 장수', '용인 전투에서 이겼지만 한산도에서 이순신에게 크게 졌습니다.'], [10, '가토 기요마사', '일본군 2군 장수', '함경도까지 올라갔다가 정문부의 의병에게 밀려 물러났습니다.'], [11, '구루지마 미치후사', '일본 수군 장수', '물살이 센 바다에 익숙한 장수였지만 명량에서 목숨을 잃었습니다.'], [12, '시마즈 요시히로', '일본군 장수', '노량에서 고니시를 구하려고 큰 함대를 이끌었습니다.'], [7, '유성룡', '영의정', '이순신과 권율을 추천한 재상입니다. 전쟁의 잘못을 돌아보며 「징비록」을 썼습니다.']].forEach(h => b.append(el('article', 'cxc', `<span class="face big" style="${faceStyle(h[0])}"></span><div><h3>${h[1]}</h3><small>${h[2]}</small><p class="hist">${h[3]}</p></div>`))); b.append(el('p', 'fine', '초상은 힉스필드(AI)로 그린 상상화입니다. 실제 얼굴과 다릅니다. 이순신의 얼굴을 그린 당시 그림은 남아 있지 않습니다.')); }
-    else if (tab === 'unit') Object.entries(D.units).forEach(([k, d]) => { if (k !== 'target' && k !== 'jworker') b.append(card(d.spr, d)); });
+    else if (tab === 'unit') Object.entries(D.units).forEach(([k, d]) => { if (k !== 'target' && k !== 'jworker' && !d.named) b.append(card(d.spr, d, d.ab ? `<small>기술 ‘${D.abils[d.ab].name}’: ${D.abils[d.ab].desc}</small>` : '')); });
     else if (tab === 'bld') { Object.values(D.buildings).forEach(d => { if (d.hist) b.append(card(d.spr, d)); }); Object.values(D.techs).forEach(d => { const c = card(null, d); c.prepend(el('span', 'han', d.icon)); b.append(c); }); }
     else if (tab === 'time') { const o = el('ol', 'tl'); D.timeline.forEach(t => o.append(el('li', t[2] ? 'big' : '', `<time>${t[0]}</time><span>${t[1]}</span>`))); b.append(o, el('p', 'fine', '날짜는 모두 음력입니다.')); }
     else { if (!save.notes.length) b.append(el('p', 'fine', '전투 중에 나타나는 역사 쪽지가 이곳에 모입니다. 캠페인을 시작해 보세요.')); save.notes.forEach(n => b.append(el('article', 'cxc', `<div><h3>${n[0]}</h3><p class="hist">${n[1]}</p></div>`))); }
@@ -315,6 +359,6 @@
 
   $('#bCamp').onclick = () => campaign(); $('#bFree').onclick = () => campaign(0); $('#bDex').onclick = () => { codex(); show('dex'); }; $('#rkmap').onclick = () => campaign(); $('#bRank').onclick = () => ranking(); $('#cRank').onclick = () => ranking(-1); $('#bHow').onclick = () => $('#how').showModal(); $$('.home').forEach(b => b.onclick = () => show('title'));
   $('#all').onclick = () => { save.all = !save.all; store(); $('#all').textContent = save.all ? '차례대로 열기' : '모든 장 열기 (선생님용)'; drawMap(); drawCard(); }; $('#all').textContent = save.all ? '차례대로 열기' : '모든 장 열기 (선생님용)';
-  Promise.all([load('atlas', 'atlas.webp'), load('land', 'land.webp'), load('sea', 'sea.webp'), load('worker', 'worker.webp'), document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : 0]).then(() => { $('#boot').hidden = true; $$('#title .menu button').forEach(b => b.disabled = false); }).catch(() => { $('#boot').textContent = '그림을 불러오지 못했습니다. 새로고침해 주세요.'; });
+  Promise.all([load('atlas', 'atlas.webp'), load('land', 'land.webp'), load('sea', 'sea.webp'), load('worker', 'worker.webp'), load('motion', 'motion.webp'), document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : 0]).then(() => { $('#boot').hidden = true; $$('#title .menu button').forEach(b => b.disabled = false); }).catch(() => { $('#boot').textContent = '그림을 불러오지 못했습니다. 새로고침해 주세요.'; });
   window.IJ.ui = { startGame, frame, state: ui, save };
 })();
