@@ -32,7 +32,7 @@
     mingcannon: { name: '명나라 포병', spr: 'mingcannon', dom: 'land', hp: 110, dmg: 38, r: 6.5, cd: 3.4, sp: 1, sight: 8, cost: [60, 60, 70], pop: 3, time: 22, h: 50, proj: 'shell', area: 0.9, vs: { bld: 2.4 },
       desc: '성벽과 건물에 강한 대포 부대.', hist: '명나라군은 불랑기포, 호준포, 대장군포 같은 화포를 끌고 와 평양성 전투에서 큰 몫을 했습니다.' },
     mingcav: { name: '명나라 기병', spr: 'mingcav', dom: 'land', hp: 170, dmg: 15, r: 1.2, cd: 1.2, sp: 2.7, sight: 8, cost: [100, 0, 40], pop: 2, time: 16, h: 62, tag: 'cav', vs: { ranged: 1.5 },
-      desc: '요동에서 온 기병 부대.', hist: '1592년 12월, 이여송이 이끄는 명나라 지원군 4만여 명이 압록강을 건넜습니다.' },
+      desc: '요동에서 온 기병 부대.', hist: '1592년 12월, 이여송이 이끄는 명나라 지원군 4만여 명(5만 명이라는 기록도 있습니다)이 압록강을 건넜습니다.' },
 
     hyeop: { name: '협선', spr: 'hyeop', dom: 'sea', hp: 170, dmg: 9, r: 4.2, cd: 1.4, sp: 2.6, sight: 10, cost: [30, 70, 0], pop: 1, time: 11, w: 70, proj: 'arrow', fish: true, key: 'H',
       desc: '작고 빠른 배. 정찰과 고기잡이를 합니다.', hist: '큰 배를 따라다니며 연락, 정찰, 구조를 맡은 작은 배입니다. 옥포 해전 때는 15척이 함께했습니다.' },
@@ -79,7 +79,7 @@
     gwak: { name: '곽재우', title: '홍의장군 · 의병장', face: 2, spr: 'gwak', dom: 'land', hp: 400, dmg: 22, r: 1.4, cd: 1, sp: 2.9, sight: 10, h: 66, tag: 'cav',
       skills: ['trick', 'swift'], hist: '1552~1617. 경상도 의령의 선비로, 전쟁이 나자 재산을 털어 의병을 일으켰습니다. 붉은 옷을 입어 홍의장군이라 불렸습니다.' },
     kim: { name: '김시민', title: '진주 목사', face: 3, spr: 'kim', dom: 'land', hp: 420, dmg: 22, r: 5.6, cd: 1.2, sp: 1.8, sight: 9, h: 58, proj: 'arrow',
-      skills: ['bomb', 'cheer'], hist: '1554~1592. 진주성에서 3,800여 명으로 훨씬 많은 적을 막아 냈습니다. 마지막 날 이마에 총탄을 맞고 며칠 뒤 숨을 거두었습니다.' },
+      skills: ['bomb', 'cheer'], hist: '1554~1592. 진주성에서 3,800여 명으로 훨씬 많은 적을 막아 냈습니다. 마지막 날 이마에 총탄을 맞고, 그 상처로 끝내 숨을 거두었습니다.' },
     samyeong: { name: '사명대사', title: '의승군 도대장 유정', face: 4, spr: 'samyeong', dom: 'land', hp: 460, dmg: 18, r: 1.4, cd: 1.1, sp: 1.8, sight: 9, h: 60, regen: 3,
       skills: ['cheer', 'monks'], hist: '1544~1610. 승병을 이끌고 평양성에서 싸웠습니다. 전쟁이 끝난 뒤 1604년 일본에 건너가 회담하고, 잡혀간 백성들을 데리고 돌아왔습니다.' },
     song: { name: '송상현', title: '동래 부사', face: 5, spr: 'song', dom: 'land', hp: 380, dmg: 12, r: 1.4, cd: 1.2, sp: 1.7, sight: 9, h: 58,

@@ -133,6 +133,7 @@ dialog { border: 1.5px solid var(--ink); background: var(--paper); color: var(--
   #heroes, #quick, #say { bottom: 200px; } #tip { bottom: 200px; } #say { bottom: 274px; width: calc(100vw - 24px); } #notes { width: min(230px, 60vw); font-size: 13px; } #goalbox { max-width: 46vw; font-size: 13px; top: 84px; } #notes, #toasts { top: 84px; } #top { gap: 2px 10px; font-size: 14px; } #top .r small, #mission { display: none; }
 }
 @media (max-height: 560px) and (min-width: 861px) { #bot { height: 150px; } #mini { height: 148px; } #cmds { grid-auto-rows: 46px; } #cmds canvas, #cmds .han { height: 28px; line-height: 28px; } #heroes, #quick, #say, #tip { bottom: 158px; } }
+@media (max-height: 560px) { #notes { top: 48px; z-index: 6; } .note { max-height: calc(100vh - 60px); overflow: auto; } .note:not(:last-child) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .note { transition: none; } }
 </style>
 </head>
