@@ -21,10 +21,10 @@
   const total = () => D.missions.reduce((a, m) => a + chScore(m.id), 0);
   const starHtml = n => '<span class="stars" aria-label="별 ' + n + '개">' + '★'.repeat(n) + '<i>' + '★'.repeat(3 - n) + '</i></span>';
 
-  /* ── 소리: 파일 없이 바로 만들어 냄 ── */
+  /* ── 소리: 효과음은 바로 만들어 내고, 배경음악만 파일을 씀 ── */
   const snd = {
-    ac: null, last: {}, next: 0, step: 0, mood: 0,
-    init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.ac = new C(); this.m = this.ac.createGain(); this.m.gain.value = save.mute ? 0 : .5; this.m.connect(this.ac.destination); const n = this.ac.sampleRate, b = this.nb = this.ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; setInterval(() => this.bgm(), 200); },
+    ac: null, last: {}, mood: 0, at: 0,
+    init() { if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; this.ac = new C(); this.m = this.ac.createGain(); this.m.gain.value = save.mute ? 0 : .5; this.m.connect(this.ac.destination); const n = this.ac.sampleRate, b = this.nb = this.ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.tune(); setInterval(() => this.bgm(), 200); },
     tone(f, d, v, type, t, f2) { const a = this.ac, o = a.createOscillator(), g = a.createGain(); t = t || a.currentTime; o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g).connect(this.m); o.start(t); o.stop(t + d + .02); },
     noise(d, v, fq, t) { const a = this.ac, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); t = t || a.currentTime; s.buffer = this.nb; f.type = 'lowpass'; f.frequency.setValueAtTime(fq, t); f.frequency.exponentialRampToValueAtTime(Math.max(60, fq * .2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(this.m); s.start(t, Math.random() * .4); s.stop(t + d); },
     band(d, v, fq, q, t, at) { const a = this.ac, s = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter(); t = t || a.currentTime; at = at || .002; s.buffer = this.nb; s.loop = true; f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q; g.gain.setValueAtTime(.0008, t); g.gain.exponentialRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0008, t + d); s.connect(f).connect(g).connect(this.m); s.start(t, Math.random() * .4); s.stop(t + d + .02); },
@@ -42,14 +42,13 @@
       else if (k === 'click') this.tone(520, .06, .06, 'triangle'); else if (k === 'order') this.tone(330, .09, .07, 'triangle'); else if (k === 'no') this.tone(150, .16, .09, 'square'); else if (k === 'alarm') { this.tone(240, .25, .16, 'square', n); this.tone(200, .35, .16, 'square', n + .27); } else if (k === 'page') this.noise(.18, .07, 3000);
       else if (k === 'win') [392, 440, 523, 659, 784].forEach((f, i) => this.tone(f, .9, .16, 'triangle', n + i * .17)); else if (k === 'lose') [330, 294, 220].forEach((f, i) => this.tone(f, .9, .14, 'triangle', n + i * .28));
     },
-    bgm() { // 다섯 음(황·태·중·임·남)으로 느릿하게 뜯는 가락
-      const a = this.ac; if (!a || !save.bgm || save.mute || document.hidden) { this.next = 0; return; } if (!this.next) this.next = a.currentTime + .2; const S = [196, 220, 262, 294, 330, 392, 440];
-      if (this.mood) { // 싸울 때: 자진모리처럼 빠른 북 장단에 짧은 가락
-        const BUK = [.42, 0, 0, .26, 0, .14, .34, 0, .14, .28, 0, .18], RIFF = [[220, 0, 262, 294, 0, 262, 220, 0, 196, 220, 0, 0], [294, 0, 330, 392, 0, 330, 294, 0, 262, 294, 0, 0], [220, 0, 220, 330, 0, 294, 262, 0, 220, 196, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
-        while (this.next < a.currentTime + .4) { const n = this.step++, b = n % 12, v = BUK[b], r = RIFF[[0, 3, 1, 3, 2, 3, 0, 1][Math.floor(n / 12) % 8]][b]; if (v) { this.tone(b % 6 ? 120 : 92, .26, v * .42, 'sine', this.next, 46); this.noise(.05, v * .1, 900, this.next); } if (b % 3 === 2) this.band(.03, .05, 3200, 2, this.next); if (r) this.tone(r, .42, .055, 'triangle', this.next, r * .985); this.next += .158; }
-        return;
-      }
-      while (this.next < a.currentTime + .6) { const b = this.step++ % 12, f = S[(Math.random() * S.length) | 0]; if (b % 3 === 0 || Math.random() < .34) { this.tone(f, 1.5, .05, 'triangle', this.next, f * .985); this.tone(f * 2, .6, .012, 'sine', this.next); } if (b === 0) this.tone(82, .7, .13, 'sine', this.next, 48); if (b === 7) this.tone(110, .3, .05, 'sine', this.next, 60); this.next += .36; }
+    // 배경음악(힉스필드로 만든 가야금·피리 합주 bgm.mp3). 앞뒤에 0.2초씩 여분이 있어, 그 안쪽만 돌리면 이음새가 들리지 않음
+    async tune() { try { const r = await fetch(A + 'bgm.mp3'); if (!r.ok) throw 0; const d = await r.arrayBuffer(); this.song = await new Promise((ok, no) => this.ac.decodeAudioData(d, ok, no)); this.bgm(); } catch (e) { /* 음악이 없어도 놀이는 됨 */ } },
+    bgm() {
+      const a = this.ac; if (!a || !this.song) return; const on = save.bgm && !save.mute && !document.hidden, LEN = 2912540 / 44100;   // 한 바퀴 66.0초
+      if (!on) { if (this.src) { const s = this.src; this.src = null; this.at = (this.at + a.currentTime - this.t0) % LEN; this.mg.gain.setTargetAtTime(0, a.currentTime, .12); s.stop(a.currentTime + .6); } return; }
+      if (!this.src) { const s = this.src = a.createBufferSource(), m = this.mg = a.createGain(); s.buffer = this.song; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + LEN; m.gain.value = 0; this.loud = -1; s.connect(m); m.connect(this.m); this.t0 = a.currentTime; s.start(0, .1 + this.at); }
+      const v = this.mood ? .75 : .55; if (v !== this.loud) { this.loud = v; this.mg.gain.setTargetAtTime(v, a.currentTime, .9); }   // 싸울 때는 조금 더 크게
     }
   };
 
@@ -169,7 +168,7 @@
   /* ── 아래쪽 정보판 ── */
   function hud() {
     drawWarn(); drawGroups();
-    if (g.ents.some(e => !e.out && e.hurt > 3 && e.type !== 'target')) heat = 7; else heat -= .15; const md = heat > 0 && !g.paused && !g.over ? 1 : 0; if (md !== snd.mood) { snd.mood = md; snd.step = 0; }
+    if (g.ents.some(e => !e.out && e.hurt > 3 && e.type !== 'target')) heat = 7; else heat -= .15; const md = heat > 0 && !g.paused && !g.over ? 1 : 0; snd.mood = md;
 
     const r = g.rsc[0]; ['#r0', '#r1', '#r2'].forEach((s, i) => { $(s).textContent = Math.floor(r[i]); }); const p = g.pop(0), pc = g.popCap(0); $('#rp').textContent = p + '/' + pc; $('#rp').classList.toggle('full', p >= pc); $('#time').textContent = fmt(g.t);
     g.sel = g.sel.filter(e => !e.out && (e.node ? e.amt > 0 : true)); const idle = g.ents.filter(e => !e.team && e.d.work && !e.out && e.ord === 'idle').length; $('#idle').hidden = !idle; $('#idle b').textContent = idle;
