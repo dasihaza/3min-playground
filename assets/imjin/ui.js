@@ -313,6 +313,7 @@
   }
 
   /* ═════════ 랭킹 ═════════ */
+  const SHOW = 10;                                                              // 순위표마다 화면에 보여 주는 줄 수 (저장은 rank.js 가 종합 50명까지 함)
   let rtab = -1, rdata = null, rerr = false;                                    // -1 종합, 0 자유 대전, 1~10 장
   const rname = i => i < 0 ? '종합' : i === 0 ? '자유 대전' : i + '장';
   function ranking(t) { if (t != null) rtab = t; drawMine(); drawBoard(); show('rank'); loadBoard(); }
@@ -322,7 +323,7 @@
     const on = T.querySelector('.on'); T.scrollLeft = on.offsetLeft - 60;
     $('#rkh').textContent = rtab < 0 ? '종합 순위' : rtab === 0 ? '자유 대전 순위' : rtab + '장 ' + D.missions[rtab - 1].name;
     const b = $('#rkl'); if (!rdata) { b.innerHTML = rerr ? '<p class="fine">순위표를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p><button id="rkre">다시 불러오기</button>' : '<p class="fine">순위표를 펼치고 있습니다…</p>'; const r = $('#rkre'); if (r) r.onclick = () => { rerr = false; drawBoard(); loadBoard(); }; return; }
-    const L = rdata[rtab < 0 ? 'top' : 'c' + rtab]; if (!L.length) { b.innerHTML = '<p class="fine">아직 기록이 없습니다. 첫 번째로 이름을 올려 보세요.</p>'; return; }
+    const L = rdata[rtab < 0 ? 'top' : 'c' + rtab].slice(0, SHOW); if (!L.length) { b.innerHTML = '<p class="fine">아직 기록이 없습니다. 첫 번째로 이름을 올려 보세요.</p>'; return; }
     let rk = 0; b.innerHTML = (rerr ? '<p class="fine">새 순위를 불러오지 못해 조금 전 순위를 보여 줍니다.</p>' : '') + '<ol class="rkol">' + L.map((r, i) => { if (!i || r.s !== L[i - 1].s) rk = i + 1; return `<li class="${r.k === save.rkey ? 'me' : ''}${rk < 4 ? ' t' + rk : ''}"><i>${rk}</i><span><b>${esc(r.n)}</b>${r.k === save.rkey ? '<span class="lab red">나</span>' : ''}<small>${rtab < 0 ? R.title(r.s).name : ['쉬움', '보통', '어려움'][r.d]}</small></span><strong>${num(r.s)}</strong></li>`; }).join('') + '</ol>';
   }
   function drawMine(msg, bad) {
@@ -336,7 +337,7 @@
     $('#rkf').onsubmit = async e => {
       e.preventDefault(); const n = $('#rkn').value.replace(/\s+/g, ' ').trim(); if (!n) { say('별명을 써 주세요.', true); return; } if (window.Badwords && window.Badwords.has(n)) { say(window.Badwords.MESSAGE, true); snd.play('no'); return; }
       const bt = $('#rkf button'); bt.disabled = true; say('올리고 있습니다…'); save.nick = n; if (!save.rkey) save.rkey = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); store();
-      try { rdata = await R.submit({ k: save.rkey, n, total: total(), ch: Array.from({ length: 11 }, (_, i) => chScore(i)), d: save.sdiff }); rerr = false; save.sent = true; store(); snd.play('done'); const p = rdata.top.findIndex(r => r.k === save.rkey); drawBoard(); drawMine(p >= 0 ? `올렸습니다. 지금 종합 ${rdata.top.filter(r => r.s > rdata.top[p].s).length + 1}위입니다.` : total() ? '올렸습니다. 종합 50위 안에 들면 순위표에 보입니다.' : '올렸습니다.'); }
+      try { rdata = await R.submit({ k: save.rkey, n, total: total(), ch: Array.from({ length: 11 }, (_, i) => chScore(i)), d: save.sdiff }); rerr = false; save.sent = true; store(); snd.play('done'); const p = rdata.top.findIndex(r => r.k === save.rkey); drawBoard(); drawMine(p >= 0 ? `올렸습니다. 지금 종합 ${rdata.top.filter(r => r.s > rdata.top[p].s).length + 1}위입니다.${p < SHOW ? '' : ` 순위표에는 ${SHOW}위까지 보입니다.`}` : total() ? `올렸습니다. 종합 ${SHOW}위 안에 들면 순위표에 보입니다.` : '올렸습니다.'); }
       catch (x) { bt.disabled = false; say(x.message === 'busy' ? '지금 올리는 친구가 많습니다. 잠시 뒤에 다시 눌러 주세요.' : '올리지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.', true); snd.play('no'); }
     };
     $('#rknew').onclick = () => { if (!confirm('이 기기에 저장된 별, 점수, 퀴즈 기록, 쪽지를 모두 지울까요?\n지우면 되돌릴 수 없습니다.')) return; Object.assign(save, { star: {}, opt: {}, quiz: {}, notes: [], scores: Array(11).fill(0), sdiff: Array(11).fill(1), nick: '', rkey: '', sent: false }); store(); drawMine('새로 시작합니다.'); drawBoard(); };
